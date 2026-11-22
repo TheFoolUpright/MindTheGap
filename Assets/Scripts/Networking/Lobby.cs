@@ -10,6 +10,62 @@ public class Lobby : NetworkBehaviour
 
     public NetworkList<LobbyEntry> Players;
 
+    private const double CountdownLeadTime = 0.65;
+    private const float CountdownTimeout = 12f;
+    public const float CountdownDuration = 3.7f;
+    private readonly NetworkVariable<double> countdownStart = new(-1);
+    private bool loadingGame;
+    private bool navigatorFinished;
+    private double observedCountdown = -1;
+    private double localVisualStart;
+    private double acknowledgedCountdown = -1;
+
+    public bool TryGetCountdownElapsed(out float elapsed)
+    {
+        elapsed = -1f;
+        if (!IsSpawned || countdownStart.Value < 0)
+            return false;
+
+        double now = NetworkManager.ServerTime.Time;
+        double scheduledStart = countdownStart.Value;
+        if (IsServer)
+        {
+            elapsed = (float)(now - scheduledStart);
+            return true;
+        }
+
+        if (observedCountdown != scheduledStart)
+        {
+            observedCountdown = scheduledStart;
+            // Preserve the full visual sequence even if the start arrives late.
+            localVisualStart = System.Math.Max(scheduledStart, now);
+        }
+
+        elapsed = (float)(now - localVisualStart);
+        return true;
+    }
+
+    public void NotifyCountdownPresented(float elapsed)
+    {
+        if (!IsSpawned || IsServer || elapsed < CountdownDuration ||
+            countdownStart.Value < 0 || acknowledgedCountdown == countdownStart.Value)
+            return;
+
+        acknowledgedCountdown = countdownStart.Value;
+        ConfirmCountdownFinishedRpc(acknowledgedCountdown);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void ConfirmCountdownFinishedRpc(double start, RpcParams rpcParams = default)
+    {
+        if (countdownStart.Value < 0 || start != countdownStart.Value)
+            return;
+
+        int playerIndex = FindPlayerIndex(rpcParams.Receive.SenderClientId);
+        if (playerIndex >= 0 && Players[playerIndex].Role == PlayerRole.Navigator)
+            navigatorFinished = true;
+    }
+
     private void Awake()
     {
         Instance = this;
@@ -99,7 +155,7 @@ public class Lobby : NetworkBehaviour
     // CLIENT: request a Ready status change.
     public void ToggleReady()
     {
-        if (!IsSpawned) return;
+        if (!IsSpawned || countdownStart.Value >= 0) return;
 
         ToggleReadyRpc();
     }
@@ -108,6 +164,8 @@ public class Lobby : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void ToggleReadyRpc(RpcParams rpcParams = default)
     {
+        if (countdownStart.Value >= 0) return;
+
         ulong senderId = rpcParams.Receive.SenderClientId;
 
         int index = FindPlayerIndex(senderId);
@@ -127,7 +185,12 @@ public class Lobby : NetworkBehaviour
 
     public bool CanStartGame()
     {
-        if (!IsServer) return false;
+        return IsSpawned && IsServer && countdownStart.Value < 0 && HasReadyPlayers();
+    }
+
+    private bool HasReadyPlayers()
+    {
+        if (NetworkManager.ConnectedClientsIds.Count != 2) return false;
 
         if (Players.Count != 2) return false;
 
@@ -195,6 +258,31 @@ public class Lobby : NetworkBehaviour
             return;
         }
 
+        navigatorFinished = false;
+        countdownStart.Value = NetworkManager.ServerTime.Time + CountdownLeadTime;
+    }
+
+    private void Update()
+    {
+        if (!IsServer || loadingGame || !TryGetCountdownElapsed(out float elapsed))
+            return;
+
+        if (!HasReadyPlayers())
+        {
+            countdownStart.Value = -1;
+            return;
+        }
+
+        if (!navigatorFinished && elapsed >= CountdownTimeout)
+        {
+            countdownStart.Value = -1;
+            Debug.LogWarning("Countdown canceled because the Navigator did not finish it.", this);
+            return;
+        }
+
+        if (elapsed < CountdownDuration || !navigatorFinished)
+            return;
+
         Debug.Log("Starting Mind the Gap game session...");
 
         SceneEventProgressStatus result =
@@ -203,8 +291,10 @@ public class Lobby : NetworkBehaviour
                 LoadSceneMode.Single
             );
 
-        if (result != SceneEventProgressStatus.Started)
+        loadingGame = result == SceneEventProgressStatus.Started;
+        if (!loadingGame)
         {
+            countdownStart.Value = -1;
             Debug.LogError(
                 $"Failed to start scene transition: {result}"
             );

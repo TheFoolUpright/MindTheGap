@@ -30,7 +30,24 @@ public class LobbyManager : MonoBehaviour
 
     // Read by LobbyHUD.
     public string RelayJoinCode { get; private set; } = "";
-    public string StatusMessage { get; private set; } = "";
+    private string statusMessage = "";
+    public bool StatusIsError { get; private set; }
+
+    public string StatusMessage
+    {
+        get => statusMessage;
+        private set
+        {
+            statusMessage = value;
+            StatusIsError = false;
+        }
+    }
+
+    private void SetErrorStatus(string message)
+    {
+        statusMessage = message;
+        StatusIsError = true;
+    }
     public bool IsConnecting { get; private set; }
 
     private void Awake()
@@ -90,7 +107,7 @@ public class LobbyManager : MonoBehaviour
         }
         else
         {
-            StatusMessage = "Failed to start LAN host.";
+            SetErrorStatus("Failed to start LAN host.");
             Debug.LogError(StatusMessage);
         }
     }
@@ -102,7 +119,7 @@ public class LobbyManager : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(serverAddress))
         {
-            StatusMessage = "Enter a host IP address.";
+            SetErrorStatus("Enter a host IP address.");
             return;
         }
 
@@ -119,7 +136,7 @@ public class LobbyManager : MonoBehaviour
         }
         else
         {
-            StatusMessage = "Failed to start LAN client.";
+            SetErrorStatus("Failed to start LAN client.");
             Debug.LogError(StatusMessage);
         }
     }
@@ -187,15 +204,13 @@ public class LobbyManager : MonoBehaviour
             }
             else
             {
-                StatusMessage =
-                    "Failed to start Relay host.";
+                SetErrorStatus("Failed to start Relay host.");
                 Debug.LogError(StatusMessage);
             }
         }
         catch (Exception ex)
         {
-            StatusMessage =
-                $"Relay host error: {ex.Message}";
+            SetErrorStatus($"Relay host error: {ex.Message}");
 
             Debug.LogException(ex);
         }
@@ -214,7 +229,7 @@ public class LobbyManager : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(joinCode))
         {
-            StatusMessage = "Enter a Relay join code.";
+            SetErrorStatus("Enter a Relay join code.");
             return;
         }
 
@@ -249,15 +264,13 @@ public class LobbyManager : MonoBehaviour
             }
             else
             {
-                StatusMessage =
-                    "Failed to start Relay client.";
+                SetErrorStatus("Failed to start Relay client.");
                 Debug.LogError(StatusMessage);
             }
         }
         catch (Exception ex)
         {
-            StatusMessage =
-                $"Relay join error: {ex.Message}";
+            SetErrorStatus($"Relay join error: {ex.Message}");
 
             Debug.LogException(ex);
         }
@@ -292,8 +305,7 @@ public class LobbyManager : MonoBehaviour
         if (transport.Protocol ==
             UnityTransport.ProtocolType.RelayUnityTransport)
         {
-            StatusMessage =
-                "Restart Play Mode to switch from Relay to LAN.";
+            SetErrorStatus("Restart Play Mode to switch from Relay to LAN.");
             Debug.LogWarning(StatusMessage);
             return false;
         }

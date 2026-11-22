@@ -1,107 +1,74 @@
-
 using System.Collections;
-using System.Text;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
-using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using UnityEngine.XR.Management;
 
-// Lobby menu on a world-space canvas, so both the VR Explorer and the
-// flat-screen Navigator can see and click it.
-// - VR (headset active): spawns the XR rig, swaps the EventSystem to
-//   XRUIInputModule and places the menu in front of the player's head.
-// - Flat screen: keeps the scene camera and frames it on the menu.
+// Lobby menu on a world-space canvas for both VR and desktop.
 public class LobbyHUD : MonoBehaviour
 {
-    private enum ViewMode
-    {
-        Auto,
-        ForceVR,
-        ForceFlat
-    }
+    private enum ViewMode { Auto, ForceVR, ForceFlat }
 
     [SerializeField] private LobbyManager lobbyManager;
+    [SerializeField] private LobbyCountdown countdown;
 
     [Header("View")]
     [Tooltip("Auto picks VR when an XR headset is active.")]
     [SerializeField] private ViewMode viewMode = ViewMode.Auto;
-
-    [Tooltip("XR rig spawned in the lobby when playing in VR.")]
     [SerializeField] private GameObject xrRigPrefab;
-
-    [Tooltip("Camera used by the flat-screen player. Disabled in VR.")]
     [SerializeField] private Camera flatCamera;
 
     [Header("Menu Placement")]
-    [Tooltip("World position of the menu for the flat-screen player.")]
-    [SerializeField] private Vector3 flatMenuPosition = new Vector3(0f, 1.4f, 2f);
-
-    [Tooltip("How far in front of the VR player's head the menu appears.")]
+    [SerializeField] private Vector3 flatMenuPosition = new(0f, 1.4f, 2f);
     [SerializeField] private float vrMenuDistance = 1.6f;
-
-    [Tooltip("How far below eye level the menu centre sits in VR.")]
     [SerializeField] private float vrMenuDrop = 0.15f;
-
-    [Tooltip("Controller ray length in the lobby (the game limits it to 1 m).")]
     [SerializeField] private float lobbyRayDistance = 5f;
 
-    // Canvas size in UI pixels; 1000 px = 1 metre.
-    private const float CanvasWidth = 800f;
-    private const float CanvasHeight = 1000f;
-    private const float CanvasScale = 0.001f;
+    [Header("Scene UI")]
+    [SerializeField] private Canvas canvas;
+    [SerializeField] private GameObject joinCodeBand;
+    [SerializeField] private TextMeshProUGUI joinCodeLabel;
+    [SerializeField] private GameObject connectionStatusPanel;
+    [SerializeField] private TextMeshProUGUI statusLabel;
+    [SerializeField] private TextMeshProUGUI navigatorStatusLabel;
+    [SerializeField] private GameObject connectGroup;
+    [SerializeField] private LobbyModeButton relayModeButton;
+    [SerializeField] private LobbyModeButton lanModeButton;
+    [SerializeField] private GameObject navigatorForm;
+    [SerializeField] private LobbyModeButton navigatorButton;
+    [SerializeField] private TMP_InputField addressField;
+    [SerializeField] private Button joinButton;
+    [SerializeField] private Button explorerButton;
+    [SerializeField] private Button disconnectButton;
+    [SerializeField] private GameObject connectingGroup;
+    [SerializeField] private Button cancelButton;
+    [SerializeField] private GameObject lobbyGroup;
+    [SerializeField] private TextMeshProUGUI explorerStatusLabel;
+    [SerializeField] private TextMeshProUGUI navigatorStatusLabelInLobby;
+    [SerializeField] private LobbyModeButton readyButton;
+    [SerializeField] private TextMeshProUGUI readyButtonLabel;
+    [SerializeField] private Button startButton;
+    [SerializeField] private TextMeshProUGUI waitingLabel;
+    [SerializeField] private TextMeshProUGUI errorLabel;
+    [SerializeField] private Color connectionErrorColor = new Color32(240, 68, 32, 255);
 
-#if UNITY_EDITOR
-    private const string DefaultRigPath =
-        "Assets/Other/VRTemplateAssets/Prefabs/Setup/Complete XR Origin Set Up Hands Variant.prefab";
-#endif
-
-    // 0 = Relay, 1 = Local Network.
-    private int connectionMode = 0;
+    private int connectionMode;
     private string serverAddress = "127.0.0.1";
     private string relayJoinCode = "";
-
-    private bool isVR;
-    private Canvas canvas;
-
-    // Widgets.
-    private TextMeshProUGUI joinCodeLabel;
-    private TextMeshProUGUI statusLabel;
-
-    private GameObject connectGroup;
-    private Button relayModeButton;
-    private Button lanModeButton;
-    private TextMeshProUGUI connectSectionLabel;
-    private Button hostButton;
-    private TextMeshProUGUI fieldLabel;
-    private TMP_InputField addressField;
-    private Button joinButton;
-    private GameObject pleaseWaitLabel;
-
-    private GameObject connectingGroup;
-
-    private GameObject lobbyGroup;
-    private TextMeshProUGUI roleLabel;
-    private TextMeshProUGUI playersLabel;
-    private Button readyButton;
-    private TextMeshProUGUI readyButtonLabel;
-    private Button startButton;
-    private GameObject waitingLabel;
-
-    private TextMeshProUGUI errorLabel;
+    private Color statusTextColor;
+    private Color navigatorStatusTextColor;
 
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        // Default to the same XR rig the Explorer scene uses.
         if (xrRigPrefab == null)
         {
-            xrRigPrefab =
-                UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(DefaultRigPath);
+            xrRigPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Other/VRTemplateAssets/Prefabs/Setup/Complete XR Origin Set Up Hands Variant.prefab");
         }
     }
 #endif
@@ -111,34 +78,39 @@ public class LobbyHUD : MonoBehaviour
         if (flatCamera == null)
             flatCamera = Camera.main;
 
-        isVR = viewMode == ViewMode.ForceVR ||
-               (viewMode == ViewMode.Auto && IsXRActive());
+        if (canvas == null)
+        {
+            Debug.LogError("LobbyHUD: assign the scene's Lobby Canvas.", this);
+            enabled = false;
+            return;
+        }
 
-        Debug.Log($"LobbyHUD: view mode {(isVR ? "VR" : "flat")} " +
-                  $"(setting: {viewMode}, rig prefab: {(xrRigPrefab != null ? xrRigPrefab.name : "none")}).");
+        statusTextColor = statusLabel.color;
+        navigatorStatusTextColor = navigatorStatusLabel.color;
+        relayModeButton.onClick.AddListener(() => SetConnectionMode(0));
+        lanModeButton.onClick.AddListener(() => SetConnectionMode(1));
+        explorerButton.onClick.AddListener(OnHostClicked);
+        navigatorButton.onClick.AddListener(() => SetNavigatorSelected(true));
+        addressField.onValueChanged.AddListener(OnAddressChanged);
+        joinButton.onClick.AddListener(OnJoinClicked);
+        readyButton.onClick.AddListener(OnReadyClicked);
+        startButton.onClick.AddListener(OnStartClicked);
+        cancelButton.onClick.AddListener(() => lobbyManager.Disconnect());
+        disconnectButton.onClick.AddListener(() => lobbyManager.Disconnect());
 
-        BuildMenu();
+        SetNavigatorSelected(false);
+        ApplyConnectionMode();
 
+        bool isVR = viewMode == ViewMode.ForceVR || (viewMode == ViewMode.Auto && IsXRActive());
         if (isVR && xrRigPrefab != null)
-        {
             SetUpVR();
-        }
         else
-        {
-            if (isVR)
-                Debug.LogWarning("LobbyHUD: VR mode but no XR rig prefab assigned. Using flat view.");
-
-            isVR = false;
             SetUpFlat();
-        }
 
         Refresh();
     }
 
-    private void Update()
-    {
-        Refresh();
-    }
+    private void Update() => Refresh();
 
     // ============================================
     // VIEW SETUP
@@ -167,8 +139,9 @@ public class LobbyHUD : MonoBehaviour
         }
 
         // Back the camera off until the whole menu fits on screen.
-        float halfHeight = CanvasHeight * CanvasScale * 0.5f * 1.1f;
-        float halfWidth = CanvasWidth * CanvasScale * 0.5f * 1.1f;
+        var rect = (RectTransform)canvas.transform;
+        float halfHeight = rect.rect.height * Mathf.Abs(rect.lossyScale.y) * 0.55f;
+        float halfWidth = rect.rect.width * Mathf.Abs(rect.lossyScale.x) * 0.55f;
         float halfFov = flatCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
         float halfHorizontalFov = Mathf.Atan(Mathf.Tan(halfFov) * flatCamera.aspect);
 
@@ -227,6 +200,8 @@ public class LobbyHUD : MonoBehaviour
         canvas.gameObject.AddComponent<TrackedDeviceGraphicRaycaster>();
 
         Camera headCamera = rig.GetComponentInChildren<Camera>();
+        headCamera.clearFlags = CameraClearFlags.SolidColor;
+        headCamera.backgroundColor = flatCamera != null ? flatCamera.backgroundColor : new Color32(23, 23, 23, 255);
         canvas.worldCamera = headCamera;
 
         // Start in front of the rig origin, then re-centre once tracking is live.
@@ -261,159 +236,76 @@ public class LobbyHUD : MonoBehaviour
             Quaternion.LookRotation(flatForward, Vector3.up));
     }
 
-    // ============================================
-    // MENU CONSTRUCTION
-    // ============================================
-
-    private void BuildMenu()
-    {
-        var canvasObject = new GameObject("LobbyWorldCanvas", typeof(RectTransform));
-        canvasObject.layer = 5; // UI
-
-        canvas = canvasObject.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.WorldSpace;
-        canvasObject.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 10f;
-        canvasObject.AddComponent<GraphicRaycaster>();
-
-        var canvasRect = (RectTransform)canvasObject.transform;
-        canvasRect.sizeDelta = new Vector2(CanvasWidth, CanvasHeight);
-        canvasRect.localScale = Vector3.one * CanvasScale;
-
-        // Background panel with the vertical layout.
-        RectTransform panel = LobbyUIBuilder.CreateRect("Panel", canvasRect);
-        LobbyUIBuilder.Stretch(panel);
-        panel.gameObject.AddComponent<Image>().color = LobbyUIBuilder.PanelColor;
-
-        var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(40, 40, 40, 40);
-        layout.spacing = 16f;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = false;
-
-        LobbyUIBuilder.Label(panel, "MIND THE GAP", 56f, FontStyles.Bold, TextAlignmentOptions.Center);
-
-        joinCodeLabel = LobbyUIBuilder.Label(panel, "", 40f, FontStyles.Bold, TextAlignmentOptions.Center);
-        joinCodeLabel.color = new Color(1f, 0.85f, 0.3f);
-
-        errorLabel = LobbyUIBuilder.Label(panel, "", 30f);
-        errorLabel.color = new Color(1f, 0.5f, 0.5f);
-
-        BuildConnectGroup(panel);
-        BuildConnectingGroup(panel);
-        BuildLobbyGroup(panel);
-
-        statusLabel = LobbyUIBuilder.Label(panel, "", 26f, FontStyles.Italic);
-        statusLabel.color = new Color(0.8f, 0.8f, 0.8f);
-    }
-
-    private void BuildConnectGroup(Transform parent)
-    {
-        RectTransform group = LobbyUIBuilder.Group(parent, "Connect");
-        connectGroup = group.gameObject;
-
-        LobbyUIBuilder.Label(group, "Connection Method:", 30f);
-
-        RectTransform modeRow = LobbyUIBuilder.Row(group, "Mode", 70f);
-        relayModeButton = LobbyUIBuilder.Button(modeRow, "Relay", () => SetConnectionMode(0));
-        lanModeButton = LobbyUIBuilder.Button(modeRow, "LAN", () => SetConnectionMode(1));
-
-        connectSectionLabel = LobbyUIBuilder.Label(group, "", 30f, FontStyles.Bold);
-
-        hostButton = LobbyUIBuilder.Button(group, "Host as Explorer", OnHostClicked);
-
-        fieldLabel = LobbyUIBuilder.Label(group, "", 30f);
-
-        addressField = LobbyUIBuilder.InputField(group, "");
-        addressField.onValueChanged.AddListener(OnAddressChanged);
-
-        joinButton = LobbyUIBuilder.Button(group, "Join as Navigator", OnJoinClicked);
-
-        pleaseWaitLabel = LobbyUIBuilder.Label(group, "Please wait...", 30f).gameObject;
-
-        ApplyConnectionMode();
-    }
-
-    private void BuildConnectingGroup(Transform parent)
-    {
-        RectTransform group = LobbyUIBuilder.Group(parent, "Connecting");
-        connectingGroup = group.gameObject;
-
-        LobbyUIBuilder.Label(group, "Connecting to lobby...", 32f);
-        LobbyUIBuilder.Button(group, "Cancel / Disconnect", () => lobbyManager.Disconnect());
-    }
-
-    private void BuildLobbyGroup(Transform parent)
-    {
-        RectTransform group = LobbyUIBuilder.Group(parent, "Lobby");
-        lobbyGroup = group.gameObject;
-
-        roleLabel = LobbyUIBuilder.Label(group, "", 34f, FontStyles.Bold);
-        LobbyUIBuilder.Label(group, "PLAYERS", 30f, FontStyles.Bold);
-        playersLabel = LobbyUIBuilder.Label(group, "", 30f);
-
-        readyButton = LobbyUIBuilder.Button(group, "Ready", OnReadyClicked, out readyButtonLabel);
-        startButton = LobbyUIBuilder.Button(group, "Start Game", OnStartClicked);
-        waitingLabel = LobbyUIBuilder.Label(group, "Waiting for both players to be ready...", 28f).gameObject;
-
-        LobbyUIBuilder.Button(group, "Disconnect", () => lobbyManager.Disconnect());
-    }
-
-    // ============================================
-    // STATE REFRESH
-    // ============================================
-
     private void Refresh()
     {
-        if (canvas == null)
-            return;
-
-        if (lobbyManager == null)
-        {
-            ShowOnly(null);
-            errorLabel.text = "LobbyManager not assigned.";
-            return;
-        }
-
         NetworkManager net = NetworkManager.Singleton;
-
-        if (net == null)
+        Lobby lobby = Lobby.Instance;
+        if (net != null && net.IsConnectedClient && lobby != null &&
+            lobby.TryGetCountdownElapsed(out float elapsed))
         {
-            ShowOnly(null);
-            errorLabel.text = "NetworkManager not found.";
+            if (elapsed >= 0f)
+            {
+                ShowOnly(null);
+                errorLabel.gameObject.SetActive(false);
+                countdown?.Render(canvas.transform, elapsed);
+                lobby.NotifyCountdownPresented(elapsed);
+            }
+            else
+            {
+                readyButton.interactable = false;
+                startButton.interactable = false;
+            }
+
             return;
         }
 
-        errorLabel.text = "";
+        countdown?.Clear();
+        if (lobbyManager == null || net == null)
+        {
+            ShowOnly(null);
+            errorLabel.text = lobbyManager == null ? "LobbyManager not assigned." : "NetworkManager not found.";
+            return;
+        }
 
-        // Host's Relay join code, so the Explorer can read it out.
-        bool showCode = net.IsHost && !string.IsNullOrEmpty(lobbyManager.RelayJoinCode);
-        joinCodeLabel.gameObject.SetActive(showCode);
-        if (showCode)
-            joinCodeLabel.text = "RELAY JOIN CODE: " + lobbyManager.RelayJoinCode;
-
-        if (!net.IsListening)
+        if (lobbyManager.IsConnecting)
+        {
+            ShowConnecting(canCancel: false);
+        }
+        else if (!net.IsListening)
         {
             ShowOnly(connectGroup);
-            RefreshConnect();
         }
-        else if (!net.IsConnectedClient ||
-                 Lobby.Instance == null ||
-                 !Lobby.Instance.IsSpawned)
+        else if (!net.IsConnectedClient || lobby == null || !lobby.IsSpawned)
         {
-            ShowOnly(connectingGroup);
+            ShowConnecting(canCancel: true);
         }
         else
         {
             ShowOnly(lobbyGroup);
-            RefreshLobby(net, Lobby.Instance);
+            RefreshLobby(net, lobby);
         }
 
-        bool hasStatus = !string.IsNullOrEmpty(lobbyManager.StatusMessage);
-        statusLabel.gameObject.SetActive(hasStatus);
+        bool hasStatus = connectGroup.activeSelf && !string.IsNullOrEmpty(lobbyManager.StatusMessage);
+        bool joiningAsNavigator = navigatorForm.activeSelf;
+        SetActive(connectionStatusPanel, hasStatus && !joiningAsNavigator);
+        SetActive(navigatorStatusLabel.gameObject, hasStatus && joiningAsNavigator);
         if (hasStatus)
-            statusLabel.text = "Status: " + lobbyManager.StatusMessage;
+        {
+            TextMeshProUGUI message = joiningAsNavigator ? navigatorStatusLabel : statusLabel;
+            message.text = lobbyManager.StatusMessage;
+            Color normalColor = joiningAsNavigator ? navigatorStatusTextColor : statusTextColor;
+            message.color = lobbyManager.StatusIsError ? connectionErrorColor : normalColor;
+        }
+    }
+
+    private void ShowConnecting(bool canCancel)
+    {
+        bool layoutChanged = !connectingGroup.activeSelf || cancelButton.gameObject.activeSelf != canCancel;
+        ShowOnly(connectingGroup);
+        SetActive(cancelButton.gameObject, canCancel);
+
+        if (layoutChanged)
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)connectingGroup.transform.parent);
     }
 
     private void ShowOnly(GameObject group)
@@ -421,7 +313,12 @@ public class LobbyHUD : MonoBehaviour
         SetActive(connectGroup, group == connectGroup);
         SetActive(connectingGroup, group == connectingGroup);
         SetActive(lobbyGroup, group == lobbyGroup);
-        errorLabel.gameObject.SetActive(group == null);
+        SetActive(errorLabel.gameObject, group == null);
+        if (group != connectGroup)
+        {
+            SetActive(connectionStatusPanel, false);
+            SetActive(navigatorStatusLabel.gameObject, false);
+        }
     }
 
     private static void SetActive(GameObject go, bool active)
@@ -430,54 +327,60 @@ public class LobbyHUD : MonoBehaviour
             go.SetActive(active);
     }
 
-    private void RefreshConnect()
-    {
-        bool canClick = !lobbyManager.IsConnecting;
-
-        relayModeButton.interactable = canClick;
-        lanModeButton.interactable = canClick;
-        hostButton.interactable = canClick;
-        addressField.interactable = canClick;
-        joinButton.interactable = canClick;
-
-        SetActive(pleaseWaitLabel, lobbyManager.IsConnecting);
-    }
-
     private void RefreshLobby(NetworkManager net, Lobby lobby)
     {
-        roleLabel.text = net.IsHost
-            ? "Role: Explorer (Host)"
-            : "Role: Navigator (Client)";
+        bool isHost = net.IsHost;
+        string joinCode = lobbyManager.RelayJoinCode;
+        bool showCode = isHost && !string.IsNullOrEmpty(joinCode);
+        SetActive(joinCodeBand, showCode);
+        if (showCode)
+            joinCodeLabel.text = joinCode;
 
-        var players = new StringBuilder();
+        LobbyEntry? explorer = null;
+        LobbyEntry? navigator = null;
         foreach (LobbyEntry player in lobby.Players)
         {
-            players.AppendLine($"{player.Role} - {(player.Ready ? "[READY]" : "[NOT READY]")}");
+            if (player.Role == PlayerRole.Explorer)
+                explorer = player;
+            else if (player.Role == PlayerRole.Navigator)
+                navigator = player;
         }
-        playersLabel.text = players.ToString().TrimEnd();
+
+        explorerStatusLabel.text = PlayerStatus(PlayerRole.Explorer, explorer, net.LocalClientId);
+        navigatorStatusLabelInLobby.text = PlayerStatus(PlayerRole.Navigator, navigator, net.LocalClientId);
 
         if (lobby.TryGetLocalPlayer(out LobbyEntry me))
         {
             readyButton.interactable = true;
+            readyButton.SetActiveMode(me.Ready);
             readyButtonLabel.text = me.Ready ? "Cancel Ready" : "Ready";
         }
         else
         {
             readyButton.interactable = false;
+            readyButton.SetActiveMode(false);
             readyButtonLabel.text = "Registering player...";
         }
 
-        bool isHost = net.IsHost;
         bool canStart = isHost && lobby.CanStartGame();
-
         SetActive(startButton.gameObject, isHost);
         startButton.interactable = canStart;
-        SetActive(waitingLabel, isHost && !canStart);
+        SetActive(waitingLabel.gameObject, isHost && !canStart);
+        if (isHost && !canStart)
+            waitingLabel.text = navigator.HasValue
+                ? "Waiting for both players to be ready..."
+                : "Waiting for the Navigator to join...";
     }
 
-    // ============================================
-    // BUTTON HANDLERS
-    // ============================================
+    private static string PlayerStatus(PlayerRole role, LobbyEntry? player, ulong localClientId)
+    {
+        if (!player.HasValue)
+            return $"{role}  -  Waiting to join";
+
+        LobbyEntry entry = player.Value;
+        string local = entry.ClientId == localClientId ? " (you)" : "";
+        return $"{role}{local}  -  {(entry.Ready ? "Ready" : "Not ready")}";
+    }
 
     private void SetConnectionMode(int mode)
     {
@@ -488,29 +391,31 @@ public class LobbyHUD : MonoBehaviour
     private void ApplyConnectionMode()
     {
         bool relay = connectionMode == 0;
-
-        relayModeButton.image.color = relay ? LobbyUIBuilder.SelectedColor : LobbyUIBuilder.ButtonColor;
-        lanModeButton.image.color = relay ? LobbyUIBuilder.ButtonColor : LobbyUIBuilder.SelectedColor;
-
-        connectSectionLabel.text = relay ? "Unity Relay" : "Local Network";
-        fieldLabel.text = relay ? "Relay Join Code:" : "Host IP Address:";
-
-        // Each mode keeps its own field value.
+        relayModeButton.SetActiveMode(relay);
+        lanModeButton.SetActiveMode(!relay);
         addressField.SetTextWithoutNotify(relay ? relayJoinCode : serverAddress);
-        ((TextMeshProUGUI)addressField.placeholder).text =
-            relay ? "Enter join code" : "127.0.0.1";
+        ((TextMeshProUGUI)addressField.placeholder).text = relay ? "Join code" : "Host IP address";
+        joinButton.interactable = !string.IsNullOrWhiteSpace(addressField.text);
     }
 
     private void OnAddressChanged(string value)
     {
+        joinButton.interactable = !string.IsNullOrWhiteSpace(value);
         if (connectionMode == 0)
             relayJoinCode = value;
         else
             serverAddress = value;
     }
 
+    private void SetNavigatorSelected(bool selected)
+    {
+        navigatorForm.SetActive(selected);
+        navigatorButton.SetActiveMode(selected);
+    }
+
     private void OnHostClicked()
     {
+        SetNavigatorSelected(false);
         if (connectionMode == 0)
             lobbyManager.StartExplorerHostRelay();
         else
