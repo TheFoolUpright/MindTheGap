@@ -25,8 +25,15 @@ public class LobbyManager : MonoBehaviour
     // One Explorer host + one Navigator client.
     private const int MaxRelayClients = 1;
 
-    // Secure WebSockets for Relay.
-    private const string RelayConnectionType = "wss";
+    [Header("Relay")]
+    [Tooltip("dtls = encrypted UDP (recommended for desktop/VR). " +
+             "wss = secure WebSockets over TCP 443 (only needed for WebGL " +
+             "or networks that block UDP). Host and client should match.")]
+    [SerializeField] private string relayConnectionType = "dtls";
+
+    private string RelayConnectionType => relayConnectionType;
+    private bool RelayUsesWebSockets =>
+        relayConnectionType == "wss" || relayConnectionType == "ws";
 
     // Read by LobbyHUD.
     public string RelayJoinCode { get; private set; } = "";
@@ -183,6 +190,8 @@ public class LobbyManager : MonoBehaviour
                 await RelayService.Instance
                     .GetJoinCodeAsync(allocation.AllocationId);
 
+            LogRelayEndpoint(allocation.Region, allocation.ServerEndpoints);
+
             // Configure Unity Transport for Relay.
             transport.SetRelayServerData(
                 AllocationUtils.ToRelayServerData(
@@ -191,7 +200,7 @@ public class LobbyManager : MonoBehaviour
                 )
             );
 
-            transport.UseWebSockets = true;
+            transport.UseWebSockets = RelayUsesWebSockets;
 
             // Start NGO only after Relay is configured.
             if (networkManager.StartHost())
@@ -217,6 +226,23 @@ public class LobbyManager : MonoBehaviour
         finally
         {
             IsConnecting = false;
+        }
+    }
+
+    // Logs which Relay server this machine will try to reach,
+    // so connectivity can be tested outside Unity.
+    private void LogRelayEndpoint(
+        string region,
+        System.Collections.Generic.List<RelayServerEndpoint> endpoints)
+    {
+        foreach (var ep in endpoints)
+        {
+            if (ep.ConnectionType == RelayConnectionType)
+            {
+                Debug.Log(
+                    $"Relay endpoint ({region}, {ep.ConnectionType}): " +
+                    $"{ep.Host}:{ep.Port}");
+            }
         }
     }
 
@@ -247,6 +273,8 @@ public class LobbyManager : MonoBehaviour
                 await RelayService.Instance
                     .JoinAllocationAsync(joinCode);
 
+            LogRelayEndpoint(allocation.Region, allocation.ServerEndpoints);
+
             // Configure Unity Transport for Relay.
             transport.SetRelayServerData(
                 AllocationUtils.ToRelayServerData(
@@ -255,7 +283,7 @@ public class LobbyManager : MonoBehaviour
                 )
             );
 
-            transport.UseWebSockets = true;
+            transport.UseWebSockets = RelayUsesWebSockets;
 
             if (networkManager.StartClient())
             {
@@ -379,6 +407,11 @@ public class LobbyManager : MonoBehaviour
             OnClientDisconnected;
         networkManager.OnClientDisconnectCallback +=
             OnClientDisconnected;
+
+        networkManager.OnTransportFailure -=
+            OnTransportFailure;
+        networkManager.OnTransportFailure +=
+            OnTransportFailure;
     }
 
     private void OnDisable()
@@ -390,6 +423,25 @@ public class LobbyManager : MonoBehaviour
 
         networkManager.OnClientDisconnectCallback -=
             OnClientDisconnected;
+
+        networkManager.OnTransportFailure -=
+            OnTransportFailure;
+    }
+
+    private void OnTransportFailure()
+    {
+        RelayJoinCode = "";
+
+        bool usingRelay = transport != null &&
+            transport.Protocol ==
+                UnityTransport.ProtocolType.RelayUnityTransport;
+
+        SetErrorStatus(usingRelay
+            ? $"Could not reach the Relay server ({relayConnectionType}). " +
+              "Check your firewall/network or try the other Relay protocol."
+            : "Network transport failed.");
+
+        Debug.LogWarning(StatusMessage);
     }
 
     private void OnClientConnected(ulong clientId)
@@ -408,8 +460,10 @@ public class LobbyManager : MonoBehaviour
         Debug.LogWarning(
             $"Client disconnected! ID: {clientId}");
 
+        // Keep a more specific error (e.g. transport failure).
         if (networkManager != null &&
-            !networkManager.IsHost)
+            !networkManager.IsHost &&
+            !StatusIsError)
         {
             StatusMessage = "Disconnected from host.";
         }
