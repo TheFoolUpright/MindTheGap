@@ -103,7 +103,7 @@ public class FurnacePushButton : MonoBehaviour
         else if (depth >= travel * 0.75f)
         {
             pressed = true;
-            furnace.ProcessContents();
+            furnace.RequestActivation();
         }
     }
 

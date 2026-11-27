@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
 public class FurnaceDoorInteraction : XRSimpleInteractable
 {
@@ -10,12 +11,51 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
     [SerializeField, Min(0f)] private float grabStrength = 100f;
     [SerializeField, Min(0f)] private float grabDamping = 18f;
 
+    [Header("Closing latch")]
+    [SerializeField, Range(0.5f, 30f)] private float assistedClosingRange = 12f;
+    [SerializeField, Range(0.1f, 10f)] private float closedTolerance = 3f;
+    [SerializeField, Min(0f)] private float latchStrength = 900f;
+    [SerializeField, Min(0f)] private float latchDamping = 60f;
+    [SerializeField] private AudioSource latchAudio;
+    [SerializeField] private AudioClip latchClip;
+    [SerializeField, Range(0f, 1f)] private float latchHapticAmplitude = 0.2f;
+
     private Rigidbody doorBody;
     private HingeJoint hinge;
     private Transform hand;
     private BoxCollider handleCollider;
     private Vector3 grabOffset;
     private Vector3 closedHandleDirection;
+    private Vector3 localHandleDirection;
+    private Vector3 openingCenter;
+    private Vector3 outwardDirection;
+    private HapticImpulsePlayer lastHandHaptics;
+    private bool latchEngaged = true;
+    private bool closingRequested;
+
+    public Vector3 OutwardDirection => transform.TransformDirection(outwardDirection);
+    public Vector3 OpeningCenter => transform.TransformPoint(openingCenter);
+    public bool IsHeld => hand != null;
+    public float OpeningAngle => doorBody != null ? Mathf.Abs(SignedOpeningAngle) : 0f;
+    public bool IsClosed => isActiveAndEnabled && doorBody != null && OpeningAngle <= closedTolerance;
+    public bool IsWithinAssistedClosingRange => isActiveAndEnabled && doorBody != null &&
+        OpeningAngle <= assistedClosingRange;
+    public bool IsSeated => IsClosed && OpeningAngle <= Mathf.Min(closedTolerance, 0.75f) &&
+        Mathf.Abs(Vector3.Dot(doorBody.angularVelocity, HingeAxis)) <= 0.12f;
+
+    private Vector3 HingeAxis => doorBody.rotation * hinge.axis;
+    private float SignedOpeningAngle => Vector3.SignedAngle(
+        transform.TransformDirection(closedHandleDirection),
+        doorBody.rotation * localHandleDirection, HingeAxis);
+
+    public bool RequestAssistedClosure()
+    {
+        if (!IsWithinAssistedClosingRange)
+            return false;
+
+        closingRequested = true;
+        return true;
+    }
 
     protected override void Awake()
     {
@@ -43,6 +83,8 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
         Vector3 outward = Vector3.Dot(panelNormal, panelCenter - bodyCenter) >= 0f
             ? panelNormal
             : -panelNormal;
+        openingCenter = transform.InverseTransformPoint(panelCenter);
+        outwardDirection = transform.InverseTransformDirection(outward);
         Vector3 up = panel.up;
         Vector3 left = Vector3.Cross(up, outward);
         var hingePoint = panelBounds.center;
@@ -81,6 +123,7 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
 
         Vector3 handleCenter = handle.TransformPoint(handleBounds.center);
         closedHandleDirection = Vector3.ProjectOnPlane(handleCenter - anchor, up).normalized;
+        localHandleDirection = Quaternion.Inverse(doorBody.rotation) * closedHandleDirection;
         closedHandleDirection = transform.InverseTransformDirection(closedHandleDirection);
         base.Awake();
     }
@@ -112,6 +155,8 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
         hand = args.interactorObject.transform;
         Vector3 handleCenter = handleCollider.transform.TransformPoint(handleCollider.center);
         grabOffset = transform.InverseTransformVector(handleCenter - hand.position);
+        lastHandHaptics = hand.GetComponentInParent<HapticImpulsePlayer>();
+        closingRequested = false;
     }
 
     protected override void OnSelectExited(SelectExitEventArgs args)
@@ -123,26 +168,65 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
     protected override void OnDisable()
     {
         hand = null;
+        closingRequested = false;
+        lastHandHaptics = null;
         base.OnDisable();
     }
 
     private void FixedUpdate()
     {
-        if (hand == null)
-            return;
-
-        Vector3 axis = doorBody.rotation * hinge.axis;
-        Vector3 target = hand.position + transform.TransformVector(grabOffset);
-        Vector3 targetDirection = Vector3.ProjectOnPlane(target - hinge.connectedAnchor, axis);
-        if (targetDirection.sqrMagnitude < 0.0001f)
-            return;
-
-        Vector3 closedDirection = transform.TransformDirection(closedHandleDirection);
-        float targetAngle = Mathf.Clamp(Vector3.SignedAngle(closedDirection, targetDirection, axis), 0f, openAngle);
-        Vector3 handleCenter = handleCollider.transform.TransformPoint(handleCollider.center);
-        float currentAngle = Vector3.SignedAngle(closedDirection, handleCenter - hinge.connectedAnchor, axis);
+        Vector3 axis = HingeAxis;
+        float angle = SignedOpeningAngle;
         float angularSpeed = Vector3.Dot(doorBody.angularVelocity, axis);
-        float acceleration = (targetAngle - currentAngle) * Mathf.Deg2Rad * grabStrength - angularSpeed * grabDamping;
+        if (Mathf.Abs(angle) > closedTolerance)
+            latchEngaged = false;
+
+        if (IsHeld)
+        {
+            Vector3 target = hand.position + transform.TransformVector(grabOffset);
+            Vector3 targetDirection = Vector3.ProjectOnPlane(target - hinge.connectedAnchor, axis);
+            if (targetDirection.sqrMagnitude < 0.0001f)
+                return;
+
+            Vector3 closedDirection = transform.TransformDirection(closedHandleDirection);
+            float targetAngle = Mathf.Clamp(Vector3.SignedAngle(closedDirection, targetDirection, axis), 0f, openAngle);
+            ApplyTorque(axis, targetAngle - angle, angularSpeed, grabStrength, grabDamping);
+            return;
+        }
+
+        if (!IsWithinAssistedClosingRange)
+        {
+            closingRequested = false;
+            return;
+        }
+
+        if (IsSeated)
+        {
+            if (!latchEngaged)
+            {
+                latchEngaged = true;
+                if (latchAudio != null && latchClip != null)
+                    latchAudio.PlayOneShot(latchClip);
+                else if (latchClip != null)
+                    AudioSource.PlayClipAtPoint(latchClip, hinge.connectedAnchor);
+
+                if (lastHandHaptics != null)
+                    lastHandHaptics.SendHapticImpulse(latchHapticAmplitude, 0.055f);
+                else if (closingRequested)
+                    HapticsUtility.SendHapticImpulse(latchHapticAmplitude, 0.055f, HapticsUtility.Controller.Both);
+                lastHandHaptics = null;
+            }
+            closingRequested = false;
+        }
+
+        // Leave a stationary joint asleep at the stop and let a grab freely pull it open.
+        if (Mathf.Abs(angle) > 0.08f || Mathf.Abs(angularSpeed) > 0.025f)
+            ApplyTorque(axis, -angle, angularSpeed, latchStrength, latchDamping);
+    }
+
+    private void ApplyTorque(Vector3 axis, float errorDegrees, float speed, float strength, float damping)
+    {
+        float acceleration = errorDegrees * Mathf.Deg2Rad * strength - speed * damping;
         doorBody.AddTorque(axis * acceleration, ForceMode.Acceleration);
     }
 }

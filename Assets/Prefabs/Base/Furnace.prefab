@@ -355,6 +355,7 @@ GameObject:
   - component: {fileID: 6685161499014454983}
   - component: {fileID: 8427149386575331094}
   - component: {fileID: 5581558687607374194}
+  - component: {fileID: 7923928605332317261}
   m_Layer: 0
   m_Name: Furnace
   m_TagString: Untagged
@@ -395,6 +396,9 @@ MonoBehaviour:
   processOnEntry: 0
   cubeGoal: 10
   pyramidGoal: 10
+  door: {fileID: 8427149386575331094}
+  explosion: {fileID: 7923928605332317261}
+  closingTimeout: 1
 --- !u!114 &6685161499014454983
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -427,6 +431,13 @@ MonoBehaviour:
   openAngle: 110
   grabStrength: 100
   grabDamping: 18
+  assistedClosingRange: 12
+  closedTolerance: 3
+  latchStrength: 900
+  latchDamping: 60
+  latchAudio: {fileID: 0}
+  latchClip: {fileID: 0}
+  latchHapticAmplitude: 0.2
 --- !u!114 &5581558687607374194
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -441,6 +452,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FurnacePushButton
   furnaceModel: {fileID: 3191503557597022408}
   travel: 0.016
+--- !u!114 &7923928605332317261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004993684977899032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a53fd7ae83244a218970370ffa4e702a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FurnaceExplosion
+  explorer: {fileID: 0}
+  burst: {fileID: 0}
+  sparks: {fileID: 0}
+  smoke: {fileID: 0}
+  fallbackParticleMaterial: {fileID: 2100000, guid: 456e2158124c0aa40bf9eceb850dfdb4, type: 2}
+  flash: {fileID: 0}
+  audioSource: {fileID: 0}
+  explosionClip: {fileID: 0}
+  flashDuration: 0.22
+  flashIntensity: 3
+  hapticAmplitude: 0.65
 --- !u!1 &2433136779240601458
 GameObject:
   m_ObjectHideFlags: 0

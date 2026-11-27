@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,6 +26,13 @@ public class FurnaceController : MonoBehaviour
     [Header("Resource Goals")]
     [SerializeField, Min(1)] private int cubeGoal = 10;
     [SerializeField, Min(1)] private int pyramidGoal = 10;
+
+    [Header("Activation")]
+    [SerializeField] private FurnaceDoorInteraction door;
+    [SerializeField] private FurnaceExplosion explosion;
+    [SerializeField, Min(0.1f)] private float closingTimeout = 1f;
+
+    private Coroutine pendingActivation;
 
     private readonly HashSet<FurnaceResource> contents = new();
 
@@ -80,6 +88,48 @@ public class FurnaceController : MonoBehaviour
     {
         if (contents.Remove(resource))
             StateChanged?.Invoke(State);
+    }
+
+    public void RequestActivation()
+    {
+        if (!isActiveAndEnabled || pendingActivation != null ||
+            door == null || !door.isActiveAndEnabled || explosion == null || explosion.IsBusy)
+            return;
+
+        if (door.IsSeated)
+            ProcessContents();
+        else if (door.RequestAssistedClosure())
+            pendingActivation = StartCoroutine(ProcessWhenClosed());
+        else
+            explosion.Play(door.OpeningCenter + door.OutwardDirection * 0.08f, door.OutwardDirection);
+    }
+
+    private IEnumerator ProcessWhenClosed()
+    {
+        float deadline = Time.unscaledTime + closingTimeout;
+        while (true)
+        {
+            yield return null;
+            if (Time.unscaledTime >= deadline || !door.IsWithinAssistedClosingRange)
+                break;
+
+            if (door.IsSeated && !door.IsHeld)
+            {
+                ProcessContents();
+                break;
+            }
+        }
+
+        pendingActivation = null;
+    }
+
+    private void OnDisable()
+    {
+        if (pendingActivation == null)
+            return;
+
+        StopCoroutine(pendingActivation);
+        pendingActivation = null;
     }
 
     [ContextMenu("Process Furnace Contents")]
