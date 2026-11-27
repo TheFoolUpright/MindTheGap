@@ -3,7 +3,17 @@ guid: c1e9d3dc516ef8c4bbf2e33c0ec0d904
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SeeInsideTexture
+    second: {fileID: 2100000, guid: af3ea7825e5f7364aaedd281be4ccd15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: colormap.png
+    second: {fileID: 2100000, guid: b260a10168c87104286b0d8e418a598b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -21,9 +21,6 @@ public struct FurnaceState
 
 public class FurnaceController : MonoBehaviour
 {
-    [Header("Prototype Settings")]
-    [SerializeField]
-    private bool processOnEntry = false;
 
     [Header("Resource Goals")]
     [SerializeField, Min(1)] private int cubeGoal = 10;
@@ -77,8 +74,6 @@ public class FurnaceController : MonoBehaviour
 
         StateChanged?.Invoke(State);
 
-        if (processOnEntry)
-            ProcessContents();
     }
 
     public void RemoveResource(FurnaceResource resource)
