@@ -1604,6 +1604,7 @@ GameObject:
   - component: {fileID: 1072929512}
   - component: {fileID: 1072929513}
   - component: {fileID: 1072929522}
+  - component: {fileID: 1072929523}
   - component: {fileID: 1072929514}
   - component: {fileID: 1072929515}
   - component: {fileID: 1072929520}
@@ -1856,6 +1857,21 @@ MonoBehaviour:
   markerColor: {r: 1, g: 0, b: 0, a: 1}
   followSpeed: 15
   rotationOffset: -45
+--- !u!114 &1072929523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072929502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10795692238e004479003fda554b0d91, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NavigatorBarrelMarkers
+  markerSprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  markerColor: {r: 0, g: 1, b: 0, a: 1}
+  markerDiameterInCells: 0.16
 --- !u!1 &1113272868
 GameObject:
   m_ObjectHideFlags: 0

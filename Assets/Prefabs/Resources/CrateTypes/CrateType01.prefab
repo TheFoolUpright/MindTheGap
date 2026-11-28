@@ -187,6 +187,7 @@ MonoBehaviour:
   resources:
   - {fileID: 0}
   - {fileID: 0}
+  isNavigatorBarrel: 0
   cuttingUI: {fileID: 6529493488275026525}
   seamUI: {fileID: 109141641297490074}
   lidLifetime: 10

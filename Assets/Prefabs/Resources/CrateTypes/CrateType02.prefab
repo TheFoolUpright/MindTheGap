@@ -151,6 +151,7 @@ MonoBehaviour:
   resources:
   - {fileID: 0}
   - {fileID: 0}
+  isNavigatorBarrel: 1
   cuttingUI: {fileID: 6529493488275026525}
   seamUI: {fileID: 109141641297490074}
   lidLifetime: 10
@@ -172,7 +173,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &3507083982124968772
 Transform:
   m_ObjectHideFlags: 0

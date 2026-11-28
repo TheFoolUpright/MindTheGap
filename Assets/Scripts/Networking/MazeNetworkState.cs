@@ -6,8 +6,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 // One door's state, synchronized across the network.
-public struct NetworkDoorState : INetworkSerializable,
-    IEquatable<NetworkDoorState>
+public struct NetworkDoorState : INetworkSerializable, IEquatable<NetworkDoorState>
 {
     public FixedString32Bytes DoorId;
     public MazeDoorState State;
@@ -79,6 +78,27 @@ public struct NetworkEnemyPose : INetworkSerializable, IEquatable<NetworkEnemyPo
         serializer.SerializeValue(ref Generation);
         serializer.SerializeValue(ref CellPosition);
         serializer.SerializeValue(ref FacingDegrees);
+    }
+}
+public struct NetworkBarrelMarker : INetworkSerializable, IEquatable<NetworkBarrelMarker>
+{
+    public int Id;
+    public int Generation;
+    public Vector2 CellPosition;
+
+    public bool Equals(NetworkBarrelMarker other)
+    {
+        return Id == other.Id &&
+               Generation == other.Generation &&
+               CellPosition.Equals(other.CellPosition);
+    }
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer)
+        where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref Id);
+        serializer.SerializeValue(ref Generation);
+        serializer.SerializeValue(ref CellPosition);
     }
 }
 
@@ -165,8 +185,50 @@ public class MazeNetworkState : NetworkBehaviour
 
 
 
-
     private NetworkList<NetworkEnemyPose> enemyPoses;
+    private NetworkList<NetworkBarrelMarker> barrelMarkers;
+    private int nextBarrelMarkerId;
+    public int BarrelMarkerCount => barrelMarkers.Count;
+    public int BarrelMarkerRevision { get; private set; }
+
+    public NetworkBarrelMarker GetBarrelMarker(int index)
+    {
+        return barrelMarkers[index];
+    }
+
+    public int RegisterBarrelMarker(int generation, Vector2 cellPosition)
+    {
+        if (!IsSpawned || !IsServer || generation <= 0 || generation != StateGeneration)
+            return 0;
+
+        int id = ++nextBarrelMarkerId;
+
+        barrelMarkers.Add
+            (new NetworkBarrelMarker 
+                {Id = id, Generation = generation, CellPosition = cellPosition}
+            );
+        return id;
+    }
+
+    public void RemoveBarrelMarker(int generation, int id)
+    {
+        if (!IsSpawned || !IsServer || generation != StateGeneration || id == 0)
+            return;
+
+        for (int i = 0; i < barrelMarkers.Count; i++)
+        {
+            if (barrelMarkers[i].Id != id)
+                continue;
+
+            barrelMarkers.RemoveAt(i);
+            return;
+        }
+    }
+
+    private void OnBarrelMarkersChanged(NetworkListEvent<NetworkBarrelMarker> change)
+    {
+        BarrelMarkerRevision++;
+    }
 
     public int EnemyPoseCount => enemyPoses.Count;
 
@@ -231,6 +293,7 @@ public class MazeNetworkState : NetworkBehaviour
         doors = new NetworkList<NetworkDoorState>();
         lights = new NetworkList<NetworkLightState>();
         enemyPoses = new NetworkList<NetworkEnemyPose>();
+        barrelMarkers = new NetworkList<NetworkBarrelMarker>();
     }
 
     public override void OnNetworkSpawn()
@@ -241,6 +304,7 @@ public class MazeNetworkState : NetworkBehaviour
 
         doors.OnListChanged += OnDoorListChanged;
         lights.OnListChanged += OnLightListChanged;
+        barrelMarkers.OnListChanged += OnBarrelMarkersChanged;
 
         if (IsServer && initialLayout != null)
         {
@@ -266,6 +330,8 @@ public class MazeNetworkState : NetworkBehaviour
 
         lights.OnListChanged -= OnLightListChanged;
         lightOffTimes.Clear();
+
+        barrelMarkers.OnListChanged -= OnBarrelMarkersChanged;
     }
 
     // Host only. Replaces every door and light with the ones in the
@@ -295,6 +361,9 @@ public class MazeNetworkState : NetworkBehaviour
         InitializeLights(layout);
 
         enemyPoses.Clear();
+
+        barrelMarkers.Clear();
+        nextBarrelMarkerId = 0;
 
         // Written last: clients use it to know the lists are current.
         stateGeneration.Value = generation;

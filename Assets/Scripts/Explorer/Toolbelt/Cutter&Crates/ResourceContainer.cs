@@ -16,6 +16,9 @@ public class ResourceContainer : MonoBehaviour
     [Header("Contents")]
     [SerializeField] private XRGrabInteractable[] resources;
 
+    [Header("Navigator Map")] // for markers
+    [SerializeField] private bool isNavigatorBarrel;
+
     [Header("Cutting Visuals")]
     [SerializeField] private GameObject cuttingUI;
     [SerializeField] private CuttingSeamUI seamUI;
@@ -28,11 +31,45 @@ public class ResourceContainer : MonoBehaviour
     private bool opened;
     private float deleteTime;
     private float releaseDeleteTime = -1f;
+    private MazeNetworkState barrelMarkerState;
+    private int barrelMarkerGeneration;
+    private int barrelMarkerId;
+
+    public bool IsNavigatorBarrel => isNavigatorBarrel;
+
+    public void BindBarrelMarker(MazeNetworkState state, int generation, Vector2 cellPosition)
+    {
+        if (opened || barrelMarkerId != 0)
+            return;
+
+        barrelMarkerState = state;
+        barrelMarkerGeneration = generation;
+        barrelMarkerId = state.RegisterBarrelMarker(generation, cellPosition);
+    }
+
+    private void RemoveBarrelMarker()
+    {
+        if (barrelMarkerState != null && barrelMarkerId != 0)
+            barrelMarkerState.RemoveBarrelMarker(barrelMarkerGeneration, barrelMarkerId);
+
+        barrelMarkerId = 0;
+    }
 
     public void RegisterSpawnedResource(XRGrabInteractable resource)
     {
         spawnedResources.Add(resource);
     }
+
+
+
+    [ContextMenu("Open Container (Play Mode)")]
+    private void OpenFromInspector()
+    {
+        if (!Application.isPlaying)
+            return;
+
+        Open();
+    } // if we have no VR we can always open crates for testing without it
     public void Open()
     {
         // Opening must happen only once.
@@ -106,6 +143,8 @@ public class ResourceContainer : MonoBehaviour
         spawnedResources.Clear();
 
         deleteTime = Time.time + lidLifetime;
+        deleteTime = Time.time + lidLifetime;
+        RemoveBarrelMarker();
     }
 
     private static void ReleaseResource(XRGrabInteractable resource)
@@ -145,6 +184,8 @@ public class ResourceContainer : MonoBehaviour
 
     private void OnDestroy()
     {
+        RemoveBarrelMarker();
+
         // Also remove a detached or held lid when its crate is destroyed.
         if (opened && lid != null)
             Destroy(lid.gameObject);

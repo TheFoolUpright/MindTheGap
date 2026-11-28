@@ -326,6 +326,8 @@ public class MazeRefresh : MonoBehaviour
         // E) Spawn (enemy/resource scripts react to this event).
         LayoutChanged?.Invoke(entry.explorerPrefab, root);
 
+        RegisterBarrelMarkers(root, entry.layoutData.CellSize, generation);
+
         Debug.Log(
             $"Maze refresh generation {generation}: '{previousName}' -> " +
             $"'{entry.explorerPrefab.name}' (layout {entry.LayoutId}).",
@@ -345,6 +347,20 @@ public class MazeRefresh : MonoBehaviour
     }
 
     private bool warnedAboutStaticMazes;
+
+    private void RegisterBarrelMarkers(Transform root, float cellSize, int generation)
+    {
+        foreach (ResourceContainer container in root.GetComponentsInChildren<ResourceContainer>())
+        {
+            if (!container.IsNavigatorBarrel)
+                continue;
+
+            Vector3 localPosition = root.InverseTransformPoint(container.transform.position);
+            Vector2 cellPosition = new Vector2(localPosition.x, localPosition.z) / cellSize;
+
+            container.BindBarrelMarker(mazeState, generation, cellPosition);
+        }
+    }
 
     // A maze placed directly in the scene (e.g. inside the ExplorerMaze tool
     // prefab) overlaps the refreshed one and never changes. Point it out once.
