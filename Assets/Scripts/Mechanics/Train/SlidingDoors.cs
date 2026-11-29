@@ -54,6 +54,8 @@ public class SlidingDoors : MonoBehaviour
     public bool IsClosed => !targetOpen && progress <= 0f;
     public bool IsMoving => targetOpen ? progress < 1f : progress > 0f;
     public bool TargetOpen => targetOpen;
+    /// <summary>The leaves this component moves (read-only).</summary>
+    public IReadOnlyList<Leaf> Leaves => leaves;
 
     private void Reset()
     {
