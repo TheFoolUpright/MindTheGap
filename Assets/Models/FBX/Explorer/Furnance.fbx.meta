@@ -1,9 +1,14 @@
 fileFormatVersion: 2
-guid: ffb4cd881373c5a4b85641473213bc7a
+guid: c1e9d3dc516ef8c4bbf2e33c0ec0d904
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: colormap.png
+    second: {fileID: 2100000, guid: 047362b752cd452131657c06d79ed72c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

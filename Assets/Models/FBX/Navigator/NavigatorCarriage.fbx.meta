@@ -1,9 +1,24 @@
 fileFormatVersion: 2
-guid: 77b9f32cdae5114439dcef8ab40ef479
+guid: ede3fc4230052804f9573f44a334e759
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: colormap.png
+    second: {fileID: 2100000, guid: 19f85ffa52987a03eb53aace2f23ef38, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: console_colormap.png
+    second: {fileID: 2100000, guid: f1441c085fe421787e3946a7aa0ecf0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: receiver_colormap.png
+    second: {fileID: 2100000, guid: 047362b752cd452131657c06d79ed72c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
