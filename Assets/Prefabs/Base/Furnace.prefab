@@ -356,6 +356,8 @@ GameObject:
   - component: {fileID: 8427149386575331094}
   - component: {fileID: 5581558687607374194}
   - component: {fileID: 7923928605332317261}
+  - component: {fileID: 4718250935561037216}
+  - component: {fileID: 3536194865055290590}
   m_Layer: 0
   m_Name: Furnace
   m_TagString: Untagged
@@ -393,7 +395,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6391650797c918949847cd1fa79f6fa1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnaceController
-  processOnEntry: 0
   cubeGoal: 10
   pyramidGoal: 10
   door: {fileID: 8427149386575331094}
@@ -423,10 +424,70 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 17852146d4eb29e43ac3f87f6f3b7f7e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnaceDoorInteraction
+  m_InteractionManager: {fileID: 0}
+  m_Colliders: []
   m_InteractionLayers:
     m_Bits: 1
+  m_DistanceCalculationMode: 1
+  m_SelectMode: 0
+  m_FocusMode: 1
+  m_CustomReticle: {fileID: 0}
+  m_AllowGazeInteraction: 0
+  m_AllowGazeSelect: 0
+  m_OverrideGazeTimeToSelect: 0
+  m_GazeTimeToSelect: 0.5
+  m_OverrideTimeToAutoDeselectGaze: 0
+  m_TimeToAutoDeselectGaze: 3
+  m_AllowGazeAssistance: 0
+  m_FirstHoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastHoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstSelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastSelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstFocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastFocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Activated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Deactivated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_StartingHoverFilters: []
+  m_StartingSelectFilters: []
+  m_StartingInteractionStrengthFilters: []
+  m_AutoFindParentInteractableInHierarchy: 0
+  m_ParentInteractableObject: {fileID: 0}
   furnaceModel: {fileID: 3191503557597022408}
   openAngle: 110
   grabStrength: 100
@@ -448,7 +509,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b2014f3338f224e43960ea0226fc505c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnacePushButton
   furnaceModel: {fileID: 3191503557597022408}
   travel: 0.016
@@ -462,19 +523,47 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a53fd7ae83244a218970370ffa4e702a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnaceExplosion
   explorer: {fileID: 0}
-  burst: {fileID: 0}
-  sparks: {fileID: 0}
-  smoke: {fileID: 0}
+  effectPrefab: {fileID: 6741082399580386022, guid: 385f748531c6ce94a8d489b91e33bb10, type: 3}
   fallbackParticleMaterial: {fileID: 2100000, guid: 456e2158124c0aa40bf9eceb850dfdb4, type: 2}
-  flash: {fileID: 0}
   audioSource: {fileID: 0}
   explosionClip: {fileID: 0}
-  flashDuration: 0.22
-  flashIntensity: 3
   hapticAmplitude: 0.65
+--- !u!114 &4718250935561037216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004993684977899032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a737ef7e6bbe74d511c85f6e2b4625e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FurnaceStatusLight
+  furnace: {fileID: 465103759335642407}
+  door: {fileID: 8427149386575331094}
+  lens: {fileID: 0}
+  idleMaterial: {fileID: 2100000, guid: 4d45887ea2638ad522e3404ee6f48310, type: 2}
+  doorOpenMaterial: {fileID: 2100000, guid: ed7e6d104178100c2a700148c5bfe6e0, type: 2}
+  readyMaterial: {fileID: 2100000, guid: f8c0732f45f3e7ced5fa64dc5e710ac6, type: 2}
+  doorOpenAngle: 3
+--- !u!114 &3536194865055290590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004993684977899032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adaa2da8bc35f924880a74fb753125cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FurnaceProcessEffects
+  insidePrefab: {fileID: 8285292529801887235, guid: e4ec383899200c74b9044b13da231152, type: 3}
+  depositZone: {fileID: 1189732022642762791}
 --- !u!1 &2433136779240601458
 GameObject:
   m_ObjectHideFlags: 0

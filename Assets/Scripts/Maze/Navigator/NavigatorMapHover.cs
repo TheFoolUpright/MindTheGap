@@ -56,6 +56,7 @@ public class NavigatorMapHover : MonoBehaviour
     private NavigatorLightNode currentLight;
     private MazeLightState displayedLightState;
     private bool refreshRequested;
+    private GamePhase? displayedTrainPhase;
 
     private void Start()
     {
@@ -92,6 +93,9 @@ public class NavigatorMapHover : MonoBehaviour
 
     private void Update()
     {
+        if (DisplayTrainState())
+            return;
+
         Camera eventCamera =
             mapCanvas.renderMode == RenderMode.ScreenSpaceOverlay
                 ? null
@@ -156,6 +160,43 @@ public class NavigatorMapHover : MonoBehaviour
             displayedDoorState = currentDoor.CurrentState;
 
         UpdateCodesDisplay();
+    }
+
+    private bool DisplayTrainState()
+    {
+        GameSessionState session = GameSessionState.Instance;
+        GamePhase? phase = session != null ? session.Phase : null;
+        if (phase != GamePhase.Endgame && phase != GamePhase.TrainReady &&
+            phase != GamePhase.Finished)
+        {
+            if (displayedTrainPhase.HasValue)
+                refreshRequested = true;
+            displayedTrainPhase = null;
+            return false;
+        }
+
+        if (phase == displayedTrainPhase && !refreshRequested)
+            return true;
+
+        displayedTrainPhase = phase;
+        refreshRequested = false;
+
+        if (phase == GamePhase.Endgame)
+        {
+            ShowDetails(FormatHeader("TRAIN CHARGED") +
+                        FormatCodeSection("ENTER START CODE", session.TrainCode));
+        }
+        else if (phase == GamePhase.TrainReady)
+        {
+            ShowDetails(FormatHeader("TRAIN READY") +
+                        FormatMissingCodes("Waiting for Explorer to pull the lever"));
+        }
+        else
+        {
+            ShowCenteredMessage("SESSION COMPLETE", "Train controls offline");
+        }
+
+        return true;
     }
 
 
@@ -298,7 +339,7 @@ public class NavigatorMapHover : MonoBehaviour
     {
         StringBuilder directions = new();
 
-        for (int i = 0; i < ControlCode.DirectionCount; i++)
+        for (int i = 0; i < code.Length; i++)
         {
             directions.Append(code.GetDirection(i) switch
             {
@@ -338,14 +379,17 @@ public class NavigatorMapHover : MonoBehaviour
 
     private void OnEnable()
     {
+        refreshRequested = true;
         if (codeManager != null)
-            codeManager.CodesRegenerated += UpdateCodesDisplay;
+            codeManager.CodesRegenerated += RequestRefresh;
     }
 
     private void OnDisable()
     {
         if (codeManager != null)
-            codeManager.CodesRegenerated -= UpdateCodesDisplay;
+            codeManager.CodesRegenerated -= RequestRefresh;
     }
+
+    private void RequestRefresh() => refreshRequested = true;
 
 }

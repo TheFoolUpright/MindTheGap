@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 436500710}
   - component: {fileID: 436500711}
+  - component: {fileID: 436500712}
   m_Layer: 0
   m_Name: GameSessionLoader
   m_TagString: Untagged
@@ -166,6 +167,24 @@ MonoBehaviour:
   explorerScene: ExplorerScene
   navigatorScene: NavigatorScene
   showDebugUI: 0
+--- !u!114 &436500712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 436500709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b4c69f989bd49ffa74238cc09f8ce83, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrainDeparturePresentation
+  departureSound: {fileID: 8300000, guid: 6eee69a564a049868742eb0962e05502, type: 3}
+  titleFont: {fileID: 11400000, guid: 316e226814e9dc34fb3a6b9330ff9fda, type: 2}
+  bodyFont: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
+  credits: 'Mary McEntee
+
+    Yehor Puchkin'
 --- !u!1 &1940012844
 GameObject:
   m_ObjectHideFlags: 0

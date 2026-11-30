@@ -8,20 +8,40 @@ public enum GamePhase : byte
 {
     Initializing,
     Playing,
-    Finished
+    Finished,
+    Endgame,
+    TrainReady
+}
+
+public struct GameSessionSnapshot : INetworkSerializable, IEquatable<GameSessionSnapshot>
+{
+    public GamePhase Phase;
+    public ControlCode TrainCode;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref Phase);
+        serializer.SerializeValue(ref TrainCode);
+    }
+
+    public bool Equals(GameSessionSnapshot other) =>
+        Phase == other.Phase && TrainCode.Equals(other.TrainCode);
 }
 
 public class GameSessionState : NetworkBehaviour
 {
     public static GameSessionState Instance { get; private set; }
 
-    // The host controls the shared game phase.
-    // Both players are allowed to read it.
-    public readonly NetworkVariable<GamePhase> Phase = new(
-        GamePhase.Initializing,
+    // Publish the code alongside the phase so the Navigator receives them together.
+    private readonly NetworkVariable<GameSessionSnapshot> snapshot = new(
+        new GameSessionSnapshot { Phase = GamePhase.Initializing },
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
+
+    private readonly System.Random random = new();
+    public GamePhase Phase => snapshot.Value.Phase;
+    public ControlCode TrainCode => snapshot.Value.TrainCode;
 
     // Other local scripts can subscribe to changes.
     public event Action<GamePhase> OnPhaseChanged;
@@ -38,22 +58,22 @@ public class GameSessionState : NetworkBehaviour
         Instance = this;
 
         // Listen for future updates.
-        Phase.OnValueChanged += HandlePhaseChanged;
+        snapshot.OnValueChanged += HandlePhaseChanged;
 
         Debug.Log(
             $"GameSessionState spawned. " +
             $"Server: {IsServer}, " +
             $"Client: {IsClient}, " +
-            $"Phase: {Phase.Value}"
+            $"Phase: {Phase}"
         );
 
         // Notify listeners of the initial state.
-        OnPhaseChanged?.Invoke(Phase.Value);
+        OnPhaseChanged?.Invoke(Phase);
     }
 
     public override void OnNetworkDespawn()
     {
-        Phase.OnValueChanged -= HandlePhaseChanged;
+        snapshot.OnValueChanged -= HandlePhaseChanged;
 
         if (Instance == this)
         {
@@ -64,14 +84,14 @@ public class GameSessionState : NetworkBehaviour
     }
 
     private void HandlePhaseChanged(
-        GamePhase previous,
-        GamePhase current)
+        GameSessionSnapshot previous,
+        GameSessionSnapshot current)
     {
         Debug.Log(
-            $"Game phase changed: {previous} -> {current}"
+            $"Game phase changed: {previous.Phase} -> {current.Phase}"
         );
 
-        OnPhaseChanged?.Invoke(current);
+        OnPhaseChanged?.Invoke(current.Phase);
     }
 
     // Only the Explorer host can change this state.
@@ -85,7 +105,59 @@ public class GameSessionState : NetworkBehaviour
             return;
         }
 
-        Phase.Value = newPhase;
+        if (newPhase == Phase)
+            return;
+
+        GameSessionSnapshot next = snapshot.Value;
+        next.Phase = newPhase;
+        if (newPhase == GamePhase.Endgame)
+        {
+            next.TrainCode = ControlCode.GenerateRandom(
+                random, ControlCode.TrainDialMinimum, ControlCode.TrainDialMaximum,
+                ControlCode.TrainLength);
+        }
+        snapshot.Value = next;
+
+        if (newPhase == GamePhase.Playing && FurnaceNetworkState.Instance != null)
+            TryBeginEndgame(FurnaceNetworkState.Instance.CurrentState);
+    }
+
+    public void TryBeginEndgame(FurnaceState furnace)
+    {
+        if (IsSpawned && IsServer && Phase == GamePhase.Playing && furnace.GoalsMet)
+            SetPhase(GamePhase.Endgame);
+    }
+
+    // Call on the Explorer host after it accepts the Navigator's train code.
+    public void MarkTrainReady()
+    {
+        if (IsSpawned && IsServer && Phase == GamePhase.Endgame)
+            SetPhase(GamePhase.TrainReady);
+    }
+
+    public void TryDepart()
+    {
+        if (IsSpawned && IsServer && Phase == GamePhase.TrainReady)
+            SetPhase(GamePhase.Finished);
+    }
+
+    public void SubmitTrainCode(ControlCode code)
+    {
+        if (IsSpawned && IsClient && !IsServer && Phase == GamePhase.Endgame)
+            SubmitTrainCodeRpc(code);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void SubmitTrainCodeRpc(ControlCode code, RpcParams rpcParams = default)
+    {
+        ulong sender = rpcParams.Receive.SenderClientId;
+        if (IsServer && Phase == GamePhase.Endgame &&
+            sender != NetworkManager.ServerClientId &&
+            NetworkManager.ConnectedClients.ContainsKey(sender) &&
+            code.Equals(TrainCode))
+        {
+            MarkTrainReady();
+        }
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -98,12 +170,12 @@ public class GameSessionState : NetworkBehaviour
         if (!IsSpawned) return;
 
         GUILayout.BeginArea(
-            new Rect(20, 140, 350, 135),
+            new Rect(20, 140, 350, 160),
             GUI.skin.box
         );
 
         GUILayout.Label("NETWORKED GAME STATE");
-        GUILayout.Label($"Current phase: {Phase.Value}");
+        GUILayout.Label($"Current phase: {Phase}");
 
         if (IsServer)
         {
@@ -111,6 +183,9 @@ public class GameSessionState : NetworkBehaviour
             {
                 SetPhase(GamePhase.Playing);
             }
+
+            if (Phase == GamePhase.Endgame && GUILayout.Button("Test: Train Ready"))
+                MarkTrainReady();
 
             if (GUILayout.Button("Test: Finish Game"))
             {
@@ -151,7 +226,7 @@ public class GameSessionState : NetworkBehaviour
 
     private void MarkClientSceneLoaded(ulong clientId)
     {
-        if (!IsServer || Phase.Value != GamePhase.Initializing)
+        if (!IsServer || Phase != GamePhase.Initializing)
             return;
 
         // Verify the reporting player is connected.

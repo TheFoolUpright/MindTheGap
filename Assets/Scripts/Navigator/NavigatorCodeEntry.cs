@@ -7,7 +7,8 @@ public enum CodeConfirmResult
 {
     Accepted,
     Invalid,
-    Incomplete
+    Incomplete,
+    Submitted
 }
 
 public class NavigatorCodeEntry : MonoBehaviour
@@ -17,6 +18,11 @@ public class NavigatorCodeEntry : MonoBehaviour
 
     private int dial;
     private int toggleMask;
+    private GameSessionState session;
+
+    private bool IsTrainCodeEntry => session != null && session.Phase == GamePhase.Endgame;
+    private bool IsCodeEntryClosed => session != null &&
+        (session.Phase == GamePhase.TrainReady || session.Phase == GamePhase.Finished);
 
     private readonly List<ControlDirection> directions = new();
 
@@ -45,12 +51,23 @@ public class NavigatorCodeEntry : MonoBehaviour
     {
         if (codeManager != null)
             codeManager.CodesRegenerated += OnCodesRegenerated;
+
+        session = GameSessionState.Instance;
+        if (session != null)
+        {
+            session.OnPhaseChanged += OnSessionPhaseChanged;
+            if (IsTrainCodeEntry)
+                OnSessionPhaseChanged(session.Phase);
+        }
     }
 
     private void OnDisable()
     {
         if (codeManager != null)
             codeManager.CodesRegenerated -= OnCodesRegenerated;
+        if (session != null)
+            session.OnPhaseChanged -= OnSessionPhaseChanged;
+        session = null;
     }
 
     // Simulates turning the physical dial.
@@ -59,8 +76,8 @@ public class NavigatorCodeEntry : MonoBehaviour
         if (codeManager == null)
             return;
 
-        int min = codeManager.DialMinimum;
-        int max = codeManager.DialMaximum;
+        int min = IsTrainCodeEntry ? ControlCode.TrainDialMinimum : codeManager.DialMinimum;
+        int max = IsTrainCodeEntry ? ControlCode.TrainDialMaximum : codeManager.DialMaximum;
 
         if (max < min)
             return;
@@ -82,8 +99,8 @@ public class NavigatorCodeEntry : MonoBehaviour
 
         dial = Mathf.Clamp(
             value,
-            codeManager.DialMinimum,
-            codeManager.DialMaximum
+            IsTrainCodeEntry ? ControlCode.TrainDialMinimum : codeManager.DialMinimum,
+            IsTrainCodeEntry ? ControlCode.TrainDialMaximum : codeManager.DialMaximum
         );
 
         Notify($"Dial: {dial}");
@@ -117,13 +134,13 @@ public class NavigatorCodeEntry : MonoBehaviour
 
     public void PressDirection(ControlDirection direction)
     {
-        if (directions.Count >= ControlCode.DirectionCount)
+        if (IsCodeEntryClosed || directions.Count >= MaxDirections)
             return;
 
         directions.Add(direction);
 
         Notify(
-            $"Directions: {directions.Count}/{ControlCode.DirectionCount} " +
+            $"Directions: {directions.Count}/{MaxDirections} " +
             $"[{string.Join(" → ", directions)}]"
         );
     }
@@ -135,12 +152,20 @@ public class NavigatorCodeEntry : MonoBehaviour
 
         directions.RemoveAt(directions.Count - 1);
 
-        Notify($"Removed last direction. {directions.Count}/6 entered.");
+        Notify($"Removed last direction. {directions.Count} entered.");
     }
+
+    // Light toggles are 2 directions, overloads 4, doors 6; the train start code is 10.
+    public int MaxDirections => IsTrainCodeEntry ? ControlCode.TrainLength : ControlCode.MaxMazeLength;
+
+    public bool IsEnteringTrainCode => IsTrainCodeEntry;
 
 
     public void ConfirmCode()
     {
+        if (IsCodeEntryClosed)
+            return;
+
         if (codeManager == null)
         {
             Notify("Code Manager not assigned.");
@@ -149,9 +174,12 @@ public class NavigatorCodeEntry : MonoBehaviour
 
         CodeConfirmResult result;
 
-        if (directions.Count != ControlCode.DirectionCount)
+        if (directions.Count == 0 ||
+            (IsTrainCodeEntry && directions.Count != ControlCode.TrainLength))
         {
-            Notify("Enter all six directions before confirming.");
+            Notify(IsTrainCodeEntry
+                ? $"Enter all {ControlCode.TrainLength} directions before confirming."
+                : "Enter directions before confirming.");
             result = CodeConfirmResult.Incomplete;
         }
         else
@@ -162,7 +190,21 @@ public class NavigatorCodeEntry : MonoBehaviour
                 directions
             );
 
-            if (codeManager.TryResolveCode(
+            if (IsTrainCodeEntry)
+            {
+                if (enteredCode.Equals(session.TrainCode))
+                {
+                    session.SubmitTrainCode(enteredCode);
+                    Feedback = "Checking train start code.";
+                    result = CodeConfirmResult.Submitted;
+                }
+                else
+                {
+                    Feedback = "Invalid train start code.";
+                    result = CodeConfirmResult.Invalid;
+                }
+            }
+            else if (codeManager.TryResolveCode(
                 enteredCode,
                 out ControlCodeMatch match))
             {
@@ -195,11 +237,30 @@ public class NavigatorCodeEntry : MonoBehaviour
 
     private void OnCodesRegenerated()
     {
+        if (IsTrainCodeEntry || IsCodeEntryClosed)
+            return;
+
         // A refresh invalidates any partially entered sequence.
         directions.Clear();
 
         // Dial and toggles stay where the physical controls are.
         Notify("New codes assigned. Direction sequence cleared.");
+    }
+
+    private void OnSessionPhaseChanged(GamePhase phase)
+    {
+        if (phase == GamePhase.Endgame)
+        {
+            directions.Clear();
+            dial = Mathf.Clamp(dial, ControlCode.TrainDialMinimum, ControlCode.TrainDialMaximum);
+            Notify("Train charged. Enter start code.");
+        }
+        else if (phase == GamePhase.TrainReady)
+        {
+            directions.Clear();
+            Notify("Train start code accepted.");
+            CodeConfirmed?.Invoke(CodeConfirmResult.Accepted);
+        }
     }
 
     private void Notify(string message)

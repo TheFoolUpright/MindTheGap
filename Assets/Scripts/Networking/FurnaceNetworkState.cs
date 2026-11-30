@@ -65,5 +65,8 @@ public class FurnaceNetworkState : NetworkBehaviour
 
         furnaceState.Value =
             FurnaceNetworkSnapshot.FromState(state);
+
+        if (GameSessionState.Instance != null)
+            GameSessionState.Instance.TryBeginEndgame(state);
     }
 }

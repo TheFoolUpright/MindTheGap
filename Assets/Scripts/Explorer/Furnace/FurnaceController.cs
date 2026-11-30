@@ -18,6 +18,9 @@ public struct FurnaceState
     // Resources inside the furnace, not yet processed
     public int pendingCubes;
     public int pendingPyramids;
+
+    public bool GoalsMet => cubeGoal > 0 && pyramidGoal > 0 &&
+                            totalCubes >= cubeGoal && totalPyramids >= pyramidGoal;
 }
 
 public class FurnaceController : MonoBehaviour
@@ -40,6 +43,9 @@ public class FurnaceController : MonoBehaviour
     private int totalPyramids;
 
     public event Action<FurnaceState> StateChanged;
+
+    // Raised after a batch of resources is burned, with the number of cubes and pyramids in it.
+    public event Action<int, int> ContentsProcessed;
 
     public FurnaceState State
     {
@@ -172,5 +178,6 @@ public class FurnaceController : MonoBehaviour
         );
 
         StateChanged?.Invoke(State);
+        ContentsProcessed?.Invoke(addedCubes, addedPyramids);
     }
 }

@@ -91,12 +91,15 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
         hingePoint.z = Vector3.Dot(panel.forward, left) >= 0f ? panelBounds.max.z : panelBounds.min.z;
         Vector3 anchor = panel.TransformPoint(hingePoint);
 
-        if (!panel.TryGetComponent<BoxCollider>(out _))
+        if (!panel.TryGetComponent(out BoxCollider panelCollider))
         {
-            var panelCollider = panel.gameObject.AddComponent<BoxCollider>();
+            panelCollider = panel.gameObject.AddComponent<BoxCollider>();
             panelCollider.center = panelBounds.center;
             panelCollider.size = panelBounds.size;
         }
+
+        foreach (var wall in BuildContainerWalls(body, bodyMesh.sharedMesh, outward))
+            Physics.IgnoreCollision(wall, panelCollider);
 
         var handleBounds = handleMesh.sharedMesh.bounds;
         handleCollider = handle.GetComponent<BoxCollider>();
@@ -126,6 +129,94 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
         localHandleDirection = Quaternion.Inverse(doorBody.rotation) * closedHandleDirection;
         closedHandleDirection = transform.InverseTransformDirection(closedHandleDirection);
         base.Awake();
+    }
+
+    // A single box or convex collider fills the hollow container and keeps resources out of the
+    // deposit zone, so the shell is built from boxes around the cavity, leaving the door side open.
+    private static System.Collections.Generic.List<BoxCollider> BuildContainerWalls(
+        Transform body, Mesh mesh, Vector3 worldOutward)
+    {
+        var walls = new System.Collections.Generic.List<BoxCollider>();
+        foreach (var existing in body.GetComponents<Collider>())
+            existing.enabled = false;
+
+        if (!mesh.isReadable)
+        {
+            Debug.LogError("Enable Read/Write on the furnace model so the container colliders can be built.", body);
+            return walls;
+        }
+
+        Vector3 localOut = body.InverseTransformDirection(worldOutward);
+        int o = Mathf.Abs(localOut.x) >= Mathf.Abs(localOut.y)
+            ? (Mathf.Abs(localOut.x) >= Mathf.Abs(localOut.z) ? 0 : 2)
+            : (Mathf.Abs(localOut.y) >= Mathf.Abs(localOut.z) ? 1 : 2);
+        float sign = localOut[o] >= 0f ? 1f : -1f;
+        Bounds outer = mesh.bounds;
+        Vector3[] vertices = mesh.vertices;
+
+        // The cavity's back wall is the vertex plane just in front of the outer back face.
+        const float epsilon = 0.0001f;
+        float backDepth = float.MaxValue;
+        float innerDepth = float.MaxValue;
+        foreach (var v in vertices)
+            backDepth = Mathf.Min(backDepth, v[o] * sign);
+        foreach (var v in vertices)
+        {
+            float depth = v[o] * sign;
+            if (depth > backDepth + epsilon)
+                innerDepth = Mathf.Min(innerDepth, depth);
+        }
+
+        var cavityMin = Vector3.one * float.MaxValue;
+        var cavityMax = Vector3.one * float.MinValue;
+        int corners = 0;
+        foreach (var v in vertices)
+        {
+            if (Mathf.Abs(v[o] * sign - innerDepth) > epsilon)
+                continue;
+            cavityMin = Vector3.Min(cavityMin, v);
+            cavityMax = Vector3.Max(cavityMax, v);
+            corners++;
+        }
+
+        if (corners < 4 || innerDepth == float.MaxValue)
+        {
+            Debug.LogError("Could not find the furnace container's cavity.", body);
+            return walls;
+        }
+
+        // The cavity runs from its back wall out through the open front.
+        float front = sign > 0f ? outer.max[o] : outer.min[o];
+        cavityMin[o] = Mathf.Min(innerDepth * sign, front);
+        cavityMax[o] = Mathf.Max(innerDepth * sign, front);
+
+        for (int axis = 0; axis < 3; axis++)
+        {
+            AddWall(body, walls, outer, axis, outer.min[axis], cavityMin[axis], o, sign);
+            AddWall(body, walls, outer, axis, cavityMax[axis], outer.max[axis], o, sign);
+        }
+        return walls;
+    }
+
+    private static void AddWall(Transform body, System.Collections.Generic.List<BoxCollider> walls,
+        Bounds outer, int axis, float from, float to, int openAxis, float openSign)
+    {
+        if (to - from <= 0.0001f)
+            return;
+
+        // Never close off the door side.
+        if (axis == openAxis && (openSign > 0f ? from >= outer.max[axis] - 0.0001f : to <= outer.min[axis] + 0.0001f))
+            return;
+
+        Vector3 center = outer.center;
+        Vector3 size = outer.size;
+        center[axis] = (from + to) * 0.5f;
+        size[axis] = to - from;
+
+        var wall = body.gameObject.AddComponent<BoxCollider>();
+        wall.center = center;
+        wall.size = size;
+        walls.Add(wall);
     }
 
     public override bool IsHoverableBy(IXRHoverInteractor interactor)
