@@ -32,7 +32,6 @@ public class TunnelPassage : MonoBehaviour
     [Header("Visuals")]
     [SerializeField] private bool hideRendererInPlayMode = true;
 
-    private Side lastSide = Side.Unknown;
     private BoxCollider box;
 
     private void Awake()
@@ -63,10 +62,6 @@ public class TunnelPassage : MonoBehaviour
             enabled = false;
             return;
         }
-
-        // Seed from the controller so the first real crossing isn't missed
-        // or doubled.
-        lastSide = expedition.IsOnExpedition ? Side.Maze : Side.Base;
     }
 
     private void Update()
@@ -78,15 +73,11 @@ public class TunnelPassage : MonoBehaviour
 
         Side side = GetSide(head.position);
 
-        if (side == Side.Unknown || side == lastSide)
-            return;
-
-        Side previous = lastSide;
-        lastSide = side;
-
-        if (previous == Side.Base && side == Side.Maze)
+        // A capture returns the rig directly to base, bypassing the doorway.
+        // Use the authoritative expedition side for the next crossing.
+        if (side == Side.Maze && !expedition.IsOnExpedition)
             expedition.BeginExpedition();
-        else if (previous == Side.Maze && side == Side.Base)
+        else if (side == Side.Base && expedition.IsOnExpedition)
             expedition.EndExpedition();
     }
 

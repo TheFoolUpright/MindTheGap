@@ -49,7 +49,14 @@ public class EnemyPatrol : MonoBehaviour
         };
 
         agent.autoRepath = false;
+        RestartRoute();
+    }
+
+    public void RestartRoute()
+    {
+        agent.ResetPath();
         route.Clear();
+        waypointIndex = 0;
         hasWaypoint = false;
         includeNearbyCells = false;
         nextAttemptTime = Time.time;

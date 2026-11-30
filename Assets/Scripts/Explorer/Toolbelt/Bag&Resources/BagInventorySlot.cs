@@ -201,6 +201,20 @@ public class BagInventorySlot : MonoBehaviour
         RefreshDisplay();
     }
 
+    public void ClearStoredResources()
+    {
+        pendingReleases.Clear();
+        foreach (BagResource resource in storedResources)
+        {
+            if (resource != null)
+                Destroy(resource.gameObject);
+        }
+
+        storedResources.Clear();
+        storedType = null;
+        RefreshDisplay();
+    }
+
     public bool TryTakeResource(XRBaseInputInteractor hand, XRInteractionManager manager)
     {
         if (!isActiveAndEnabled || Count == 0)

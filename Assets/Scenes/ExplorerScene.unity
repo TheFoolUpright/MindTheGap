@@ -2599,6 +2599,7 @@ GameObject:
   - component: {fileID: 121743380}
   - component: {fileID: 121743381}
   - component: {fileID: 121743382}
+  - component: {fileID: 121743383}
   m_Layer: 0
   m_Name: GameMaze
   m_TagString: Untagged
@@ -2723,6 +2724,21 @@ MonoBehaviour:
   onExpeditionEnded:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &121743383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121743374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727ba9bc5ecb475cb92f0cef6a085f51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ExplorerCaptureTarget
+  rig: {fileID: 2099210703}
+  baseRespawn: {fileID: 1943776864}
+  bag: {fileID: 1090501911}
 --- !u!1 &127450078
 GameObject:
   m_ObjectHideFlags: 0
@@ -4631,6 +4647,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1046376686}
+  - {fileID: 1943776864}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &285058057
@@ -13943,6 +13960,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a86658fd625dc574ca4830f3132dfbb3, type: 3}
+--- !u!114 &1090501911 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4739609450001930545, guid: a86658fd625dc574ca4830f3132dfbb3, type: 3}
+  m_PrefabInstance: {fileID: 1090501910}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ef2a10e5d9410548a83c49643e18c46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BagInventoryDisplay
 --- !u!1001 &1091848366
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24756,6 +24784,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4239976520982118, guid: 9ddf40866cf176e499dd84b3d8585417, type: 3}
   m_PrefabInstance: {fileID: 1941893854}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1943776863
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1943776864}
+  m_Layer: 0
+  m_Name: ExplorerRespawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1943776864
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1943776863}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.284, y: 1.104, z: 4.077}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 270539604}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1946731657
 PrefabInstance:
   m_ObjectHideFlags: 0

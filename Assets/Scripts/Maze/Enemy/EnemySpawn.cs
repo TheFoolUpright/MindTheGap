@@ -30,12 +30,18 @@ public class EnemySpawn : MonoBehaviour
 
     private readonly List<SpawnPoint> points = new List<SpawnPoint>();
     private NavMeshAgent prefabAgent;
+    private ExplorerCaptureTarget explorer;
+    private ExpeditionController expedition;
     private float spawnDelay;
     private float nextSpawnTime;
     private int lastEnemyId;
 
     private void Awake()
     {
+        explorer = GetComponent<ExplorerCaptureTarget>();
+        if (explorer != null)
+            expedition = GetComponent<ExpeditionController>();
+
         if (enemyPrefab != null)
         {
             prefabAgent = enemyPrefab.GetComponent<NavMeshAgent>();
@@ -54,16 +60,50 @@ public class EnemySpawn : MonoBehaviour
     {
         if (mazeRefresh != null)
             mazeRefresh.LayoutChanged += SetLayout;
+
+        if (expedition != null)
+        {
+            expedition.ExpeditionStarted += RestartSpawnTimer;
+            expedition.ExpeditionEnded += ClearEnemies;
+        }
     }
 
     private void OnDisable()
     {
         if (mazeRefresh != null)
             mazeRefresh.LayoutChanged -= SetLayout;
+
+        if (expedition != null)
+        {
+            expedition.ExpeditionStarted -= RestartSpawnTimer;
+            expedition.ExpeditionEnded -= ClearEnemies;
+        }
+    }
+
+    private void RestartSpawnTimer()
+    {
+        spawnDelay = firstSpawnDelay;
+        nextSpawnTime = Time.time + spawnDelay;
+    }
+
+    private void ClearEnemies()
+    {
+        foreach (SpawnPoint point in points)
+        {
+            if (point.enemy == null)
+                continue;
+
+            point.enemy.SetActive(false);
+            Destroy(point.enemy);
+            point.enemy = null;
+        }
     }
 
     private void Update()
     {
+        if (expedition != null && !expedition.IsOnExpedition)
+            return;
+
         if (points.Count == 0 || CountEnemies() >= EnemyLimit || Time.time < nextSpawnTime)
             return;
 
@@ -165,7 +205,7 @@ public class EnemySpawn : MonoBehaviour
             }
 
             enemy.GetComponent<EnemyManager>().Initialize(
-                mazeRefresh.CurrentLayoutData, mazeRefresh.CurrentRoot);
+                mazeRefresh.CurrentLayoutData, mazeRefresh.CurrentRoot, explorer);
             point.enemy = enemy;
             point.enemyId = ++lastEnemyId;
 
