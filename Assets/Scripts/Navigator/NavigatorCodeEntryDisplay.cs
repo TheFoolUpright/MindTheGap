@@ -117,11 +117,13 @@ public class NavigatorCodeEntryDisplay : MonoBehaviour
         for (int i = 0; i < count; i++)
             directions.Append(DirectionToArrow(codeEntry.Directions[i]));
 
-        if (count < ControlCode.DirectionCount)
+        // Show empty slots up to the next valid code length (2, 4 or 6; 10 for the train).
+        int slots = ControlCode.SlotsFor(count, codeEntry.IsEnteringTrainCode);
+        if (count < slots)
         {
             directions.Append($"<color={ToHex(emptySlotColor)}>");
 
-            for (int i = count; i < ControlCode.DirectionCount; i++)
+            for (int i = count; i < slots; i++)
                 directions.Append(EmptySlot);
 
             directions.Append("</color>");
@@ -137,7 +139,11 @@ public class NavigatorCodeEntryDisplay : MonoBehaviour
             CodeConfirmResult.Accepted =>
                 $"<color={ToHex(acceptedColor)}>CODE ACCEPTED</color>",
             CodeConfirmResult.Incomplete =>
-                $"<color={ToHex(errorColor)}>ENTER ALL 6 DIRECTIONS</color>",
+                codeEntry.IsEnteringTrainCode
+                    ? $"<color={ToHex(errorColor)}>ENTER ALL {ControlCode.TrainLength} DIRECTIONS</color>"
+                    : $"<color={ToHex(errorColor)}>ENTER DIRECTIONS</color>",
+            CodeConfirmResult.Submitted =>
+                $"<color={ToHex(promptColor)}>CHECKING CODE</color>",
             _ =>
                 $"<color={ToHex(errorColor)}>INVALID CODE</color>"
         };

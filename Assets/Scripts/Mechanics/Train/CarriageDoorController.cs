@@ -95,7 +95,7 @@ public class CarriageDoorController : MonoBehaviour
         if (state == DoorState.Locked)
             return;
 
-        if (lockWhenGoalReached && s.totalCubes >= s.cubeGoal && s.totalPyramids >= s.pyramidGoal)
+        if (lockWhenGoalReached && s.GoalsMet)
             SetState(DoorState.Locked);
         else if (state == DoorState.HeldOpen && s.totalCubes + s.totalPyramids >= fuelToPowerDoor)
             SetState(DoorState.Automatic);
@@ -117,10 +117,9 @@ public class CarriageDoorController : MonoBehaviour
         if (doors == null)
             return;
 
+        doors.SetLocked(state == DoorState.Locked);
         if (state == DoorState.HeldOpen)
             doors.Open();
-        else if (state == DoorState.Locked)
-            doors.Close();
         // Automatic: Update() opens/closes from the player's distance.
     }
 

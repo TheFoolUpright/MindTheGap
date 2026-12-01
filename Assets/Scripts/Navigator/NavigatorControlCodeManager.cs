@@ -104,22 +104,12 @@ public class NavigatorControlCodeManager : MonoBehaviour
 
         List<string> doorIds = CollectDoorIds();
 
-        // Every door needs one code; every light needs two.
-        int requiredCodes = doorIds.Count + layout.Lights.Count * 2;
-
-        long possibleCodes =
-            ((long)dialMaximum - dialMinimum + 1)
-            * 16
-            * (1L << (ControlCode.DirectionCount * 2));
-
-        if (requiredCodes > possibleCodes)
-        {
-            Debug.LogError(
-                $"Need {requiredCodes} codes, but only {possibleCodes} exist.",
-                this
-            );
+        // Every door needs one code; every light needs a toggle and an overload code.
+        // Each kind has its own length, so check there are enough codes of each.
+        if (!HasEnoughCodes(doorIds.Count, ControlCode.DoorLength) ||
+            !HasEnoughCodes(layout.Lights.Count, ControlCode.LightToggleLength) ||
+            !HasEnoughCodes(layout.Lights.Count, ControlCode.LightOverloadLength))
             return;
-        }
 
         // Verify that each light has a unique ID.
         HashSet<int> lightIds = new();
@@ -138,7 +128,7 @@ public class NavigatorControlCodeManager : MonoBehaviour
         // Assign one code to each door.
         foreach (string doorId in doorIds)
         {
-            ControlCode code = GenerateUniqueCode(usedCodes);
+            ControlCode code = GenerateUniqueCode(usedCodes, ControlCode.DoorLength);
 
             doorCodes.Add(doorId, code);
 
@@ -155,8 +145,8 @@ public class NavigatorControlCodeManager : MonoBehaviour
         // Assign a toggle code and an overload code to each light.
         foreach (MazeLightData light in layout.Lights)
         {
-            ControlCode toggleCode = GenerateUniqueCode(usedCodes);
-            ControlCode overloadCode = GenerateUniqueCode(usedCodes);
+            ControlCode toggleCode = GenerateUniqueCode(usedCodes, ControlCode.LightToggleLength);
+            ControlCode overloadCode = GenerateUniqueCode(usedCodes, ControlCode.LightOverloadLength);
 
             lightCodes.Add(
                 light.id,
@@ -193,28 +183,33 @@ public class NavigatorControlCodeManager : MonoBehaviour
     }
 
 
-    private ControlCode GenerateUniqueCode(HashSet<ControlCode> usedCodes)
+    private ControlCode GenerateUniqueCode(HashSet<ControlCode> usedCodes, int length)
     {
         while (true)
         {
-            ControlDirection[] directions =
-                new ControlDirection[ControlCode.DirectionCount];
-
-            for (int i = 0; i < directions.Length; i++)
-            {
-                directions[i] = (ControlDirection)random.Next(0, 4);
-            }
-
-            ControlCode code = new ControlCode(
-                random.Next(dialMinimum, dialMaximum + 1),
-                random.Next(0, 16),
-                directions
-            );
+            ControlCode code = ControlCode.GenerateRandom(random, dialMinimum, dialMaximum, length);
 
             // Add returns false if this combination already exists.
             if (usedCodes.Add(code))
                 return code;
         }
+    }
+
+    private bool HasEnoughCodes(int required, int length)
+    {
+        long possible =
+            ((long)dialMaximum - dialMinimum + 1)
+            * 16
+            * (1L << (length * 2));
+
+        if (required <= possible)
+            return true;
+
+        Debug.LogError(
+            $"Need {required} codes with {length} directions, but only {possible} exist.",
+            this
+        );
+        return false;
     }
 
     private List<string> CollectDoorIds()

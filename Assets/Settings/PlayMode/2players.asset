@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 15024, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 2
+  m_Name: 2players
   m_EditorClassIdentifier: UnityEditor.MultiplayerModule.dll::Unity.Multiplayer.PlayMode.Editor.ScenarioConfig
-  m_Description: 
+  m_Description: Mutiplayer
   m_EnableEditors: 1
   m_MainEditorInstance:
     Name: Main Editor
@@ -20,9 +20,9 @@ MonoBehaviour:
     m_Nodes:
     - Main Editor|0_run
     - Main Editor|0_deploy
-    m_Role: 3
+    m_Role: 2
     m_PlayerTag: 
-    m_InitialScene: {fileID: 102900000, guid: 941d29e258c03284e914f21d4f7f3c36, type: 3}
+    m_InitialScene: {fileID: 102900000, guid: 61221954204e5db42a500b3c68ce4892, type: 3}
   m_EditorInstances:
   - Name: Player 2
     <CorrespondingNodeId>k__BackingField: Player 2|1_run
