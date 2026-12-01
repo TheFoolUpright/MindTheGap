@@ -110,8 +110,13 @@ public class ExpeditionController : MonoBehaviour
             this
         );
 
-        ApplyRefreshTimer(isResume: true);
+                // Clear expedition enemies before the new layout counts them for restoration.
         ExpeditionEnded?.Invoke();
+
+        if (mazeRefresh != null)
+            mazeRefresh.RefreshNow();
+
+        ApplyRefreshTimer(isResume: true);
         onExpeditionEnded.Invoke();
     }
 

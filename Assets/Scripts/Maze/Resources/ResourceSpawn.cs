@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -8,7 +9,7 @@ public class ResourceSpawn : MonoBehaviour
     private const int CubeThreshold = 35;
     private const int PyramidThreshold = 70;
 
-    [SerializeField] private BagResource cubePrefab;    
+    [SerializeField] private BagResource cubePrefab;
     [SerializeField] private BagResource pyramidPrefab;
     [SerializeField] private CutterTool cutter;
 
@@ -47,6 +48,7 @@ public class ResourceSpawn : MonoBehaviour
             return;
         }
 
+        var spawnPoints = new List<Transform>();
         foreach (ResourceContainer container in spawner.GetComponentsInChildren<ResourceContainer>())
         {
             Transform points = container.transform.Find("Resources");
@@ -56,32 +58,53 @@ public class ResourceSpawn : MonoBehaviour
                 continue;
             }
 
+            spawnPoints.Clear();
+            bool spawnedResource = false;
             foreach (Transform point in points)
             {
                 if (!point.name.StartsWith("ResourcePoint", System.StringComparison.Ordinal))
                     continue;
 
-                BagResource prefab = RollResource();
+                spawnPoints.Add(point);
+                BagResource prefab = ResourceForRoll(Random.Range(0, 100));
                 if (prefab == null)
                     continue;
 
-                BagResource resource = Instantiate(prefab, point.position, point.rotation, point);
-                XRGrabInteractable grab = resource.GrabInteractable;
-                grab.enabled = false;
-
-                Rigidbody body = resource.GetComponent<Rigidbody>();
-                body.isKinematic = true;
-                body.useGravity = false;
-
-                container.RegisterSpawnedResource(grab);
+                SpawnResource(container, point, prefab);
+                spawnedResource = true;
             }
+
+            if (spawnedResource)
+                continue;
+
+            if (spawnPoints.Count == 0)
+            {
+                Debug.LogWarning("ResourceSpawn: no ResourcePoint children under Resources.", container);
+                continue;
+            }
+
+            // Only fill a fallback point when every normal roll was empty.
+            Transform fallbackPoint = spawnPoints[Random.Range(0, spawnPoints.Count)];
+            BagResource fallbackPrefab = ResourceForRoll(Random.Range(0, PyramidThreshold));
+            SpawnResource(container, fallbackPoint, fallbackPrefab);
         }
     }
 
-    private BagResource RollResource()
+    private void SpawnResource(ResourceContainer container, Transform point, BagResource prefab)
     {
-        int roll = Random.Range(0, 100);
+        BagResource resource = Instantiate(prefab, point.position, point.rotation, point);
+        XRGrabInteractable grab = resource.GrabInteractable;
+        grab.enabled = false;
 
+        Rigidbody body = resource.GetComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+
+        container.RegisterSpawnedResource(grab);
+    }
+
+    private BagResource ResourceForRoll(int roll)
+    {
         if (roll < CubeThreshold)
             return cubePrefab;
 

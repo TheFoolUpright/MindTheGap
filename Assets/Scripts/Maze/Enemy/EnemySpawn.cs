@@ -14,18 +14,16 @@ public class EnemySpawn : MonoBehaviour
     [SerializeField] private MazeRefresh mazeRefresh;
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private GameObject spawnPointPrefab;
-    [SerializeField] private float firstSpawnDelay = 5f;
-
-    /*
+    [SerializeField] private float firstSpawnDelay = 70f;
+    
     [SerializeField] private Transform player;
     [SerializeField] private float minPlayerDistance = 4f;
     [SerializeField] private float maxPlayerDistance = 20f;
     [SerializeField] private float minEnemyDistance = 2f;
     [SerializeField] private float maxEnemyDistance = 16f;
-    */
-
+    
     private const int EnemyLimit = 4;
-    private const float SpawnDelayIncrease = 5f;
+    private const float SpawnDelayDecrease = 10f;
     private const float NavMeshSearchRadius = 0.35f;
 
     private readonly List<SpawnPoint> points = new List<SpawnPoint>();
@@ -39,8 +37,7 @@ public class EnemySpawn : MonoBehaviour
     private void Awake()
     {
         explorer = GetComponent<ExplorerCaptureTarget>();
-        if (explorer != null)
-            expedition = GetComponent<ExpeditionController>();
+        expedition = GetComponent<ExpeditionController>();
 
         if (enemyPrefab != null)
         {
@@ -52,8 +49,7 @@ public class EnemySpawn : MonoBehaviour
             }
         }
 
-        spawnDelay = firstSpawnDelay;
-        nextSpawnTime = Time.time + spawnDelay;
+        RestartSpawnTimer();
     }
 
     private void OnEnable()
@@ -108,7 +104,14 @@ public class EnemySpawn : MonoBehaviour
             return;
 
         if (!TrySpawnEnemy())
+        {
             nextSpawnTime = Time.time + 1f;
+            return;
+        }
+
+        // Restoring enemies during a layout change does not advance this timer.
+        spawnDelay = Mathf.Max(1f, spawnDelay - SpawnDelayDecrease);
+        nextSpawnTime = Time.time + spawnDelay;
     }
 
     // SetLayout is called when the maze layout changes, and it updates the spawn points accordingly.
@@ -209,8 +212,6 @@ public class EnemySpawn : MonoBehaviour
             point.enemy = enemy;
             point.enemyId = ++lastEnemyId;
 
-            spawnDelay += SpawnDelayIncrease;
-            nextSpawnTime = Time.time + spawnDelay;
             Debug.Log($"Spawned {enemyPrefab.name} at {point.marker.name}.", this);
             return true;
         }
@@ -218,7 +219,7 @@ public class EnemySpawn : MonoBehaviour
         return false;
     }
 
-    /*
+    
     private bool PassesDistanceChecks(Vector3 position)
     {
         if (player == null)
@@ -242,5 +243,5 @@ public class EnemySpawn : MonoBehaviour
         return float.IsPositiveInfinity(nearestEnemyDistance) ||
             (nearestEnemyDistance >= minEnemyDistance && nearestEnemyDistance <= maxEnemyDistance);
     }
-    */
+    
 }

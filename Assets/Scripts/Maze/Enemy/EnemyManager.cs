@@ -109,8 +109,7 @@ public class EnemyManager : MonoBehaviour
         Vector3 feet = explorer.FootPosition;
         Vector3 offset = transform.position - feet;
         float enemyBottom = transform.position.y - agent.baseOffset;
-        return enemyBottom <= explorer.HeadPosition.y && enemyBottom + agent.height >= feet.y &&
-               offset.x * offset.x + offset.z * offset.z <= catchDistance * catchDistance;
+        return enemyBottom <= explorer.HeadPosition.y && enemyBottom + agent.height >= feet.y && offset.x * offset.x + offset.z * offset.z <= catchDistance * catchDistance;
     }
 
     private void UpdateChasePath()
@@ -118,7 +117,8 @@ public class EnemyManager : MonoBehaviour
         // Sample beside the tracked headset, including room-scale movement.
         if (NavMesh.SamplePosition(explorer.FootPosition, out NavMeshHit hit, agent.radius + 0.2f, filter)
             && agent.CalculatePath(hit.position, chasePath)
-            && chasePath.status == NavMeshPathStatus.PathComplete && agent.SetPath(chasePath))
+            && chasePath.status == NavMeshPathStatus.PathComplete && agent.SetPath(chasePath)
+           )
             return;
 
         agent.ResetPath();
