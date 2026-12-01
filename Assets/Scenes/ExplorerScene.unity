@@ -2687,6 +2687,11 @@ MonoBehaviour:
   enemyPrefab: {fileID: 7988466343413025167, guid: 1fde75d5bd908664fb178ed165dde57e, type: 3}
   spawnPointPrefab: {fileID: 3174525807440125560, guid: 8a3a6899c9ef4c618c00d6bf7247fd01, type: 3}
   firstSpawnDelay: 5
+  player: {fileID: 0}
+  minPlayerDistance: 4
+  maxPlayerDistance: 20
+  minEnemyDistance: 2
+  maxEnemyDistance: 16
 --- !u!114 &121743381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18091,9 +18096,9 @@ Transform:
   m_GameObject: {fileID: 1401513494}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -36.18943, y: 2.03377, z: 119.7421}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalPosition: {x: -36.3, y: 2.51, z: 121.62}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 1423502735}
   m_Father: {fileID: 0}

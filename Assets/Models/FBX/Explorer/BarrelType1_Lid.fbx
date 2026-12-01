@@ -1,0 +1,397 @@
+; FBX 7.3.0 project file
+; Created by the Blockbench FBX Exporter
+; ----------------------------------------------------
+; 
+
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7300
+	EncryptionType: 0
+	CreationTimeStamp:  {
+		Version: 1000
+		Year: 2026
+		Month: 12
+		Day: 1
+		Hour: 17
+		Minute: 59
+		Second: 29
+		Millisecond: 833
+	}
+	Creator: "Blockbench 5.2.3"
+	SceneInfo: "SceneInfo::GlobalInfo", "UserData" {
+		Type: "UserData"
+		Version: 100
+		MetaData:  {
+			Version: 100
+			Title: ""
+			Subject: ""
+			Author: ""
+			Keywords: ""
+			Revision: ""
+			Comment: ""
+		}
+		Properties70:  {
+			P: "DocumentUrl", "KString", "Url", "", "C:\Users\Blockbench\foobar.fbx"
+			P: "SrcDocumentUrl", "KString", "Url", "", "C:\Users\Blockbench\foobar.fbx"
+			P: "Original", "Compound", "", ""
+			P: "Original|ApplicationVendor", "KString", "", "", "Blockbench"
+			P: "Original|ApplicationName", "KString", "", "", "Blockbench FBX Exporter"
+			P: "Original|ApplicationVersion", "KString", "", "", "5.2.3"
+			P: "Original|DateTime_GMT", "DateTime", "", "", "01/01/1970 00:00:00.000"
+			P: "Original|FileName", "KString", "", "", "/foobar.fbx"
+			P: "LastSaved", "Compound", "", ""
+			P: "LastSaved|ApplicationVendor", "KString", "", "", "Blockbench"
+			P: "LastSaved|ApplicationName", "KString", "", "", "Blockbench FBX Exporter"
+			P: "LastSaved|ApplicationVersion", "KString", "", "", "5.2.3"
+			P: "LastSaved|DateTime_GMT", "DateTime", "", "", "01/01/1970 00:00:00.000"
+			P: "Original|ApplicationNativeFile", "KString", "", "", ""
+		}
+	}
+}
+FileId: "iVFoobar"
+CreationTime: "2026-12-01 17:59:29:833"
+Creator: "Made with Blockbench"
+GlobalSettings:  {
+	Version: 1000
+	Properties70:  {
+		P: "UpAxis", "int", "Integer", "",1
+		P: "UpAxisSign", "int", "Integer", "",1
+		P: "FrontAxis", "int", "Integer", "",2
+		P: "FrontAxisSign", "int", "Integer", "",1
+		P: "CoordAxis", "int", "Integer", "",0
+		P: "CoordAxisSign", "int", "Integer", "",1
+		P: "OriginalUpAxis", "int", "Integer", "",-1
+		P: "OriginalUpAxisSign", "int", "Integer", "",1
+		P: "UnitScaleFactor", "double", "Number", "",1
+		P: "OriginalUnitScaleFactor", "double", "Number", "",1
+		P: "AmbientColor", "ColorRGB", "Color", "",0,0,0
+		P: "DefaultCamera", "KString", "", "", "Producer Perspective"
+		P: "TimeMode", "enum", "", "",0
+		P: "TimeSpanStart", "KTime", "Time", "",0
+		P: "TimeSpanStop", "KTime", "Time", "",46186158000
+		P: "CustomFrameRate", "double", "Number", "",24
+	}
+}
+
+; Documents Description
+;------------------------------------------------------------------
+
+Documents:  {
+	Count: 1
+	Document: 1114970871 {
+		Scene: "Scene"
+		Properties70:  {
+			P: "SourceObject", "object", "", ""
+			P: "ActiveAnimStackName", "KString", "", "", ""
+		}
+		RootNode: 0
+	}
+}
+
+; Document References
+;------------------------------------------------------------------
+
+References: 
+
+; Object definitions
+;------------------------------------------------------------------
+
+Definitions:  {
+	Version: 100
+	Count: 6
+	ObjectType: "GlobalSettings" {
+		Count: 1
+	}
+	ObjectType: "Model" {
+		Count: 1
+		PropertyTemplate: "FbxNode" {
+			Properties70:  {
+				P: "QuaternionInterpolate", "enum", "", "",0
+				P: "RotationOffset", "Vector3D", "Vector", "",0,0,0
+				P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+				P: "ScalingOffset", "Vector3D", "Vector", "",0,0,0
+				P: "ScalingPivot", "Vector3D", "Vector", "",0,0,0
+				P: "TranslationActive", "bool", "", "",0
+				P: "TranslationMin", "Vector3D", "Vector", "",0,0,0
+				P: "TranslationMax", "Vector3D", "Vector", "",0,0,0
+				P: "TranslationMinX", "bool", "", "",0
+				P: "TranslationMinY", "bool", "", "",0
+				P: "TranslationMinZ", "bool", "", "",0
+				P: "TranslationMaxX", "bool", "", "",0
+				P: "TranslationMaxY", "bool", "", "",0
+				P: "TranslationMaxZ", "bool", "", "",0
+				P: "RotationOrder", "enum", "", "",5
+				P: "RotationSpaceForLimitOnly", "bool", "", "",0
+				P: "RotationStiffnessX", "double", "Number", "",0
+				P: "RotationStiffnessY", "double", "Number", "",0
+				P: "RotationStiffnessZ", "double", "Number", "",0
+				P: "AxisLen", "double", "Number", "",10
+				P: "PreRotation", "Vector3D", "Vector", "",0,0,0
+				P: "PostRotation", "Vector3D", "Vector", "",0,0,0
+				P: "RotationActive", "bool", "", "",0
+				P: "RotationMin", "Vector3D", "Vector", "",0,0,0
+				P: "RotationMax", "Vector3D", "Vector", "",0,0,0
+				P: "RotationMinX", "bool", "", "",0
+				P: "RotationMinY", "bool", "", "",0
+				P: "RotationMinZ", "bool", "", "",0
+				P: "RotationMaxX", "bool", "", "",0
+				P: "RotationMaxY", "bool", "", "",0
+				P: "RotationMaxZ", "bool", "", "",0
+				P: "InheritType", "enum", "", "",0
+				P: "ScalingActive", "bool", "", "",0
+				P: "ScalingMin", "Vector3D", "Vector", "",0,0,0
+				P: "ScalingMax", "Vector3D", "Vector", "",1,1,1
+				P: "ScalingMinX", "bool", "", "",0
+				P: "ScalingMinY", "bool", "", "",0
+				P: "ScalingMinZ", "bool", "", "",0
+				P: "ScalingMaxX", "bool", "", "",0
+				P: "ScalingMaxY", "bool", "", "",0
+				P: "ScalingMaxZ", "bool", "", "",0
+				P: "GeometricTranslation", "Vector3D", "Vector", "",0,0,0
+				P: "GeometricRotation", "Vector3D", "Vector", "",0,0,0
+				P: "GeometricScaling", "Vector3D", "Vector", "",1,1,1
+				P: "MinDampRangeX", "double", "Number", "",0
+				P: "MinDampRangeY", "double", "Number", "",0
+				P: "MinDampRangeZ", "double", "Number", "",0
+				P: "MaxDampRangeX", "double", "Number", "",0
+				P: "MaxDampRangeY", "double", "Number", "",0
+				P: "MaxDampRangeZ", "double", "Number", "",0
+				P: "MinDampStrengthX", "double", "Number", "",0
+				P: "MinDampStrengthY", "double", "Number", "",0
+				P: "MinDampStrengthZ", "double", "Number", "",0
+				P: "MaxDampStrengthX", "double", "Number", "",0
+				P: "MaxDampStrengthY", "double", "Number", "",0
+				P: "MaxDampStrengthZ", "double", "Number", "",0
+				P: "PreferedAngleX", "double", "Number", "",0
+				P: "PreferedAngleY", "double", "Number", "",0
+				P: "PreferedAngleZ", "double", "Number", "",0
+				P: "LookAtProperty", "object", "", ""
+				P: "UpVectorProperty", "object", "", ""
+				P: "Show", "bool", "", "",1
+				P: "NegativePercentShapeSupport", "bool", "", "",1
+				P: "DefaultAttributeIndex", "int", "Integer", "",-1
+				P: "Freeze", "bool", "", "",0
+				P: "LODBox", "bool", "", "",0
+				P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+				P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+				P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+				P: "Visibility", "Visibility", "", "A",1
+				P: "Visibility Inheritance", "Visibility Inheritance", "", "",1
+			}
+		}
+	}
+	ObjectType: "Geometry" {
+		Count: 1
+		PropertyTemplate: "FbxMesh" {
+			Properties70:  {
+				P: "Color", "ColorRGB", "Color", "",0.8,0.8,0.8
+				P: "BBoxMin", "Vector3D", "Vector", "",0,0,0
+				P: "BBoxMax", "Vector3D", "Vector", "",0,0,0
+				P: "Primary Visibility", "bool", "", "",1
+				P: "Casts Shadows", "bool", "", "",1
+				P: "Receive Shadows", "bool", "", "",1
+			}
+		}
+	}
+	ObjectType: "Material" {
+		Count: 1
+		PropertyTemplate: "FbxSurfaceLambert" {
+			Properties70:  {
+				P: "ShadingModel", "KString", "", "", "Lambert"
+				P: "MultiLayer", "bool", "", "",0
+				P: "EmissiveColor", "Color", "", "A",0,0,0
+				P: "EmissiveFactor", "Number", "", "A",1
+				P: "AmbientColor", "Color", "", "A",0.2,0.2,0.2
+				P: "AmbientFactor", "Number", "", "A",1
+				P: "DiffuseColor", "Color", "", "A",0.8,0.8,0.8
+				P: "DiffuseFactor", "Number", "", "A",1
+				P: "Bump", "Vector3D", "Vector", "",0,0,0
+				P: "NormalMap", "Vector3D", "Vector", "",0,0,0
+				P: "BumpFactor", "double", "Number", "",1
+				P: "TransparentColor", "Color", "", "A",0,0,0
+				P: "TransparencyFactor", "Number", "", "A",0
+				P: "DisplacementColor", "ColorRGB", "Color", "",0,0,0
+				P: "DisplacementFactor", "double", "Number", "",1
+				P: "VectorDisplacementColor", "ColorRGB", "Color", "",0,0,0
+				P: "VectorDisplacementFactor", "double", "Number", "",1
+			}
+		}
+	}
+	ObjectType: "Texture" {
+		Count: 1
+		PropertyTemplate: "FbxFileTexture" {
+			Properties70:  {
+				P: "TextureTypeUse", "enum", "", "",0
+				P: "Texture alpha", "Number", "", "A",1
+				P: "CurrentMappingType", "enum", "", "",0
+				P: "WrapModeU", "enum", "", "",0
+				P: "WrapModeV", "enum", "", "",0
+				P: "UVSwap", "bool", "", "",0
+				P: "PremultiplyAlpha", "bool", "", "",1
+				P: "Translation", "Vector", "", "A",0,0,0
+				P: "Rotation", "Vector", "", "A",0,0,0
+				P: "Scaling", "Vector", "", "A",1,1,1
+				P: "TextureRotationPivot", "Vector3D", "Vector", "",0,0,0
+				P: "TextureScalingPivot", "Vector3D", "Vector", "",0,0,0
+				P: "CurrentTextureBlendMode", "enum", "", "",1
+				P: "UVSet", "KString", "", "", "default"
+				P: "UseMaterial", "bool", "", "",0
+				P: "UseMipMap", "bool", "", "",0
+			}
+		}
+	}
+	ObjectType: "Video" {
+		Count: 1
+		PropertyTemplate: "FbxVideo" {
+			Properties70:  {
+				P: "ImageSequence", "bool", "", "",0
+				P: "ImageSequenceOffset", "int", "Integer", "",0
+				P: "FrameRate", "double", "Number", "",0
+				P: "LastFrame", "int", "Integer", "",0
+				P: "Width", "int", "Integer", "",0
+				P: "Height", "int", "Integer", "",0
+				P: "Path", "KString", "XRefUrl", "", ""
+				P: "StartFrame", "int", "Integer", "",0
+				P: "StopFrame", "int", "Integer", "",0
+				P: "PlaySpeed", "double", "Number", "",0
+				P: "Offset", "KTime", "Time", "",0
+				P: "InterlaceMode", "enum", "", "",0
+				P: "FreeRunning", "bool", "", "",0
+				P: "Loop", "bool", "", "",0
+				P: "AccessMode", "enum", "", "",0
+			}
+		}
+	}
+}
+
+; Object properties
+;------------------------------------------------------------------
+
+Objects:  {
+	Model: 76558576, "Model::barrel-lid", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,38.48125,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",5
+			P: "DefaultAttributeIndex", "int", "Integer", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Geometry: 79758051, "Geometry::barrel-lid", "Mesh" {
+		Vertices: *144 {
+			a: 7.750124999999999,1.09375,-7.750124999999999,9.675,1.09375,1.9755624999999999,9.675,1.09375,-1.9755624999999999,9.675,-1.09375,-1.9755624999999999,9.675,-1.09375,1.9755624999999999,7.750124999999999,-1.09375,-7.750124999999999,7.750124999999999,1.09375,7.750124999999999,7.750124999999999,-1.09375,7.750124999999999,1.9755624999999999,1.09375,-9.675,1.9755624999999999,-1.09375,-9.675,1.9755624999999999,1.09375,9.675,1.9755624999999999,-1.09375,9.675,-1.9755624999999999,1.09375,9.675,-1.9755624999999999,-1.09375,9.675,-1.9755624999999999,1.09375,-9.675,-1.9755624999999999,-1.09375,-9.675,-3.225,1.09375,-1.075,-3.225,-1.09375,-1.075,-7.750124999999999,1.09375,-7.750124999999999,-7.750124999999999,-1.09375,-7.750124999999999,-3.225,1.09375,1.075,-3.225,-1.09375,1.075,-4.3,1.09375,-2.15,-4.3,-1.09375,-2.15,-7.750124999999999,1.09375,7.750124999999999,-7.750124999999999,-1.09375,7.750124999999999,-6.45,1.09375,-2.15,-6.45,-1.09375,-2.15,-4.3,1.09375,2.15,-4.3,-1.09375,2.15,-7.5249999999999995,1.09375,-1.075,-7.5249999999999995,-1.09375,-1.075,-6.45,1.09375,2.15,-6.45,-1.09375,2.15,-7.5249999999999995,1.09375,1.075,-7.5249999999999995,-1.09375,1.075,-9.675,1.09375,1.9755624999999999,-9.675,-1.09375,1.9755624999999999,-9.675,1.09375,-1.9755624999999999,-9.675,-1.09375,-1.9755624999999999,-7.5249999999999995,2.1687499999999997,-1.075,-7.5249999999999995,2.1687499999999997,1.075,-6.45,2.1687499999999997,-2.15,-4.3,2.1687499999999997,-2.15,-3.225,2.1687499999999997,-1.075,-4.3,2.1687499999999997,2.15,-6.45,2.1687499999999997,2.15,-3.225,2.1687499999999997,1.075
+		}
+		PolygonVertexIndex: *284 {
+			a: 0,1,-3,3,4,-6,1,0,-7,7,5,-5,6,0,-9,9,5,-8,6,8,-11,11,9,-8,10,8,-13,13,9,-12,12,8,-15,15,9,-14,12,14,-17,17,15,-14,16,14,-19,19,15,-18,20,12,-17,17,13,-22,16,18,-23,23,19,-18,12,20,-25,25,21,-14,22,18,-27,27,19,-24,24,20,-29,29,21,-26,26,18,-31,31,19,-28,24,28,-33,33,29,-26,24,32,-35,35,33,-26,30,18,-35,35,19,-32,34,18,-25,25,19,-36,24,18,-37,37,19,-26,36,18,-39,39,19,-38,2,1,4,-4,0,2,3,-6,7,4,1,-7,8,0,5,-10,11,7,6,-11,13,11,10,-13,14,8,9,-16,15,19,18,-15,17,21,20,-17,16,22,23,-18,12,24,25,-14,23,27,26,-23,21,29,28,-21,27,31,30,-27,28,32,33,-30,32,34,35,-34,31,35,34,-31,24,36,37,-26,19,39,38,-19,39,37,36,-39,27,23,-18,31,27,-18,35,31,-18,33,35,-18,29,33,-18,21,29,-18,34,40,-31,40,34,-42,42,22,-27,22,42,-44,44,22,-44,22,44,-17,45,32,-29,32,45,-47,45,20,-48,20,45,-29,30,42,-27,42,30,-41,47,16,-45,16,47,-21,32,41,-35,41,32,-47,43,47,-45,47,43,-46,45,43,-43,45,42,-47,46,42,-41,46,40,-42
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *264 {
+				a: 0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,0,1,0,0,-1,0,1,0,0,0.9486822712553109,0,-0.31623084638577686,0.9486822712553109,0,0.31623084638577686,0.31623084638577686,0,-0.9486822712553109,0.31623084638577686,0,0.9486822712553109,0,0,1,0,0,-1,-0.31623084638577686,0,-0.9486822712553109,-1,0,0,-0.7071067811865477,0,0.7071067811865474,-0.31623084638577686,0,0.9486822712553109,0,0,-1,-0.7071067811865477,0,-0.7071067811865474,-0.7071067811865477,0,-0.7071067811865474,0,0,1,-0.7071067811865477,0,0.7071067811865474,-1,0,0,-0.9486822712553109,0,0.31623084638577686,-0.9486822712553109,0,-0.31623084638577686,-1,0,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,-1,0,0,-1,0,0,0,0,-1,0,0,-1,0.7071067811865476,0,-0.7071067811865474,0.7071067811865476,0,-0.7071067811865474,0,0,1,0,0,1,0.7071067811865476,0,0.7071067811865474,0.7071067811865476,0,0.7071067811865474,-0.7071067811865476,0,-0.7071067811865474,-0.7071067811865476,0,-0.7071067811865474,1,0,0,1,0,0,-0.7071067811865476,0,0.7071067811865474,-0.7071067811865476,0,0.7071067811865474,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "Direct"
+			UV: *568 {
+				a: 0.71484375,0.906575,0.71875,0.906575,0.720703125,0.906575,0.71484375,0.906575,0.71875,0.906575,0.720703125,0.906575,0.712890625,0.906575,0.71484375,0.906575,0.720703125,0.906575,0.712890625,0.906575,0.71484375,0.906575,0.71875,0.906575,0.72265625,0.904621875,0.728515625,0.904621875,0.73046875,0.904621875,0.71875,0.906575,0.71484375,0.906575,0.712890625,0.906575,0.72265625,0.904621875,0.728515625,0.904621875,0.73046875,0.904621875,0.720703125,0.906575,0.71875,0.906575,0.712890625,0.906575,0.71484375,0.904621875,0.720703125,0.904621875,0.72265625,0.904621875,0.7265625,0.906575,0.72265625,0.906575,0.720703125,0.906575,0.72265625,0.904621875,0.728515625,0.904621875,0.73046875,0.904621875,0.71875,0.908528125,0.720703125,0.908528125,0.7265625,0.906575,0.71484375,0.906575,0.71875,0.906575,0.720703125,0.906575,0.71484375,0.908528125,0.71875,0.908528125,0.7265625,0.906575,0.71484375,0.906575,0.71875,0.906575,0.720703125,0.906575,0.712890625,0.906575,0.712890625,0.908528125,0.71484375,0.908528125,0.71875,0.906575,0.712890625,0.906575,0.71484375,0.906575,0.71484375,0.908528125,0.7265625,0.906575,0.720703125,0.906575,0.71484375,0.906575,0.71875,0.906575,0.720703125,0.906575,0.712890625,0.904621875,0.712890625,0.906575,0.71484375,0.908528125,0.72265625,0.906575,0.71875,0.906575,0.720703125,0.906575,0.71875,0.908528125,0.720703125,0.908528125,0.7265625,0.906575,0.71484375,0.906575,0.71875,0.906575,0.720703125,0.906575,0.712890625,0.900715625,0.712890625,0.8987625,0.712890625,0.904621875,0.72265625,0.906575,0.71875,0.906575,0.720703125,0.906575,0.712890625,0.908528125,0.71484375,0.908528125,0.71875,0.908528125,0.71484375,0.906575,0.71875,0.906575,0.720703125,0.906575,0.71875,0.900715625,0.71484375,0.900715625,0.712890625,0.900715625,0.72265625,0.906575,0.71875,0.906575,0.720703125,0.906575,0.712890625,0.906575,0.712890625,0.908528125,0.71875,0.908528125,0.72265625,0.906575,0.71875,0.906575,0.720703125,0.906575,0.712890625,0.904621875,0.712890625,0.906575,0.71875,0.908528125,0.71484375,0.906575,0.71875,0.906575,0.720703125,0.906575,0.720703125,0.908528125,0.720703125,0.900715625,0.71875,0.900715625,0.720703125,0.908528125,0.7265625,0.906575,0.72265625,0.906575,0.71875,0.91829375,0.720703125,0.9143875,0.720703125,0.908528125,0.720703125,0.908528125,0.7265625,0.906575,0.720703125,0.906575,0.71875,0.924153125,0.71875,0.9222,0.71875,0.91829375,0.720703125,0.908528125,0.7265625,0.906575,0.720703125,0.906575,0.71484375,0.91829375,0.71484375,0.924153125,0.71875,0.924153125,0.720703125,0.906575,0.71875,0.906575,0.712890625,0.906575,0.71484375,0.906575,0.72265625,0.906575,0.720703125,0.906575,0.71875,0.906575,0.71484375,0.906575,0.7265625,0.906575,0.72265625,0.906575,0.71875,0.906575,0.720703125,0.906575,0.712890625,0.908528125,0.71484375,0.908528125,0.71875,0.908528125,0.720703125,0.908528125,0.720703125,0.908528125,0.7265625,0.906575,0.71875,0.906575,0.720703125,0.906575,0.71875,0.908528125,0.720703125,0.908528125,0.7265625,0.906575,0.72265625,0.906575,0.712890625,0.8987625,0.712890625,0.904621875,0.712890625,0.906575,0.712890625,0.908528125,0.71484375,0.91829375,0.71484375,0.924153125,0.712890625,0.900715625,0.712890625,0.8987625,0.712890625,0.908528125,0.71484375,0.908528125,0.71875,0.906575,0.71484375,0.906575,0.712890625,0.900715625,0.712890625,0.8987625,0.712890625,0.904621875,0.712890625,0.908528125,0.71875,0.924153125,0.71875,0.9222,0.71875,0.91829375,0.71875,0.908528125,0.71875,0.900715625,0.71484375,0.900715625,0.712890625,0.900715625,0.712890625,0.8987625,0.712890625,0.906575,0.712890625,0.908528125,0.720703125,0.906575,0.71875,0.906575,0.720703125,0.900715625,0.71875,0.900715625,0.71484375,0.900715625,0.712890625,0.900715625,0.712890625,0.8987625,0.712890625,0.904621875,0.712890625,0.906575,0.712890625,0.908528125,0.71875,0.91829375,0.720703125,0.9143875,0.720703125,0.908528125,0.712890625,0.906575,0.71875,0.9222,0.71875,0.91829375,0.720703125,0.9143875,0.71484375,0.900715625,0.71484375,0.91829375,0.71484375,0.924153125,0.71875,0.924153125,0.71875,0.91829375,0.7109375,0.9143875,0.71484375,0.91829375,0.71484375,0.900715625,0.712890625,0.900715625,0.7109375,0.9143875,0.71484375,0.91829375,0.71484375,0.924153125,0.71484375,0.900715625,0.720703125,0.900715625,0.71875,0.900715625,0.712890625,0.908528125,0.71875,0.9222,0.720703125,0.900715625,0.712890625,0.908528125,0.71875,0.924153125,0.71875,0.9222,0.712890625,0.908528125,0.71484375,0.924153125,0.71875,0.924153125,0.712890625,0.908528125,0.71484375,0.91829375,0.71484375,0.924153125,0.712890625,0.908528125,0.7109375,0.9143875,0.71484375,0.91829375,0.712890625,0.908528125,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24745625000000004,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24745625000000004,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.099609375,0.222653125,0.091796875,0.22206562500000004,0.091796875,0.222653125,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24745625000000004,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24804375,0.09765625,0.222653125,0.09375,0.222653125,0.091796875,0.222653125,0.1015625,0.222653125,0.099609375,0.222653125,0.09765625,0.222653125,0.09765625,0.222653125,0.09375,0.222653125,0.091796875,0.222653125,0.09375,0.24804375,0.09375,0.24804375,0.09375,0.24804375
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+		}
+	}
+	Material: 78069615, "Material::MTG_atlas.png", "" {
+		Version: 102
+		ShadingModel: "lambert"
+		MultiLayer: 0
+		Properties70:  {
+			P: "Emissive", "Vector3D", "Vector", "",0,0,0
+			P: "Ambient", "Vector3D", "Vector", "",0.2,0.2,0.2
+			P: "Diffuse", "Vector3D", "Vector", "",0.8,0.8,0.8
+			P: "Opacity", "double", "Number", "",1
+		}
+	}
+	Texture: 78758572, "Texture::MTG_atlas.png", "" {
+		Type: "TextureVideoClip"
+		Version: 202
+		TextureName: "Texture::MTG_atlas.png"
+		Media: "Video::MTG_atlas.png"
+		FileName: "C:\Users\maryk\Documents\GitHub\MindTheGap\Assets\Models\Textures\MTG\MTG_atlas.png"
+		RelativeFilename: "MTG_atlas.png"
+		ModelUVTranslation: 0,0
+		ModelUVScaling: 1,1
+		Texture_Alpha_Source: "None"
+		Cropping: 0,0,0,0
+	}
+	Video: 79228237, "Video::MTG_atlas.png", "Clip" {
+		Type: "Clip"
+		Properties70:  {
+			P: "Path", "KString", "XRefUrl", "", "C:\Users\maryk\Documents\GitHub\MindTheGap\Assets\Models\Textures\MTG\MTG_atlas.png"
+		}
+		UseMipMap: 0
+		Filename: "C:\Users\maryk\Documents\GitHub\MindTheGap\Assets\Models\Textures\MTG\MTG_atlas.png"
+		RelativeFilename: "MTG_atlas.png"
+	}
+}
+
+; Object connections
+;------------------------------------------------------------------
+
+Connections:  {
+
+	;Model::barrel-lid, Model::RootNode
+	C: "OO",76558576,0
+
+	;Geometry::barrel-lid, Model::barrel-lid
+	C: "OO",79758051,76558576
+
+	;Material::MTG_atlas.png, Model::barrel-lid
+	C: "OO",78069615,76558576
+
+	;Texture::MTG_atlas.png, Material::MTG_atlas.png
+	C: "OP",78758572,78069615, "DiffuseColor"
+
+	;Video::MTG_atlas.png, Texture::MTG_atlas.png
+	C: "OO",79228237,78758572
+}
+
+; Takes section
+;------------------------------------------------------------------
+
+Takes:  {
+	Current: ""
+}
