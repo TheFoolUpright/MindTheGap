@@ -71,6 +71,16 @@ public class ReceiverNetworkState : NetworkBehaviour
         SendSymbolRpc(new FixedString32Bytes(symbol));
     }
 
+    // Called by the Explorer's receiver button. The Explorer is the host,
+    // so it delivers straight to both players without a server request.
+    public void SendExplorerSymbol(string symbol)
+    {
+        if (!IsSpawned || !IsServer)
+            return;
+
+        DeliverSymbolRpc(new FixedString32Bytes(symbol));
+    }
+
     // The request travels from Navigator to Explorer host.
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     private void SendSymbolRpc(

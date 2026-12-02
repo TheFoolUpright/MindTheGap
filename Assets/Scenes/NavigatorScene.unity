@@ -5149,7 +5149,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -20, y: -16}
+  m_SizeDelta: {x: -16, y: -16}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &248558142
 MonoBehaviour:
@@ -7122,7 +7122,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -20, y: -16}
+  m_SizeDelta: {x: -16, y: -16}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &361894266
 MonoBehaviour:
@@ -21198,7 +21198,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -20, y: -16}
+  m_SizeDelta: {x: -16, y: -16}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1189437578
 MonoBehaviour:
@@ -23095,7 +23095,7 @@ MonoBehaviour:
   m_PreferredWidth: -1
   m_PreferredHeight: 80
   m_FlexibleWidth: -1
-  m_FlexibleHeight: 0
+  m_FlexibleHeight: 1
   m_LayoutPriority: 1
 --- !u!114 &1303341654
 MonoBehaviour:
@@ -27171,7 +27171,7 @@ MonoBehaviour:
   m_PreferredWidth: -1
   m_PreferredHeight: 80
   m_FlexibleWidth: -1
-  m_FlexibleHeight: 0
+  m_FlexibleHeight: 1
   m_LayoutPriority: 1
 --- !u!114 &1537381953
 MonoBehaviour:
@@ -27812,10 +27812,10 @@ RectTransform:
   - {fileID: 2138850527}
   m_Father: {fileID: 1752514950}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 160, y: 280}
+  m_SizeDelta: {x: -40, y: -40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1581139429
 CanvasRenderer:
@@ -27845,7 +27845,7 @@ MonoBehaviour:
   m_ChildAlignment: 6
   m_Spacing: 8
   m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 0
+  m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 1
   m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
@@ -31134,24 +31134,28 @@ MonoBehaviour:
   - {fileID: 361894266}
   - {fileID: 248558142}
   symbolSprites:
-  - symbolId: LIGHT
-    sprite: {fileID: 9212275650587600386, guid: 799915a856d867042a71a09f28a174fe, type: 3}
-  - symbolId: DOOR
-    sprite: {fileID: 5213229242370633579, guid: db60d3adc8e8cb4428e794f16a8b77f6, type: 3}
+  - symbolId: UP
+    sprite: {fileID: -2670100242169240431, guid: c21ba56aed5e6294f9a046e42a432915, type: 3}
+  - symbolId: DOWN
+    sprite: {fileID: 2912147235762990277, guid: e47b0a5b76905c04bb44903aca0eab83, type: 3}
+  - symbolId: LEFT
+    sprite: {fileID: 5895540913150188443, guid: 16a7a49965e5c0c4995aee3c3bd5ccfa, type: 3}
+  - symbolId: RIGHT
+    sprite: {fileID: 4699842155992170130, guid: 35c4598dad965b64cbf73948aaed95a3, type: 3}
   - symbolId: ENEMY
     sprite: {fileID: 8596640243658272642, guid: 6abd1b4604c53c448834051b09c3b20c, type: 3}
+  - symbolId: RESOURCE
+    sprite: {fileID: -6400913422314380486, guid: 1e052f21f844fdd4085d71cf76e3fa74, type: 3}
   - symbolId: RETURN
     sprite: {fileID: 6234176133674011997, guid: 4fadfadcfab74734089ff7ea43f6954d, type: 3}
-  - symbolId: CANCEL
-    sprite: {fileID: -2357659898952462716, guid: 99e7f40ed82877745a19f546958beb36, type: 3}
   - symbolId: APPROVE
-    sprite: {fileID: -3377471419558501871, guid: 95bcf11dce99b2d4091bcfe03cd46ccf, type: 3}
+    sprite: {fileID: 6078346729595311162, guid: 9566746444ed32e4bae73672fe7147c4, type: 3}
   - symbolId: DISAPPROVE
     sprite: {fileID: -3377471419558501871, guid: 95bcf11dce99b2d4091bcfe03cd46ccf, type: 3}
-  - symbolId: CUBE
-    sprite: {fileID: 0}
-  - symbolId: PYRAMID
-    sprite: {fileID: 0}
+  - symbolId: CANCEL
+    sprite: {fileID: -2357659898952462716, guid: 99e7f40ed82877745a19f546958beb36, type: 3}
+  - symbolId: QUESTION
+    sprite: {fileID: 8457688128998239237, guid: beeada558ddce3c408af2bd5c0785cf5, type: 3}
 --- !u!114 &1752514952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37141,7 +37145,7 @@ MonoBehaviour:
   m_PreferredWidth: -1
   m_PreferredHeight: 80
   m_FlexibleWidth: -1
-  m_FlexibleHeight: 0
+  m_FlexibleHeight: 1
   m_LayoutPriority: 1
 --- !u!114 &2138850529
 MonoBehaviour:

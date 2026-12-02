@@ -7,18 +7,19 @@ using UnityEngine.InputSystem;
 public class NavigatorReceiverKeyboardInput : MonoBehaviour
 {
     // Index 0 = key 1 ... index 8 = key 9, index 9 = key 0. Null = unassigned.
+    // (Arrow keys are already used by NavigatorKeyboardInput, so directions live on 1-4.)
     private static readonly string[] KeySymbols =
     {
-        ReceiverSymbols.Light,      // 1
-        ReceiverSymbols.Door,       // 2
-        ReceiverSymbols.Enemy,      // 3
-        ReceiverSymbols.Return,     // 4
-        ReceiverSymbols.Cancel,     // 5
-        ReceiverSymbols.Approve,    // 6
-        ReceiverSymbols.Cube,       // 7
-        ReceiverSymbols.Pyramid,    // 8
+        ReceiverSymbols.Up,         // 1
+        ReceiverSymbols.Down,       // 2
+        ReceiverSymbols.Left,       // 3
+        ReceiverSymbols.Right,      // 4
+        ReceiverSymbols.Enemy,      // 5
+        ReceiverSymbols.Resource,   // 6
+        ReceiverSymbols.Return,     // 7
+        ReceiverSymbols.Approve,    // 8
         ReceiverSymbols.Disapprove, // 9
-        null                        // 0
+        ReceiverSymbols.Cancel      // 0
     };
 
     private void Update()
