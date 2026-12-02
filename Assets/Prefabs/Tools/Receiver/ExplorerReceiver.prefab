@@ -1139,10 +1139,20 @@ MonoBehaviour:
   - {fileID: 1166285238477466735}
   symbolSprites:
   - symbolId: LIGHT
-    sprite: {fileID: 8920416194925913786, guid: 3824cefc391b7634ebe03b25d6a593f2, type: 3}
+    sprite: {fileID: 9212275650587600386, guid: 799915a856d867042a71a09f28a174fe, type: 3}
   - symbolId: DOOR
-    sprite: {fileID: -4043058685491981197, guid: c039aa9330faf5a4fa230ee55108c414, type: 3}
+    sprite: {fileID: 5213229242370633579, guid: db60d3adc8e8cb4428e794f16a8b77f6, type: 3}
   - symbolId: ENEMY
-    sprite: {fileID: -6860806590888913762, guid: c6939a9c7c948e94a9bc323fc2b3144c, type: 3}
+    sprite: {fileID: 8596640243658272642, guid: 6abd1b4604c53c448834051b09c3b20c, type: 3}
   - symbolId: RETURN
-    sprite: {fileID: 5122940258184588641, guid: 5da907d6ca0cec0468c22ebf70d1d3b9, type: 3}
+    sprite: {fileID: 6234176133674011997, guid: 4fadfadcfab74734089ff7ea43f6954d, type: 3}
+  - symbolId: CANCEL
+    sprite: {fileID: -2357659898952462716, guid: 99e7f40ed82877745a19f546958beb36, type: 3}
+  - symbolId: APPROVE
+    sprite: {fileID: 6078346729595311162, guid: 9566746444ed32e4bae73672fe7147c4, type: 3}
+  - symbolId: DISAPPROVE
+    sprite: {fileID: -3377471419558501871, guid: 95bcf11dce99b2d4091bcfe03cd46ccf, type: 3}
+  - symbolId: CUBE
+    sprite: {fileID: 0}
+  - symbolId: PYRAMID
+    sprite: {fileID: 0}
