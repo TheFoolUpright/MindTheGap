@@ -7,8 +7,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MTG_atlas.png
+    second: {fileID: 2100000, guid: 0175542168f349f49994483de0f21171, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: colormap.png
     second: {fileID: 2100000, guid: 19f85ffa52987a03eb53aace2f23ef38, type: 2}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: glass
+    second: {fileID: 2800000, guid: 5c5efe83060bd5647a8cc473b8c13319, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
