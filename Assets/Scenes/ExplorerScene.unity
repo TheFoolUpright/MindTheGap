@@ -27128,7 +27128,7 @@ PrefabInstance:
     - target: {fileID: 7381960825189322624, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
       propertyPath: layout
       value: 
-      objectReference: {fileID: 11400000, guid: 37659acfe353e254bb799b2bbd6a1447, type: 2}
+      objectReference: {fileID: 11400000, guid: b74a7a7411d50844f8b40f1184fee810, type: 2}
     - target: {fileID: 8092574552176937892, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
       propertyPath: explorerHead
       value: 
