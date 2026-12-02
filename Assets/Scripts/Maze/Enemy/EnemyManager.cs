@@ -4,7 +4,7 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent), typeof(EnemyPatrol))]
 public class EnemyManager : MonoBehaviour
 {
-    public enum State { SpawnHold, Patrol, Detection, Chase }
+    public enum State { SpawnHold, Patrol, Detection, Chase, Lured, ChasePause, SearchLastSeen }
 
     [SerializeField] private State currentState;
     public State CurrentState => currentState;
@@ -20,6 +20,20 @@ public class EnemyManager : MonoBehaviour
     [SerializeField, Min(0.02f)] private float repathInterval = 0.2f;
     [Tooltip("Horizontal contact distance between the enemy and the Explorer body axes.")]
     [SerializeField, Min(0.05f)] private float catchDistance = 0.9f;
+
+    [Header("Overload")]
+    [SerializeField, Min(0f)] private float overloadRadius = 8f;
+    [SerializeField, Min(0.1f)] private float lureArrivalRadius = 1.5f;
+    [SerializeField, Min(0f)] private float lureWaitSeconds = 5f;
+    [SerializeField, Min(0f)] private float chasePauseSeconds = 2f;
+
+    private readonly LuredState lured = new LuredState();
+    private readonly ChasePauseState chasePause = new ChasePauseState();
+    private readonly SearchLastSeenState searching = new SearchLastSeenState();
+    private Vector3 lastSeenPosition;
+    private Vector3 travelDestination;
+    private Vector3 progressPosition;
+    private float progressDeadline;
 
     private readonly RaycastHit[] hits = new RaycastHit[32];
     private readonly SpawnHoldState spawnHold = new SpawnHoldState();
@@ -112,16 +126,80 @@ public class EnemyManager : MonoBehaviour
         return enemyBottom <= explorer.HeadPosition.y && enemyBottom + agent.height >= feet.y && offset.x * offset.x + offset.z * offset.z <= catchDistance * catchDistance;
     }
 
-    private void UpdateChasePath()
+    public void ReactToOverload(Vector3 lampFloor)
     {
-        // Sample beside the tracked headset, including room-scale movement.
-        if (NavMesh.SamplePosition(explorer.FootPosition, out NavMeshHit hit, agent.radius + 0.2f, filter)
-            && agent.CalculatePath(hit.position, chasePath)
-            && chasePath.status == NavMeshPathStatus.PathComplete && agent.SetPath(chasePath)
-           )
+        if (active == null || !isActiveAndEnabled || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
             return;
 
-        agent.ResetPath();
+        Vector3 offset = transform.position - lampFloor;
+        offset.y = 0f;
+        if (offset.sqrMagnitude > overloadRadius * overloadRadius)
+            return;
+
+        // Chasers hear the overload even across a sealed door.
+        if (active == chasing)
+        {
+            Enter(chasePause);
+            return;
+        }
+
+        if (active == lured || active == chasePause || active == searching)
+            return;
+
+        if (TryStartTravel(lampFloor))
+            Enter(lured);
+    }
+
+    private bool TryFollowPoint(Vector3 point, out Vector3 destination)
+    {
+        destination = point;
+        if (!NavMesh.SamplePosition(point, out NavMeshHit hit, agent.radius + 0.2f, filter))
+            return false;
+
+        destination = hit.position;
+        return agent.CalculatePath(destination, chasePath) &&
+               chasePath.status == NavMeshPathStatus.PathComplete && agent.SetPath(chasePath);
+    }
+
+    private bool TryStartTravel(Vector3 point)
+    {
+        if (!TryFollowPoint(point, out travelDestination))
+            return false;
+
+        ResetProgressCheck();
+        return true;
+    }
+
+    private void ResetProgressCheck()
+    {
+        progressPosition = agent.nextPosition;
+        progressDeadline = Time.time + 4f;
+    }
+
+    private enum TravelStatus { Moving, Arrived, Blocked }
+
+    private TravelStatus CheckTravel(float arrivalRadius)
+    {
+        Vector3 offset = travelDestination - agent.nextPosition;
+        if (offset.sqrMagnitude <= arrivalRadius * arrivalRadius &&
+            !agent.Raycast(travelDestination, out _))
+            return TravelStatus.Arrived;
+
+        if (agent.isPathStale || !agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)
+        {
+            // A closing door may still leave a complete alternative route.
+            if (!agent.CalculatePath(travelDestination, chasePath) ||
+                chasePath.status != NavMeshPathStatus.PathComplete || !agent.SetPath(chasePath))
+                return TravelStatus.Blocked;
+        }
+
+        // Local avoidance can stop a queued agent even with a valid path.
+        if ((agent.nextPosition - progressPosition).sqrMagnitude >= 0.04f)
+            ResetProgressCheck();
+        else if (Time.time >= progressDeadline)
+            return TravelStatus.Blocked;
+
+        return TravelStatus.Moving;
     }
 
     private abstract class BehaviourState
@@ -199,6 +277,7 @@ public class EnemyManager : MonoBehaviour
 
         public override void Enter(EnemyManager enemy)
         {
+            enemy.lastSeenPosition = enemy.explorer.FootPosition;
             enemy.agent.speed = enemy.chaseSpeed;
             enemy.agent.isStopped = false;
             nextRepath = Time.time;
@@ -212,14 +291,99 @@ public class EnemyManager : MonoBehaviour
                 return;
             }
 
+            enemy.lastSeenPosition = enemy.explorer.FootPosition;
             if (enemy.TouchesExplorer() && enemy.explorer.TryCapture())
                 return;
 
             if (Time.time >= nextRepath)
             {
                 nextRepath = Time.time + enemy.repathInterval;
-                enemy.UpdateChasePath();
+                if (!enemy.TryFollowPoint(enemy.lastSeenPosition, out _))
+                    enemy.agent.ResetPath();
             }
+        }
+    }
+
+    private sealed class LuredState : BehaviourState
+    {
+        private bool waiting;
+        private float leaveAt;
+        public override State Id => State.Lured;
+
+        public override void Enter(EnemyManager enemy)
+        {
+            waiting = false;
+            enemy.agent.speed = enemy.patrolSpeed;
+            enemy.agent.isStopped = false;
+        }
+
+        public override void Tick(EnemyManager enemy)
+        {
+            if (waiting)
+            {
+                if (Time.time >= leaveAt)
+                    enemy.Enter(enemy.patrolling);
+                return;
+            }
+
+            float radius = Mathf.Max(enemy.lureArrivalRadius, enemy.agent.stoppingDistance + 0.05f);
+            TravelStatus status = enemy.CheckTravel(radius);
+            if (status == TravelStatus.Blocked)
+                enemy.Enter(enemy.patrolling);
+            else if (status == TravelStatus.Arrived)
+            {
+                enemy.StopMoving();
+                waiting = true;
+                leaveAt = Time.time + enemy.lureWaitSeconds;
+            }
+        }
+    }
+
+    private sealed class ChasePauseState : BehaviourState
+    {
+        private float resumeAt;
+        public override State Id => State.ChasePause;
+
+        public override void Enter(EnemyManager enemy)
+        {
+            enemy.StopMoving();
+            resumeAt = Time.time + enemy.chasePauseSeconds;
+        }
+
+        public override void Tick(EnemyManager enemy)
+        {
+            if (Time.time < resumeAt)
+                return;
+
+            if (enemy.SeesExplorer())
+                enemy.Enter(enemy.chasing);
+            else if (enemy.TryStartTravel(enemy.lastSeenPosition))
+                enemy.Enter(enemy.searching);
+            else
+                enemy.Enter(enemy.patrolling);
+        }
+    }
+
+    private sealed class SearchLastSeenState : BehaviourState
+    {
+        public override State Id => State.SearchLastSeen;
+
+        public override void Enter(EnemyManager enemy)
+        {
+            enemy.agent.speed = enemy.chaseSpeed;
+            enemy.agent.isStopped = false;
+        }
+
+        public override void Tick(EnemyManager enemy)
+        {
+            if (enemy.SeesExplorer())
+            {
+                enemy.Enter(enemy.chasing);
+                return;
+            }
+
+            if (enemy.CheckTravel(enemy.agent.stoppingDistance + 0.15f) != TravelStatus.Moving)
+                enemy.Enter(enemy.patrolling);
         }
     }
 }

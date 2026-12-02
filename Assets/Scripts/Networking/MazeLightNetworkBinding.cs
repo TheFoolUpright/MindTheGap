@@ -33,7 +33,7 @@ public class MazeLightNetworkBinding : MonoBehaviour
 
         if (mazeNetworkState != null)
         {
-            mazeNetworkState.LightStateChanged -= ApplyLightState;
+            mazeNetworkState.LightStateChanged -= OnLightStateChanged;
             mazeNetworkState = null;
         }
     }
@@ -103,12 +103,30 @@ public class MazeLightNetworkBinding : MonoBehaviour
         }
 
         // Subscribe to future changes.
-        mazeNetworkState.LightStateChanged += ApplyLightState;
+        mazeNetworkState.LightStateChanged += OnLightStateChanged;
 
         // Apply the current state of every light immediately.
         mazeNetworkState.ApplyCurrentLightStates(ApplyLightState);
 
         connectionCoroutine = null;
+    }
+
+    private void OnLightStateChanged(int lightId, MazeLightState state)
+    {
+        ApplyLightState(lightId, state);
+
+        // Only a live state transition on the Explorer host emits a pulse.
+        // SetRoot and reconnects only replay the visuals.
+        if (!mazeNetworkState.IsServer || state != MazeLightState.Broken ||
+            generatedRoot == null || !explorerLights.TryGetValue(lightId, out ExplorerLight lamp))
+            return;
+
+        // The builder places ceiling lights above the centre of their maze cell.
+        Vector3 floorPoint = generatedRoot.InverseTransformPoint(lamp.transform.position);
+        floorPoint.y = 0f;
+        Vector3 destination = generatedRoot.TransformPoint(floorPoint);
+        foreach (EnemyManager enemy in generatedRoot.GetComponentsInChildren<EnemyManager>())
+            enemy.ReactToOverload(destination);
     }
 
     private void ApplyLightState(int lightId, MazeLightState state)
