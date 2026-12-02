@@ -182,6 +182,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
   currentState: 0
+  sightRange: 8
+  eyeHeight: 1
+  reactionTime: 1.5
+  sightBlockers:
+    serializedVersion: 2
+    m_Bits: 243
+  chaseSpeed: 4
+  repathInterval: 0.2
+  catchDistance: 0.9
+  overloadRadius: 8
+  lureArrivalRadius: 1.5
+  lureWaitSeconds: 5
+  chasePauseSeconds: 2
 --- !u!114 &3816520004495288499
 MonoBehaviour:
   m_ObjectHideFlags: 0
