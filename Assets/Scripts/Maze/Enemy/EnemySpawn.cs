@@ -15,13 +15,10 @@ public class EnemySpawn : MonoBehaviour
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private GameObject spawnPointPrefab;
     [SerializeField] private float firstSpawnDelay = 70f;
-    
+
     [SerializeField] private Transform player;
-    [SerializeField] private float minPlayerDistance = 4f;
-    [SerializeField] private float maxPlayerDistance = 20f;
-    [SerializeField] private float minEnemyDistance = 2f;
-    [SerializeField] private float maxEnemyDistance = 16f;
-    
+    [SerializeField, Min(0f)] private float minPlayerDistance = 4f;
+
     private const int EnemyLimit = 4;
     private const float SpawnDelayDecrease = 10f;
     private const float NavMeshSearchRadius = 0.35f;
@@ -178,6 +175,10 @@ public class EnemySpawn : MonoBehaviour
 
     private bool TrySpawnEnemy()
     {
+        if (!TryGetPlayerPosition(out Vector3 playerPosition))
+            return false;
+
+        float minimumDistanceSquared = minPlayerDistance * minPlayerDistance;
         var filter = new NavMeshQueryFilter
         {
             agentTypeID = prefabAgent.agentTypeID,
@@ -195,9 +196,11 @@ public class EnemySpawn : MonoBehaviour
                     NavMeshSearchRadius, filter))
                 continue;
 
-            // Uncomment this check and the distance fields and method when testing with a player!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            // if (!PassesDistanceChecks(hit.position))
-            //     continue;
+            // Test the actual spawn position on the maze floor, ignoring headset height.
+            Vector3 offsetFromPlayer = hit.position - playerPosition;
+            offsetFromPlayer.y = 0f;
+            if (offsetFromPlayer.sqrMagnitude < minimumDistanceSquared)
+                continue;
 
             GameObject enemy = Instantiate(enemyPrefab, hit.position, point.marker.rotation, point.marker);
             NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
@@ -219,29 +222,19 @@ public class EnemySpawn : MonoBehaviour
         return false;
     }
 
-    
-    private bool PassesDistanceChecks(Vector3 position)
+    private bool TryGetPlayerPosition(out Vector3 position)
     {
-        if (player == null)
-            return false;
+        if (explorer != null && explorer.TryGetTrackedHeadPosition(out position))
+            return true;
 
-        float playerDistance = Vector3.Distance(position, player.position);
-        if (playerDistance < minPlayerDistance || playerDistance > maxPlayerDistance)
-            return false;
-
-        float nearestEnemyDistance = float.PositiveInfinity;
-        foreach (SpawnPoint point in points)
+        // Scenes without an XR rig can use the assigned player transform.
+        if (player != null)
         {
-            if (point.enemy == null || !point.enemy.activeSelf)
-                continue;
-
-            float distance = Vector3.Distance(position, point.enemy.transform.position);
-            nearestEnemyDistance = Mathf.Min(nearestEnemyDistance, distance);
+            position = player.position;
+            return true;
         }
 
-        // The first enemy has no other enemy to measure against.
-        return float.IsPositiveInfinity(nearestEnemyDistance) ||
-            (nearestEnemyDistance >= minEnemyDistance && nearestEnemyDistance <= maxEnemyDistance);
+        position = default;
+        return false;
     }
-    
 }

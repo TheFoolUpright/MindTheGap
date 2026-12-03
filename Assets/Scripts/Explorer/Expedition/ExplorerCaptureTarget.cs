@@ -19,6 +19,18 @@ public sealed class ExplorerCaptureTarget : MonoBehaviour
         rig.Camera != null && rig.Camera.isActiveAndEnabled && baseRespawn != null;
     public Vector3 HeadPosition => rig.Camera.transform.position;
 
+    public bool TryGetTrackedHeadPosition(out Vector3 position)
+    {
+        if (rig != null && rig.isActiveAndEnabled && rig.Camera != null && rig.Camera.isActiveAndEnabled)
+        {
+            position = HeadPosition;
+            return true;
+        }
+
+        position = default;
+        return false;
+    }
+
     public Vector3 FootPosition
     {
         get
