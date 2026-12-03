@@ -72,6 +72,11 @@ public class NavigatorEnemyMarkers : MonoBehaviour
                 image.color = markerColor;
                 image.raycastTarget = false;
                 marker = image.rectTransform;
+
+                // The template is the Explorer marker. Insert just below it
+                // so enemies draw over the map but under the Explorer.
+                marker.SetSiblingIndex(markerTemplate.transform.GetSiblingIndex());
+
                 marker.anchoredPosition = target;
                 image.gameObject.SetActive(true);
                 markers.Add(pose.Id, marker);

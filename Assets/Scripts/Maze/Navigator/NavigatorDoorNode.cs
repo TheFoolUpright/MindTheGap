@@ -11,6 +11,9 @@ public class NavigatorDoorNode : MonoBehaviour
     [Header("Door Appearance")]
     [SerializeField] private Image segmentImage;
     [SerializeField] private Image nodeImage;
+    [SerializeField] private Image iconImage;
+    [SerializeField] private Sprite closedIcon;
+    [SerializeField] private Sprite openIcon;
 
     [SerializeField]
     private Color closedColor =
@@ -79,6 +82,8 @@ public class NavigatorDoorNode : MonoBehaviour
         // Keep the circular node visible, but change its color.
         if (nodeImage != null)
             nodeImage.color = isClosed ? closedColor : openColor;
+
+        iconImage.sprite = isClosed ? closedIcon : openIcon;
     }
 
     // Temporary testing commands.

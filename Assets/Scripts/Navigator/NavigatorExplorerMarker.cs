@@ -24,7 +24,12 @@ public class NavigatorExplorerMarker : MonoBehaviour
     private void OnEnable()
     {
         if (explorerMarker != null)
+        {
             explorerMarker.gameObject.SetActive(false);
+
+            // UI draws in hierarchy order: last child is on top.
+            explorerMarker.SetAsLastSibling();
+        }
 
         if (mapBuilder != null)
             mapBuilder.RuntimeLayoutChanged += OnMapLayoutChanged;
@@ -38,6 +43,9 @@ public class NavigatorExplorerMarker : MonoBehaviour
     private void OnMapLayoutChanged(MazeLayoutData layout)
     {
         hasTarget = false; // snap instead of sliding across the new map
+
+        // The new map was just added to the same parent; stay above it.
+        explorerMarker.SetAsLastSibling();
 
         if (mazeNetworkState != null && mazeNetworkState.IsSpawned)
             OnExplorerPositionChanged(mazeNetworkState.ExplorerMazePosition);

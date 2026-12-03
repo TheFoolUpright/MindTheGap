@@ -77,11 +77,10 @@ public class NavigatorLightNode : MonoBehaviour
             _ => offColor
         };
 
+        // Only the node is tinted. The icon keeps its own colour so it
+        // stays visible on top of the node.
         if (nodeImage != null)
             nodeImage.color = color;
-
-        if (iconImage != null)
-            iconImage.color = color;
 
         if (brokenOverlay != null)
             brokenOverlay.SetActive(

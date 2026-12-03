@@ -65,7 +65,7 @@ public class ReceiverQuestionButton : MonoBehaviour
         else if (receiverController != null)
         {
             // No network (testing a scene on its own): show it locally.
-            receiverController.AddSymbol(ReceiverSymbols.Question);
+            receiverController.AddSymbol(ReceiverSymbols.Question, true, System.DateTime.UtcNow);
         }
     }
 

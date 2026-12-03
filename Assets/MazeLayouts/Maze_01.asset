@@ -95,10 +95,6 @@ MonoBehaviour:
     name: Light_19
     cell: {x: 9, y: 8}
     controlCode: 0
-  - id: 411
-    name: Light_20
-    cell: {x: 10, y: 8}
-    controlCode: 0
   - id: 412
     name: Light_21
     cell: {x: 12, y: 8}
@@ -299,10 +295,6 @@ MonoBehaviour:
     name: Light_70
     cell: {x: 3, y: 3}
     controlCode: 0
-  - id: 462
-    name: Light_71
-    cell: {x: 5, y: 3}
-    controlCode: 0
   - id: 463
     name: Light_72
     cell: {x: 6, y: 3}
@@ -322,10 +314,6 @@ MonoBehaviour:
   - id: 467
     name: Light_76
     cell: {x: 12, y: 3}
-    controlCode: 0
-  - id: 468
-    name: Light_77
-    cell: {x: 15, y: 3}
     controlCode: 0
   - id: 469
     name: Light_78

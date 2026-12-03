@@ -1,4 +1,4 @@
-
+using System;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -68,23 +68,24 @@ public class ReceiverNetworkState : NetworkBehaviour
 
         Debug.Log($"Navigator requested symbol: {symbol}");
 
-        SendSymbolRpc(new FixedString32Bytes(symbol));
+        SendSymbolRpc(new FixedString32Bytes(symbol), DateTime.UtcNow.Ticks);
     }
 
     // Called by the Explorer's receiver button. The Explorer is the host,
     // so it delivers straight to both players without a server request.
     public void SendExplorerSymbol(string symbol)
     {
-        if (!IsSpawned || !IsServer)
+        if (!IsSpawned || !IsServer || !ReceiverSymbols.IsValidSymbol(symbol))
             return;
 
-        DeliverSymbolRpc(new FixedString32Bytes(symbol));
+        DeliverSymbolRpc(new FixedString32Bytes(symbol), DateTime.UtcNow.Ticks, true);
     }
 
     // The request travels from Navigator to Explorer host.
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     private void SendSymbolRpc(
         FixedString32Bytes symbol,
+        long sentAtUtcTicks,
         RpcParams rpcParams = default)
     {
         ulong sender = rpcParams.Receive.SenderClientId;
@@ -107,13 +108,16 @@ public class ReceiverNetworkState : NetworkBehaviour
             $"Explorer accepted symbol: {symbolName}"
         );
 
-        // Relay the accepted symbol to both players.
-        DeliverSymbolRpc(symbol);
+        if (sentAtUtcTicks < DateTime.MinValue.Ticks || sentAtUtcTicks > DateTime.MaxValue.Ticks)
+            return;
+
+        // Relay the accepted symbol and its original send time to both players.
+        DeliverSymbolRpc(symbol, sentAtUtcTicks, false);
     }
 
     // Runs on the Explorer host and Navigator client.
     [Rpc(SendTo.ClientsAndHost)]
-    private void DeliverSymbolRpc(FixedString32Bytes symbol)
+    private void DeliverSymbolRpc(FixedString32Bytes symbol, long sentAtUtcTicks, bool fromExplorer)
     {
         string symbolName = symbol.ToString();
 
@@ -125,8 +129,9 @@ public class ReceiverNetworkState : NetworkBehaviour
             return;
         }
 
-        // Reuse all the existing receiver functionality.
-        localReceiver.AddSymbol(symbolName);
+        bool isOutgoing = IsServer == fromExplorer;
+        var sentAtUtc = new DateTime(sentAtUtcTicks, DateTimeKind.Utc);
+        localReceiver.AddSymbol(symbolName, isOutgoing, sentAtUtc);
 
         Debug.Log(
             $"Receiver updated with: {symbolName}"

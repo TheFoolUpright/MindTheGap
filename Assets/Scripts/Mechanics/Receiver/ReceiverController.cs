@@ -5,21 +5,35 @@ using UnityEngine;
 
 public class ReceiverController : MonoBehaviour
 {
+    public readonly struct Message
+    {
+        public readonly string Symbol;
+        public readonly bool IsOutgoing;
+        public readonly DateTime SentAtUtc;
+
+        public Message(string symbol, bool isOutgoing, DateTime sentAtUtc)
+        {
+            Symbol = symbol;
+            IsOutgoing = isOutgoing;
+            SentAtUtc = sentAtUtc;
+        }
+    }
+
     [Header("Receiver Settings")]
     [SerializeField] private int maxHistory = 3;
 
-    // Newest symbol is stored at index 0.
-    private readonly List<string> symbolHistory = new();
+    // Newest message is stored at index 0.
+    private readonly List<Message> history = new();
 
     // UI components can subscribe to this event.
-    public event Action<IReadOnlyList<string>> OnHistoryChanged;
+    public event Action<IReadOnlyList<Message>> OnHistoryChanged;
 
     // Explorer notification systems can subscribe to this event.
     public event Action<string> OnSymbolReceived;
 
-    public IReadOnlyList<string> SymbolHistory => symbolHistory.AsReadOnly();
+    public IReadOnlyList<Message> History => history.AsReadOnly();
 
-    public void AddSymbol(string symbol)
+    public void AddSymbol(string symbol, bool isOutgoing, DateTime sentAtUtc)
     {
         if (!ReceiverSymbols.IsValidSymbol(symbol))
         {
@@ -27,19 +41,18 @@ public class ReceiverController : MonoBehaviour
             return;
         }
 
-        // Insert the newest symbol at the beginning.
-        symbolHistory.Insert(0, symbol);
+        history.Insert(0, new Message(symbol, isOutgoing, sentAtUtc));
 
         // Remove the oldest symbol if the history is full.
-        if (symbolHistory.Count > maxHistory)
+        if (history.Count > maxHistory)
         {
-            symbolHistory.RemoveAt(symbolHistory.Count - 1);
+            history.RemoveAt(history.Count - 1);
         }
 
         Debug.Log($"Receiver added symbol: {symbol}");
 
         // Notify the UI that the displayed history changed.
-        OnHistoryChanged?.Invoke(SymbolHistory);
+        OnHistoryChanged?.Invoke(History);
 
         // Notify sound and vibration systems.
         OnSymbolReceived?.Invoke(symbol);
@@ -47,7 +60,7 @@ public class ReceiverController : MonoBehaviour
 
     public void ClearHistory()
     {
-        symbolHistory.Clear();
-        OnHistoryChanged?.Invoke(SymbolHistory);
+        history.Clear();
+        OnHistoryChanged?.Invoke(History);
     }
 }
