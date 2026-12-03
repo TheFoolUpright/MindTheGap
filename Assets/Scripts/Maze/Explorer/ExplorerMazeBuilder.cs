@@ -20,11 +20,27 @@ public class ExplorerMazeBuilder : MonoBehaviour
     [SerializeField] private GameObject doorPrefab;
     [SerializeField] private GameObject lightPrefab;
 
+    // Optional Blockbench models (Assets/Models/bbmodel/Maze). Leave empty to keep plain slabs and no ceiling.
+    // The wall model lives inside WallPrefab itself (Tools > Mind the Gap > Set Up Maze Kit).
+    // Floor tile: covers the floor slab cell by cell; the slab stays for collision.
+    // Ceiling pieces: authored for 2 m cells and 3 m walls, origin at the cell centre on the floor,
+    // open sides as named (North = +Z, East = +X in Unity).
+    [Header("Tunnel models (optional)")]
+    [SerializeField] private GameObject floorModel;        // 2 x 2 m tile, top at y = 0
+    [SerializeField] private GameObject ceilingDeadEnd;    // open N
+    [SerializeField] private GameObject ceilingStraight;   // open N, S
+    [SerializeField] private GameObject ceilingCorner;     // open N, E
+    [SerializeField] private GameObject ceilingTJunction;  // open N, E, S
+    [SerializeField] private GameObject ceilingCross;      // open all
+
+    private const float ModelCellSize = 2f;
+    private const float ModelWallHeight = 3f;
+
     [Header("Geometry (1 Unity unit = 1 metre)")]
     [SerializeField, Min(0.1f)] private float wallHeight = 3f;
     [SerializeField, Min(0.01f)] private float wallThickness = 0.2f;
     [SerializeField, Min(0.01f)] private float floorThickness = 0.2f;
-    [SerializeField, Min(0f)] private float lightOffsetFromCeiling = 0.3f;
+    [SerializeField, Min(0f)] private float lightOffsetFromCeiling = 0f; // 0 = light mount flush with the ceiling
 
     // Cell size (metres) the geometry under "Generated Maze" was actually built with.
     // Re-importing the Tiled layout can change layout.CellSize without regenerating
@@ -175,6 +191,7 @@ public class ExplorerMazeBuilder : MonoBehaviour
 
 
         int corridorWalls = CreateEntranceCorridor(root.transform);
+        int ceilingCount = CreateCeilings(root.transform);
 
         // A single NavMeshSurface gathers the completed floor/wall geometry.
         // Do not bake here; use the NavMeshSurface Inspector after saving the maze.
@@ -188,7 +205,8 @@ public class ExplorerMazeBuilder : MonoBehaviour
 
         EditorSceneManager.MarkSceneDirty(gameObject.scene);
         Debug.Log($"Editor maze generated:{wallCount} walls, {doorCount} doors, " +
-                  $"{layout.Lights.Count} lights, {corridorWalls} entrance corridor walls. " +
+                  $"{layout.Lights.Count} lights, {corridorWalls} entrance corridor walls, " +
+                  $"{ceilingCount} ceiling pieces. " +
                   "Bake the NavMesh AFTER generation.", this);
     }
 
@@ -249,8 +267,9 @@ public class ExplorerMazeBuilder : MonoBehaviour
             ? new Vector3(floorWidth, floorThickness, length)
             : new Vector3(length, floorThickness, floorWidth);
 
-        SpawnPrefab(floorPrefab, group, "Corridor_Floor", floorCenter,
+        GameObject corridorFloor = SpawnPrefab(floorPrefab, group, "Corridor_Floor", floorCenter,
             Quaternion.identity, floorScale, true);
+        DressFloor(corridorFloor);
 
         return 2;
     }
@@ -261,8 +280,117 @@ public class ExplorerMazeBuilder : MonoBehaviour
         float depth = layout.Height * layout.CellSize;
         Vector3 position = new Vector3(width / 2f, -floorThickness / 2f, depth / 2f);
 
-        SpawnPrefab(floorPrefab, parent, "Floor", position, Quaternion.identity,
+        GameObject floor = SpawnPrefab(floorPrefab, parent, "Floor", position, Quaternion.identity,
             new Vector3(width, floorThickness, depth), true);
+        DressFloor(floor);
+    }
+
+    // Covers the floor slab with one floor tile per cell and hides the slab's renderer.
+    // The slab keeps its collider and stays the NavMesh source.
+    private void DressFloor(GameObject slab)
+    {
+        if (floorModel == null)
+            return;
+
+        foreach (Renderer r in slab.GetComponentsInChildren<Renderer>())
+        {
+            Undo.RecordObject(r, "Hide floor slab");
+            r.enabled = false;
+        }
+
+        float cell = layout.CellSize;
+        Vector3 size = slab.transform.localScale;
+        int countX = Mathf.Max(1, Mathf.RoundToInt(size.x / cell));
+        int countZ = Mathf.Max(1, Mathf.RoundToInt(size.z / cell));
+        Vector3 scale = new Vector3(cell / ModelCellSize, 1f, cell / ModelCellSize);
+        Vector3 first = slab.transform.localPosition +
+                        new Vector3(-(countX - 1) * 0.5f * cell, size.y * 0.5f, -(countZ - 1) * 0.5f * cell);
+
+        for (int z = 0; z < countZ; z++)
+            for (int x = 0; x < countX; x++)
+                SpawnPrefab(floorModel, slab.transform.parent, $"{slab.name}_Tile_{x}_{z}",
+                    first + new Vector3(x * cell, 0f, z * cell), Quaternion.identity, scale, true);
+    }
+
+    // One ceiling piece per cell, picked and turned to match which sides are open.
+    // Walls and doors both count as closed, so the curved edge runs above doors too.
+    private int CreateCeilings(Transform root)
+    {
+        if (ceilingDeadEnd == null || ceilingStraight == null || ceilingCorner == null ||
+            ceilingTJunction == null || ceilingCross == null)
+            return 0;
+
+        Transform group = CreateGroup("Ceiling", root);
+        float cell = layout.CellSize;
+        Vector3 scale = new Vector3(cell / ModelCellSize, wallHeight / ModelWallHeight, cell / ModelCellSize);
+        int count = 0;
+
+        for (int y = 0; y < layout.Height; y++)
+        {
+            for (int x = 0; x < layout.Width; x++)
+            {
+                bool[] open = new bool[4];
+                for (int d = 0; d < 4; d++)
+                    open[d] = layout.GetEdge(x, y, (MazeDirection)d) == MazeEdgeType.Open;
+
+                // A cell closed on all four sides can't be reached; it still gets a lid.
+                if (!PickCeiling(open, out GameObject prefab, out int turns))
+                    prefab = ceilingDeadEnd;
+
+                SpawnPrefab(prefab, group, $"Ceiling_{x}_{y}", layout.GetCellCenterLocal(x, y),
+                    Quaternion.Euler(0f, 90f * turns, 0f), scale, true);
+                count++;
+            }
+        }
+
+        // Straight pieces along the entrance corridor.
+        if (layout.EntranceCorridorCells > 0 &&
+            layout.TryGetEntranceOpening(out Vector3 edge, out Vector3 inward))
+        {
+            Quaternion along = Mathf.Abs(inward.z) > 0.5f ? Quaternion.identity : Quaternion.Euler(0f, 90f, 0f);
+            for (int i = 0; i < layout.EntranceCorridorCells; i++)
+            {
+                SpawnPrefab(ceilingStraight, group, $"Ceiling_Corridor_{i}",
+                    edge - inward * ((i + 0.5f) * cell), along, scale, true);
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    // Base pieces open towards: dead end N; straight N+S; corner N+E; T N+E+S; cross all.
+    // Each quarter turn (+90 degrees about Y) moves an open side one step clockwise: N -> E -> S -> W.
+    private bool PickCeiling(bool[] open, out GameObject prefab, out int turns)
+    {
+        (GameObject piece, bool[] sides)[] pieces =
+        {
+            (ceilingCross,     new[] { true,  true,  true,  true  }),
+            (ceilingTJunction, new[] { true,  true,  true,  false }),
+            (ceilingStraight,  new[] { true,  false, true,  false }),
+            (ceilingCorner,    new[] { true,  true,  false, false }),
+            (ceilingDeadEnd,   new[] { true,  false, false, false }),
+        };
+
+        foreach ((GameObject piece, bool[] sides) in pieces)
+        {
+            for (turns = 0; turns < 4; turns++)
+            {
+                bool match = true;
+                for (int d = 0; d < 4 && match; d++)
+                    match = sides[(d - turns + 4) % 4] == open[d];
+
+                if (match)
+                {
+                    prefab = piece;
+                    return true;
+                }
+            }
+        }
+
+        prefab = null;
+        turns = 0;
+        return false;
     }
 
 

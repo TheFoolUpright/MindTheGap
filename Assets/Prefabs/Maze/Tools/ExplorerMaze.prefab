@@ -52,10 +52,16 @@ MonoBehaviour:
   wallPrefab: {fileID: 15660609208307598, guid: 3a634a46835f26540bbe4d11507bc773, type: 3}
   doorPrefab: {fileID: 15660609208307598, guid: b1c0f1c3f387def448f2f67b30e824b8, type: 3}
   lightPrefab: {fileID: 15660609208307598, guid: 94843b138df9c4c428abf17465677603, type: 3}
+  floorModel: {fileID: 7610628541957617691, guid: d211b85975a7c6a40bb1045167e17b08, type: 3}
+  ceilingDeadEnd: {fileID: 932936443874929979, guid: b10755f1d68de0b4ea30b6a09ca1a2a1, type: 3}
+  ceilingStraight: {fileID: 5009835804111562012, guid: a8ed8e5faf925ea4287a16678726ed99, type: 3}
+  ceilingCorner: {fileID: 286159056562332579, guid: d5f5bb110bfd95f4ab7ec88a432c039c, type: 3}
+  ceilingTJunction: {fileID: 7481344159591013802, guid: 8d84f0724e53d214cb4c7c9ef0aa5449, type: 3}
+  ceilingCross: {fileID: 4925462024962394597, guid: eb941b114b90dd24abaa50294a52221d, type: 3}
   wallHeight: 3
   wallThickness: 0.2
   floorThickness: 0.2
-  lightOffsetFromCeiling: 0.3
+  lightOffsetFromCeiling: 0
   generatedCellSize: 2
 --- !u!114 &4054939522777586096
 MonoBehaviour:
