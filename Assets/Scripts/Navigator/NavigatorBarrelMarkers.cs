@@ -6,9 +6,8 @@ using UnityEngine.UI;
 [RequireComponent(typeof(NavigatorMapBuilder), typeof(NavigatorMazeController))]
 public class NavigatorBarrelMarkers : MonoBehaviour
 {
-    [SerializeField] private Sprite markerSprite;
+    [SerializeField] private Image markerPrefab;
     [SerializeField] private Color markerColor = Color.green;
-    [SerializeField, Min(0.01f)] private float markerDiameterInCells = 0.16f;
 
     private readonly Dictionary<int, Image> markers = new();
     private readonly HashSet<int> currentIds = new();
@@ -40,7 +39,7 @@ public class NavigatorBarrelMarkers : MonoBehaviour
         }
 
         int generation = mazeController.AppliedGeneration;
-        if (markerSprite == null || mazeState == null || !mazeState.IsSpawned ||
+        if (markerPrefab == null || mazeState == null || !mazeState.IsSpawned ||
             mazeState.StateGeneration != generation)
         {
             ClearMarkers();
@@ -75,20 +74,7 @@ public class NavigatorBarrelMarkers : MonoBehaviour
             if (markers.ContainsKey(barrel.Id))
                 continue;
 
-            GameObject markerObject = new GameObject(
-                $"BarrelMarker_{barrel.Id}", typeof(RectTransform), typeof(Image));
-            Image marker = markerObject.GetComponent<Image>();
-            marker.sprite = markerSprite;
-            marker.color = markerColor;
-            marker.raycastTarget = false;
-
-            RectTransform rect = marker.rectTransform;
-            rect.SetParent(mapRoot, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.zero;
-            rect.sizeDelta = Vector2.one * (markerDiameterInCells * mapBuilder.UnitsPerCell);
-            rect.anchoredPosition = barrel.CellPosition * mapBuilder.UnitsPerCell;
-            markers.Add(barrel.Id, marker);
+            markers.Add(barrel.Id, CreateMarker(mapRoot, barrel));
         }
 
         removedIds.Clear();
@@ -103,6 +89,20 @@ public class NavigatorBarrelMarkers : MonoBehaviour
             RemoveMarker(markers[id]);
             markers.Remove(id);
         }
+    }
+
+    private Image CreateMarker(Transform mapRoot, NetworkBarrelMarker barrel)
+    {
+        Image marker = Instantiate(markerPrefab, mapRoot, false);
+        marker.name = $"BarrelMarker_{barrel.Id}";
+        marker.color = markerColor;
+
+        // The container is offset inside the spawn cell. The map shows the cell center.
+        Vector2 cell = barrel.CellPosition;
+        Vector2 center = new Vector2(Mathf.Floor(cell.x) + 0.5f, Mathf.Floor(cell.y) + 0.5f);
+        marker.rectTransform.anchoredPosition = center * mapBuilder.UnitsPerCell;
+
+        return marker;
     }
 
     private void OnDisable()

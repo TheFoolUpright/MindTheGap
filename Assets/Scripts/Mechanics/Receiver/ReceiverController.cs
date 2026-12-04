@@ -22,13 +22,17 @@ public class ReceiverController : MonoBehaviour
     [Header("Receiver Settings")]
     [SerializeField] private int maxHistory = 3;
 
+    [Header("Incoming Message Audio")]
+    [SerializeField] private AudioSource notificationAudio;
+    [SerializeField] private AudioClip incomingMessageClip;
+
     // Newest message is stored at index 0.
     private readonly List<Message> history = new();
 
     // UI components can subscribe to this event.
     public event Action<IReadOnlyList<Message>> OnHistoryChanged;
 
-    // Explorer notification systems can subscribe to this event.
+    // Raised only for messages sent by the other player.
     public event Action<string> OnSymbolReceived;
 
     public IReadOnlyList<Message> History => history.AsReadOnly();
@@ -54,7 +58,12 @@ public class ReceiverController : MonoBehaviour
         // Notify the UI that the displayed history changed.
         OnHistoryChanged?.Invoke(History);
 
-        // Notify sound and vibration systems.
+        if (isOutgoing)
+            return;
+
+        if (notificationAudio != null && incomingMessageClip != null)
+            notificationAudio.PlayOneShot(incomingMessageClip);
+
         OnSymbolReceived?.Invoke(symbol);
     }
 
