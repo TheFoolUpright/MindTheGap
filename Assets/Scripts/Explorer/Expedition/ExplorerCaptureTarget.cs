@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 
@@ -13,11 +14,15 @@ public sealed class ExplorerCaptureTarget : MonoBehaviour
     private ExpeditionController expedition;
     private BagInventorySlot[] slots;
     private CharacterController character;
+    private ExplorerTransitionPresentation presentation;
+    private Coroutine captureRoutine;
 
-    public bool CanBeCaught => isActiveAndEnabled && slots != null && slots.Length > 0 &&
+    public bool CanBeCaught => isActiveAndEnabled && !IsCapturePending && slots != null && slots.Length > 0 &&
         expedition.IsOnExpedition && rig != null && rig.isActiveAndEnabled &&
         rig.Camera != null && rig.Camera.isActiveAndEnabled && baseRespawn != null;
     public Vector3 HeadPosition => rig.Camera.transform.position;
+    internal Camera ViewCamera => rig != null ? rig.Camera : null;
+    internal bool IsCapturePending => captureRoutine != null;
 
     public bool TryGetTrackedHeadPosition(out Vector3 position)
     {
@@ -44,6 +49,18 @@ public sealed class ExplorerCaptureTarget : MonoBehaviour
     private void Awake()
     {
         expedition = GetComponent<ExpeditionController>();
+        presentation = GetComponent<ExplorerTransitionPresentation>();
+    }
+
+    private void OnDisable()
+    {
+        if (!IsCapturePending)
+            return;
+
+        StopCoroutine(captureRoutine);
+        captureRoutine = null;
+        if (presentation != null)
+            presentation.Clear();
     }
 
     private void Start()
@@ -76,6 +93,39 @@ public sealed class ExplorerCaptureTarget : MonoBehaviour
     public bool TryCapture()
     {
         if (!CanBeCaught)
+            return false;
+
+        if (presentation == null || !presentation.IsAvailable)
+            return CompleteCapture();
+
+        captureRoutine = StartCoroutine(CaptureWithTransition());
+        return true;
+    }
+
+    private IEnumerator CaptureWithTransition()
+    {
+        float startedAt = Time.unscaledTime;
+        while (expedition.IsOnExpedition)
+        {
+            float progress = Mathf.Clamp01(
+                (Time.unscaledTime - startedAt) / ExplorerTransitionPresentation.TransitionSeconds);
+            presentation.SetCaptureProgress(progress);
+            // Present the fully white frame before moving the rig.
+            yield return null;
+            if (progress >= 1f)
+                break;
+        }
+
+        if (expedition.IsOnExpedition && CompleteCapture())
+            presentation.RevealAfterCapture();
+        else
+            presentation.Clear();
+        captureRoutine = null;
+    }
+
+    private bool CompleteCapture()
+    {
+        if (rig == null || !rig.isActiveAndEnabled || ViewCamera == null || baseRespawn == null)
             return false;
 
         // Keep the player's tracked height and physical offset within the room.

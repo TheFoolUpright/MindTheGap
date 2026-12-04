@@ -2600,6 +2600,7 @@ GameObject:
   - component: {fileID: 121743381}
   - component: {fileID: 121743382}
   - component: {fileID: 121743383}
+  - component: {fileID: 121743384}
   m_Layer: 0
   m_Name: GameMaze
   m_TagString: Untagged
@@ -2686,7 +2687,6 @@ MonoBehaviour:
   mazeRefresh: {fileID: 121743376}
   enemyPrefab: {fileID: 7988466343413025167, guid: 1fde75d5bd908664fb178ed165dde57e, type: 3}
   spawnPointPrefab: {fileID: 3174525807440125560, guid: 8a3a6899c9ef4c618c00d6bf7247fd01, type: 3}
-  firstSpawnDelay: 5
   player: {fileID: 0}
   minPlayerDistance: 4
   maxPlayerDistance: 20
@@ -2744,6 +2744,23 @@ MonoBehaviour:
   rig: {fileID: 2099210703}
   baseRespawn: {fileID: 1943776864}
   bag: {fileID: 1090501911}
+--- !u!114 &121743384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121743374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff76f1d958764710b90fcac97e444eae, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ExplorerTransitionPresentation
+  transitionShader: {fileID: 4800000, guid: c689a66a1e2d431fa2ada4e7913dfb49, type: 3}
+  warningTints:
+  - {r: 1, g: 0.53, b: 0.26, a: 1}
+  - {r: 0.82, g: 0.35, b: 0.89, a: 1}
+  - {r: 0.33, g: 0.66, b: 1, a: 1}
 --- !u!1 &127450078
 GameObject:
   m_ObjectHideFlags: 0

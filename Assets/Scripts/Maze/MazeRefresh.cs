@@ -61,6 +61,14 @@ public class MazeRefresh : MonoBehaviour
     private GameObject activeLayout;
     private int currentIndex = -1;
     private Coroutine refreshRoutine;
+    private ExplorerTransitionPresentation presentation;
+    private ExplorerCaptureTarget captureTarget;
+
+    private void Awake()
+    {
+        presentation = GetComponent<ExplorerTransitionPresentation>();
+        captureTarget = GetComponent<ExplorerCaptureTarget>();
+    }
 
     private void Start()
     {
@@ -162,17 +170,17 @@ public class MazeRefresh : MonoBehaviour
 
     private void Update()
     {
-        if (IsRefreshing || activeLayout == null)
+        if (IsRefreshing || activeLayout == null ||
+            (captureTarget != null && captureTarget.IsCapturePending))
             return;
 
         if (!timerPaused)
             secondsRemaining -= Time.deltaTime;
 
-        if ((!timerPaused && secondsRemaining <= 0f) ||
-            (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame))
-        {
+        if (!timerPaused && secondsRemaining <= 0f)
+            StartRefresh(showExplorerTransition: true);
+        else if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             RefreshNow();
-        }
     }
 
     public void SetTimerPaused(bool paused)
@@ -226,7 +234,9 @@ public class MazeRefresh : MonoBehaviour
     }
 
     [ContextMenu("Refresh Now")]
-    public void RefreshNow()
+    public void RefreshNow() => StartRefresh(showExplorerTransition: false);
+
+    private void StartRefresh(bool showExplorerTransition)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             return;
@@ -244,10 +254,10 @@ public class MazeRefresh : MonoBehaviour
             nextIndex = 0;
         }
 
-        refreshRoutine = StartCoroutine(RefreshRoutine(nextIndex));
+        refreshRoutine = StartCoroutine(RefreshRoutine(nextIndex, showExplorerTransition));
     }
 
-    private IEnumerator RefreshRoutine(int index)
+    private IEnumerator RefreshRoutine(int index, bool showExplorerTransition = false)
     {
         MazePrefabEntry entry = cycle[index];
         string previousName = CurrentEntry != null
@@ -262,6 +272,9 @@ public class MazeRefresh : MonoBehaviour
             refreshRoutine = null;
             yield break;
         }
+
+        if (showExplorerTransition && presentation != null)
+            presentation.CoverMazeSwap();
 
         // B) Cleanup. Everything from here to LayoutChanged runs in one
         // frame: EnemySpawn counts the old enemies in LayoutChanged, and
@@ -344,6 +357,9 @@ public class MazeRefresh : MonoBehaviour
         refreshState.CompleteRefresh();
         secondsRemaining = refreshInterval;
         refreshRoutine = null;
+
+        if (showExplorerTransition && presentation != null)
+            presentation.RevealMazeSwap();
     }
 
     private bool warnedAboutStaticMazes;

@@ -14,13 +14,13 @@ public class EnemySpawn : MonoBehaviour
     [SerializeField] private MazeRefresh mazeRefresh;
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private GameObject spawnPointPrefab;
-    [SerializeField] private float firstSpawnDelay = 70f;
 
     [SerializeField] private Transform player;
     [SerializeField, Min(0f)] private float minPlayerDistance = 4f;
 
     private const int EnemyLimit = 4;
-    private const float SpawnDelayDecrease = 10f;
+    private const float FirstSpawnIntervalFraction = 1f / 3f;
+    private const float SpawnDelayMultiplier = 0.9f;
     private const float NavMeshSearchRadius = 0.35f;
 
     private readonly List<SpawnPoint> points = new List<SpawnPoint>();
@@ -29,6 +29,9 @@ public class EnemySpawn : MonoBehaviour
     private ExpeditionController expedition;
     private float spawnDelay;
     private float nextSpawnTime;
+    private float nextSpawnAttemptTime;
+    private int expeditionStartGeneration;
+    private int unlockedEnemyCount;
     private int lastEnemyId;
 
     private void Awake()
@@ -75,8 +78,15 @@ public class EnemySpawn : MonoBehaviour
 
     private void RestartSpawnTimer()
     {
-        spawnDelay = firstSpawnDelay;
+        if (mazeRefresh == null)
+            return;
+
+        // Generation 1 is the initial layout, even if it is still loading.
+        expeditionStartGeneration = Mathf.Max(1, mazeRefresh.CurrentGeneration);
+        unlockedEnemyCount = 0;
+        spawnDelay = mazeRefresh.RefreshInterval * FirstSpawnIntervalFraction;
         nextSpawnTime = Time.time + spawnDelay;
+        nextSpawnAttemptTime = Time.time;
     }
 
     private void ClearEnemies()
@@ -97,17 +107,30 @@ public class EnemySpawn : MonoBehaviour
         if (expedition != null && !expedition.IsOnExpedition)
             return;
 
-        if (points.Count == 0 || CountEnemies() >= EnemyLimit || Time.time < nextSpawnTime)
+        if (points.Count == 0 || mazeRefresh.IsRefreshing || Time.time < nextSpawnAttemptTime)
+            return;
+
+        int enemyCount = CountEnemies();
+        bool restoringEnemy = enemyCount < unlockedEnemyCount;
+        int enemyLimit = mazeRefresh.CurrentGeneration > expeditionStartGeneration
+            ? EnemyLimit
+            : EnemyLimit - 1;
+
+        if (!restoringEnemy && (enemyCount >= enemyLimit || Time.time < nextSpawnTime))
             return;
 
         if (!TrySpawnEnemy())
         {
-            nextSpawnTime = Time.time + 1f;
+            nextSpawnAttemptTime = Time.time + 1f;
             return;
         }
 
-        // Restoring enemies during a layout change does not advance this timer.
-        spawnDelay = Mathf.Max(1f, spawnDelay - SpawnDelayDecrease);
+        // A spawn point blocked during the swap can be retried without advancing the schedule.
+        if (restoringEnemy)
+            return;
+
+        unlockedEnemyCount++;
+        spawnDelay *= SpawnDelayMultiplier;
         nextSpawnTime = Time.time + spawnDelay;
     }
 

@@ -21765,7 +21765,6 @@ MonoBehaviour:
   mazeRefresh: {fileID: 1790159445}
   enemyPrefab: {fileID: 7988466343413025167, guid: c036c27a239802b47b85d266ebc7f2d3, type: 3}
   spawnPointPrefab: {fileID: 3174525807440125560, guid: 8a3a6899c9ef4c618c00d6bf7247fd01, type: 3}
-  firstSpawnDelay: 5
 --- !u!114 &1790159444
 MonoBehaviour:
   m_ObjectHideFlags: 0
