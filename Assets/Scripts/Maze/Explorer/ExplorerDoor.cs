@@ -2,13 +2,8 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-public class ExplorerDoor : MonoBehaviour
+public class ExplorerDoor : MazeDoor
 {
-    [Header("Door Identity")]
-    [SerializeField] private int edgeX;
-    [SerializeField] private int edgeY;
-    [SerializeField] private bool isVertical;
-
     [Header("Door Appearance")]
     [SerializeField] private Renderer doorRenderer;
     [SerializeField] private Material closedMaterial;
@@ -18,43 +13,9 @@ public class ExplorerDoor : MonoBehaviour
     [SerializeField] private Collider[] blockingColliders;
     [SerializeField] private NavMeshObstacle navMeshObstacle;
 
-    [Header("Door State")]
-    [SerializeField]
-    private MazeDoorState currentState =
-        MazeDoorState.Closed;
-
-    public MazeDoorState CurrentState => currentState;
-
-    public string DoorId =>
-        $"{(isVertical ? "V" : "H")}_{edgeX}_{edgeY}";
-
-    // Called by the maze builder when creating doors.
-    public void Configure(int x, int y, bool vertical)
+    protected override void UpdateAppearance()
     {
-        edgeX = x;
-        edgeY = y;
-        isVertical = vertical;
-    }
-
-    private void OnEnable()
-    {
-        UpdateDoorAppearance();
-    }
-
-    public void SetState(MazeDoorState newState)
-    {
-        currentState = newState;
-        UpdateDoorAppearance();
-    }
-
-    public void ResetForRefresh()
-    {
-        SetState(MazeDoorState.Closed);
-    }
-
-    private void UpdateDoorAppearance()
-    {
-        bool isClosed = currentState == MazeDoorState.Closed;
+        bool isClosed = CurrentState == MazeDoorState.Closed;
 
         // Change the material.
         if (doorRenderer != null)
@@ -81,7 +42,6 @@ public class ExplorerDoor : MonoBehaviour
             navMeshObstacle.enabled = isClosed;
     }
 
-    // Temporary testing commands.
     [ContextMenu("Preview Door/Open")]
     private void PreviewOpen()
     {

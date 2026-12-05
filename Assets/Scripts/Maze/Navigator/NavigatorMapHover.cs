@@ -51,7 +51,7 @@ public class NavigatorMapHover : MonoBehaviour
     private PointerEventData pointerData;
     private readonly List<RaycastResult> results = new();
 
-    private NavigatorDoorNode currentDoor;
+    private NavigatorDoor currentDoor;
     private MazeDoorState displayedDoorState;
     private NavigatorLightNode currentLight;
     private MazeLightState displayedLightState;
@@ -111,14 +111,14 @@ public class NavigatorMapHover : MonoBehaviour
         results.Clear();
         graphicRaycaster.Raycast(pointerData, results);
 
-        NavigatorDoorNode hoveredDoor = null;
+        NavigatorDoor hoveredDoor = null;
         NavigatorLightNode hoveredLight = null;
 
         foreach (RaycastResult result in results)
         {
             // First, check whether the cursor is over a door.
             hoveredDoor =
-                result.gameObject.GetComponentInParent<NavigatorDoorNode>();
+                result.gameObject.GetComponentInParent<NavigatorDoor>();
 
             if (hoveredDoor != null)
                 break;

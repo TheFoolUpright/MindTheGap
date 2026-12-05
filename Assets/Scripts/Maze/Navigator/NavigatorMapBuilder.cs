@@ -341,8 +341,8 @@ public class NavigatorMapBuilder : MonoBehaviour
             ? new Vector2(wallThickness, doorLength)
             : new Vector2(doorLength, wallThickness);
 
-        NavigatorDoorNode node =
-    door.GetComponent<NavigatorDoorNode>();
+        NavigatorDoor node =
+    door.GetComponent<NavigatorDoor>();
 
         if (node == null)
         {

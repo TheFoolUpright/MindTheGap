@@ -10,11 +10,8 @@ public class MazeDoorNetworkBinding : MonoBehaviour
 
     private MazeNetworkState mazeNetworkState;
 
-    private readonly Dictionary<string, NavigatorDoorNode>
-        navigatorDoors = new();
-
-    private readonly Dictionary<string, ExplorerDoor>
-        explorerDoors = new();
+    private readonly Dictionary<string, List<IMazeDoor>>
+    doors = new();
 
     private Coroutine connectionCoroutine;
 
@@ -39,37 +36,44 @@ public class MazeDoorNetworkBinding : MonoBehaviour
         }
     }
 
+
     private void CacheDoors()
     {
-        navigatorDoors.Clear();
-        explorerDoors.Clear();
+        doors.Clear();
 
         if (generatedRoot == null)
         {
-            Debug.LogError("Generated Root is not assigned.", this);
+            Debug.LogError(
+                "Generated Root is not assigned.", this);
             return;
         }
 
-        // Find Navigator UI doors.
-        foreach (NavigatorDoorNode door in
-            generatedRoot.GetComponentsInChildren<NavigatorDoorNode>(true))
+        foreach (MazeDoor door in
+            generatedRoot.GetComponentsInChildren<MazeDoor>(true))
         {
-            if (!navigatorDoors.TryAdd(door.DoorId, door))
-                Debug.LogWarning(
-                    $"Duplicate Navigator door ID: {door.DoorId}", this);
-        }
+            if (!doors.TryGetValue(door.DoorId, out var representations))
+            {
+                representations = new List<IMazeDoor>();
+                doors.Add(door.DoorId, representations);
+            }
 
-        // Find Explorer physical doors.
-        foreach (ExplorerDoor door in
-            generatedRoot.GetComponentsInChildren<ExplorerDoor>(true))
-        {
-            if (!explorerDoors.TryAdd(door.DoorId, door))
-                Debug.LogWarning(
-                    $"Duplicate Explorer door ID: {door.DoorId}", this);
-        }
+            // Detect duplicate representations of the same type.
+            bool duplicate = representations.Exists(
+                existing => existing.GetType() == door.GetType()
+            );
 
-     
+            if (duplicate)
+            {
+                Debug.LogWarning(
+                    $"Duplicate {door.GetType().Name} ID: {door.DoorId}",
+                    this);
+                continue;
+            }
+
+            representations.Add(door);
+        }
     }
+
 
     private IEnumerator ConnectWhenReady()
     {
@@ -96,20 +100,16 @@ public class MazeDoorNetworkBinding : MonoBehaviour
         mazeNetworkState.ApplyCurrentDoorStates(ApplyDoorState);
     }
 
-    private void ApplyDoorState(string doorId, MazeDoorState state)
+    private void ApplyDoorState(
+    string doorId,
+    MazeDoorState state)
     {
-        // Update the Navigator's map representation.
-        if (navigatorDoors.TryGetValue(
-            doorId, out NavigatorDoorNode navigatorDoor))
-        {
-            navigatorDoor.SetState(state);
-        }
+        if (!doors.TryGetValue(doorId, out var representations))
+            return;
 
-        // Update the Explorer's physical representation.
-        if (explorerDoors.TryGetValue(
-            doorId, out ExplorerDoor explorerDoor))
+        foreach (IMazeDoor door in representations)
         {
-            explorerDoor.SetState(state);
+            door.SetState(state);
         }
     }
 
