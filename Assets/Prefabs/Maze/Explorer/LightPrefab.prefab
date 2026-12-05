@@ -72,6 +72,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExplorerLight
   lightId: 0
+  currentState: 1
   lightSource: {fileID: 244253208661974484}
   brokenIndicator: {fileID: 7316024418820183401}
   lensRenderer: {fileID: 7316024418820183204}
@@ -79,7 +80,6 @@ MonoBehaviour:
   lensOffMaterial: {fileID: 2100000, guid: 30bdba427f4353e2d43179337210942f, type: 2}
   lensBrokenMaterial: {fileID: 2100000, guid: b31a04882f77d89301e51afb6ca8f0aa, type: 2}
   beam: {fileID: 7316024418820183301}
-  currentState: 1
 --- !u!1 &1671916406864477674
 GameObject:
   m_ObjectHideFlags: 0

@@ -53,7 +53,7 @@ public class NavigatorMapHover : MonoBehaviour
 
     private NavigatorDoor currentDoor;
     private MazeDoorState displayedDoorState;
-    private NavigatorLightNode currentLight;
+    private NavigatorLight currentLight;
     private MazeLightState displayedLightState;
     private bool refreshRequested;
     private GamePhase? displayedTrainPhase;
@@ -112,7 +112,7 @@ public class NavigatorMapHover : MonoBehaviour
         graphicRaycaster.Raycast(pointerData, results);
 
         NavigatorDoor hoveredDoor = null;
-        NavigatorLightNode hoveredLight = null;
+        NavigatorLight hoveredLight = null;
 
         foreach (RaycastResult result in results)
         {
@@ -125,7 +125,7 @@ public class NavigatorMapHover : MonoBehaviour
 
             // Otherwise, check whether it is over a light.
             hoveredLight =
-                result.gameObject.GetComponentInParent<NavigatorLightNode>();
+                result.gameObject.GetComponentInParent<NavigatorLight>();
 
             if (hoveredLight != null)
                 break;

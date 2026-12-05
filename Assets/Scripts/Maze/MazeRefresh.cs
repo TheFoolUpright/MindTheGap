@@ -52,6 +52,7 @@ public class MazeRefresh : MonoBehaviour
     [SerializeField] private MazeDoorNetworkBinding doorBinding;
     [SerializeField] private MazeLightNetworkBinding lightBinding;
     [SerializeField] private ExplorerPositionPublisher positionPublisher;
+    [SerializeField] private LightOverloadHandler lightOverloadHandler;
 
     // Shuffled play order. The first entry stays first in every cycle.
     private readonly List<MazePrefabEntry> cycle = new List<MazePrefabEntry>();
@@ -332,6 +333,9 @@ public class MazeRefresh : MonoBehaviour
 
         if (lightBinding != null)
             lightBinding.SetRoot(root);
+
+        if (lightOverloadHandler != null)
+            lightOverloadHandler.SetRoot(root);
 
         if (positionPublisher != null)
             positionPublisher.SetRoot(root, entry.layoutData.CellSize);

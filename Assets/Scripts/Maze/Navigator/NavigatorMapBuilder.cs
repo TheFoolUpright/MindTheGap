@@ -347,7 +347,7 @@ public class NavigatorMapBuilder : MonoBehaviour
         if (node == null)
         {
             Debug.LogError(
-                $"DoorUI prefab is missing NavigatorDoorNode: {name}"
+                $"DoorUI prefab is missing NavigatorDoor: {name}"
             );
             return;
         }
@@ -384,7 +384,7 @@ public class NavigatorMapBuilder : MonoBehaviour
         }
 
         if (lightPrefab.GetComponent<RectTransform>() == null ||
-            lightPrefab.GetComponent<NavigatorLightNode>() == null)
+            lightPrefab.GetComponent<NavigatorLight>() == null)
         {
             Debug.LogError(
                 "LightUI needs a RectTransform and NavigatorLightNode.",
@@ -502,8 +502,8 @@ public class NavigatorMapBuilder : MonoBehaviour
         // We don't want to stretch the circular node.
 
         // Assign the light's identity.
-        NavigatorLightNode node =
-            light.GetComponent<NavigatorLightNode>();
+        NavigatorLight node =
+            light.GetComponent<NavigatorLight>();
 
         UnityEditor.Undo.RecordObject(
             node, "Configure Navigator Light"

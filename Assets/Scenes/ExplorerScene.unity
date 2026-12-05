@@ -2647,6 +2647,7 @@ MonoBehaviour:
   doorBinding: {fileID: 328437372}
   lightBinding: {fileID: 328437371}
   positionPublisher: {fileID: 328437370}
+  lightOverloadHandler: {fileID: 0}
 --- !u!4 &121743377
 Transform:
   m_ObjectHideFlags: 0
@@ -5315,7 +5316,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8092574552176937892, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
   m_PrefabInstance: {fileID: 2969992012686017970}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 657729973}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c3ae2927016388b4d980539bf06e40f1, type: 3}
@@ -5326,7 +5327,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8100442817620429904, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
   m_PrefabInstance: {fileID: 2969992012686017970}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 657729973}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 248b5600f4b10394f97dc5316e8cf251, type: 3}
@@ -5337,7 +5338,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4054939522777586096, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
   m_PrefabInstance: {fileID: 2969992012686017970}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 657729973}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bb3614474f90d2146a493395dcfe90bf, type: 3}
@@ -8933,6 +8934,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
+--- !u!1 &657729973 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5546318600456063935, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
+  m_PrefabInstance: {fileID: 2969992012686017970}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &659348524
 GameObject:
   m_ObjectHideFlags: 0
@@ -27248,13 +27254,29 @@ PrefabInstance:
     - {fileID: 5299695021197791368, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
     - {fileID: 2659651868006713627, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5546318600456063935, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2969992012686017973}
   m_SourcePrefab: {fileID: 100100000, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
 --- !u!4 &2969992012686017971 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3660908446315557739, guid: eed6985ac3552da4dbd3c9f84366fd74, type: 3}
   m_PrefabInstance: {fileID: 2969992012686017970}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2969992012686017973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657729973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0981a860df41045489ae2c460b96febd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightOverloadHandler
+  generatedRoot: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

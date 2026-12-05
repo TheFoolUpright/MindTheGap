@@ -147,6 +147,8 @@ public class MazeNetworkState : NetworkBehaviour
 
     public event Action<int, MazeLightState> LightStateChanged;
 
+    public event Action<int> LightOverloaded;
+
 
 
     [Header("Explorer Tracking")]
@@ -592,6 +594,7 @@ public class MazeNetworkState : NetworkBehaviour
     }
 
 
+
     private void SetLightStateOnServer(
         int lightId,
         MazeLightState newState)
@@ -613,6 +616,11 @@ public class MazeNetworkState : NetworkBehaviour
                 return;
             }
 
+            // Detect a genuine transition into the Broken state.
+            bool becameBroken =
+                light.State != MazeLightState.Broken &&
+                newState == MazeLightState.Broken;
+
             if (light.State != newState)
             {
                 light.State = newState;
@@ -631,6 +639,12 @@ public class MazeNetworkState : NetworkBehaviour
                 lightOffTimes.Remove(lightId);
             }
 
+            // Notify interested gameplay systems.
+            if (becameBroken)
+            {
+                LightOverloaded?.Invoke(lightId);
+            }
+
             return;
         }
 
@@ -639,6 +653,7 @@ public class MazeNetworkState : NetworkBehaviour
             this
         );
     }
+
 
 
     // Automatic closing is processed only by the host.

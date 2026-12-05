@@ -11,11 +11,8 @@ public class MazeLightNetworkBinding : MonoBehaviour
     private MazeNetworkState mazeNetworkState;
     private Coroutine connectionCoroutine;
 
-    private readonly Dictionary<int, ExplorerLight>
-        explorerLights = new();
-
-    private readonly Dictionary<int, NavigatorLightNode>
-        navigatorLights = new();
+    private readonly Dictionary<int, List<IMazeLight>>
+    lights = new();
 
     private void OnEnable()
     {
@@ -33,15 +30,15 @@ public class MazeLightNetworkBinding : MonoBehaviour
 
         if (mazeNetworkState != null)
         {
-            mazeNetworkState.LightStateChanged -= OnLightStateChanged;
+            mazeNetworkState.LightStateChanged -= ApplyLightState;
             mazeNetworkState = null;
         }
     }
 
+
     private void CacheLights()
     {
-        explorerLights.Clear();
-        navigatorLights.Clear();
+        lights.Clear();
 
         if (generatedRoot == null)
         {
@@ -49,38 +46,44 @@ public class MazeLightNetworkBinding : MonoBehaviour
                 "Generated Root is not assigned.",
                 this
             );
+
             return;
         }
 
-        // Find Explorer 3D lights.
-        foreach (ExplorerLight light in
-            generatedRoot.GetComponentsInChildren<ExplorerLight>(true))
+        foreach (MazeLight light in
+            generatedRoot.GetComponentsInChildren<MazeLight>(true))
         {
-            if (!explorerLights.TryAdd(light.LightId, light))
+            if (!lights.TryGetValue(
+                light.LightId, out var representations))
             {
-                Debug.LogWarning(
-                    $"Duplicate Explorer light ID: {light.LightId}",
-                    this
-                );
-            }
-        }
+                representations = new List<IMazeLight>();
 
-        // Find Navigator map lights.
-        foreach (NavigatorLightNode light in
-            generatedRoot.GetComponentsInChildren<NavigatorLightNode>(true))
-        {
-            if (!navigatorLights.TryAdd(light.LightId, light))
-            {
-                Debug.LogWarning(
-                    $"Duplicate Navigator light ID: {light.LightId}",
-                    this
+                lights.Add(
+                    light.LightId,
+                    representations
                 );
             }
+
+            // Detect duplicate representations of the same type.
+            bool duplicate = representations.Exists(
+                existing => existing.GetType() == light.GetType()
+            );
+
+            if (duplicate)
+            {
+                Debug.LogWarning(
+                    $"Duplicate {light.GetType().Name} ID: {light.LightId}",
+                    this
+                );
+
+                continue;
+            }
+
+            representations.Add(light);
         }
 
         Debug.Log(
-            $"[Light Binding] Found {explorerLights.Count} Explorer lights, " +
-            $"{navigatorLights.Count} Navigator lights.",
+            $"[Light Binding] Found {lights.Count} unique light IDs.",
             this
         );
     }
@@ -103,7 +106,7 @@ public class MazeLightNetworkBinding : MonoBehaviour
         }
 
         // Subscribe to future changes.
-        mazeNetworkState.LightStateChanged += OnLightStateChanged;
+        mazeNetworkState.LightStateChanged += ApplyLightState;
 
         // Apply the current state of every light immediately.
         mazeNetworkState.ApplyCurrentLightStates(ApplyLightState);
@@ -111,51 +114,29 @@ public class MazeLightNetworkBinding : MonoBehaviour
         connectionCoroutine = null;
     }
 
-    private void OnLightStateChanged(int lightId, MazeLightState state)
+    private void ApplyLightState(
+        int lightId,
+        MazeLightState state)
     {
-        ApplyLightState(lightId, state);
+        if (!lights.TryGetValue(
+            lightId, out var representations))
+        {
+            // Before the first maze is bound,
+            // there are no lights to find.
+            if (lights.Count > 0)
+            {
+                Debug.LogWarning(
+                    $"[Light Binding] Could not find light {lightId}.",
+                    this
+                );
+            }
 
-        // Only a live state transition on the Explorer host emits a pulse.
-        // SetRoot and reconnects only replay the visuals.
-        if (!mazeNetworkState.IsServer || state != MazeLightState.Broken ||
-            generatedRoot == null || !explorerLights.TryGetValue(lightId, out ExplorerLight lamp))
             return;
-
-        // The builder places ceiling lights above the centre of their maze cell.
-        Vector3 floorPoint = generatedRoot.InverseTransformPoint(lamp.transform.position);
-        floorPoint.y = 0f;
-        Vector3 destination = generatedRoot.TransformPoint(floorPoint);
-        foreach (EnemyManager enemy in generatedRoot.GetComponentsInChildren<EnemyManager>())
-            enemy.ReactToOverload(destination);
-    }
-
-    private void ApplyLightState(int lightId, MazeLightState state)
-    {
-        bool found = false;
-
-        // Explorer physical light.
-        if (explorerLights.TryGetValue(
-            lightId, out ExplorerLight explorerLight))
-        {
-            explorerLight.SetState(state);
-            found = true;
         }
 
-        // Navigator UI light.
-        if (navigatorLights.TryGetValue(
-            lightId, out NavigatorLightNode navigatorLight))
+        foreach (IMazeLight light in representations)
         {
-            navigatorLight.SetState(state);
-            found = true;
-        }
-
-        // Before the first maze is bound there's nothing to find, so stay quiet.
-        if (!found && (explorerLights.Count > 0 || navigatorLights.Count > 0))
-        {
-            Debug.LogWarning(
-                $"[Light Binding] Could not find light {lightId}.",
-                this
-            );
+            light.SetState(state);
         }
     }
 
