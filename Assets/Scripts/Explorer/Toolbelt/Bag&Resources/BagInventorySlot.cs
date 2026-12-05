@@ -35,7 +35,7 @@ public class BagInventorySlot : MonoBehaviour
     private readonly HashSet<BagResource> pendingReleases = new();
 
     private Color defaultColor;
-    private BagResourceType? storedType;
+    private ResourceType? storedType;
     private BagSlotInteractable slotInteraction;
 
     public int Count => storedResources.Count;
@@ -317,14 +317,14 @@ public class BagInventorySlot : MonoBehaviour
         if (cubeSlot != null)
         {
             cubeSlot.SetActive(
-                Count > 0 && storedType == BagResourceType.Cube
+                Count > 0 && storedType == ResourceType.Cube
             );
         }
 
         if (pyramidSlot != null)
         {
             pyramidSlot.SetActive(
-                Count > 0 && storedType == BagResourceType.Pyramid
+                Count > 0 && storedType == ResourceType.Pyramid
             );
         }
     }

@@ -37,7 +37,7 @@ public class FurnaceController : MonoBehaviour
 
     private Coroutine pendingActivation;
 
-    private readonly HashSet<FurnaceResource> contents = new();
+    private readonly HashSet<Resource> contents = new();
 
     private int totalCubes;
     private int totalPyramids;
@@ -54,12 +54,12 @@ public class FurnaceController : MonoBehaviour
             int pendingCubes = 0;
             int pendingPyramids = 0;
 
-            foreach (FurnaceResource resource in contents)
+            foreach (Resource resource in contents)
             {
                 if (resource == null)
                     continue;
 
-                if (resource.ResourceType == FurnaceResourceType.Cube)
+                if (resource.Type == ResourceType.Cube)
                     pendingCubes++;
                 else
                     pendingPyramids++;
@@ -79,18 +79,18 @@ public class FurnaceController : MonoBehaviour
         }
     }
 
-    public void AddResource(FurnaceResource resource)
+    public void AddResource(Resource resource)
     {
         if (resource == null || !contents.Add(resource))
             return;
 
-        Debug.Log($"Furnace detected: {resource.ResourceType}");
+        Debug.Log($"Furnace detected: {resource.Type}");
 
         StateChanged?.Invoke(State);
 
     }
 
-    public void RemoveResource(FurnaceResource resource)
+    public void RemoveResource(Resource resource)
     {
         if (contents.Remove(resource))
             StateChanged?.Invoke(State);
@@ -144,17 +144,17 @@ public class FurnaceController : MonoBehaviour
         if (contents.Count == 0)
             return;
 
-        List<FurnaceResource> toConsume = new(contents);
+        List<Resource> toConsume = new(contents);
 
         int addedCubes = 0;
         int addedPyramids = 0;
 
-        foreach (FurnaceResource resource in toConsume)
+        foreach (Resource resource in toConsume)
         {
             if (resource == null)
                 continue;
 
-            if (resource.ResourceType == FurnaceResourceType.Cube)
+            if (resource.Type == ResourceType.Cube)
                 addedCubes++;
             else
                 addedPyramids++;
@@ -165,7 +165,7 @@ public class FurnaceController : MonoBehaviour
         totalCubes += addedCubes;
         totalPyramids += addedPyramids;
 
-        foreach (FurnaceResource resource in toConsume)
+        foreach (Resource resource in toConsume)
         {
             if (resource != null)
                 Destroy(resource.gameObject);

@@ -9,8 +9,8 @@ public class FurnaceDepositZone : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        FurnaceResource resource =
-            other.GetComponentInParent<FurnaceResource>();
+        Resource resource =
+            other.GetComponentInParent<Resource>();
 
         if (resource != null)
             furnace.AddResource(resource);
@@ -18,8 +18,8 @@ public class FurnaceDepositZone : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        FurnaceResource resource =
-            other.GetComponentInParent<FurnaceResource>();
+        Resource resource =
+            other.GetComponentInParent<Resource>();
 
         if (resource != null)
             furnace.RemoveResource(resource);

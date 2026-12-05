@@ -3,22 +3,18 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-public enum BagResourceType
-{
-    Cube = 0,
-    Pyramid = 1
-}
 
+[RequireComponent(typeof(Resource))]
 [RequireComponent(typeof(XRGrabInteractable))]
 public class BagResource : MonoBehaviour
 {
-    [SerializeField] private BagResourceType resourceType;
+    private Resource resource;
 
+    public ResourceType ResourceType => resource.Type;
     private XRGrabInteractable grabInteractable;
     private Rigidbody body;
     private Vector3 storedWorldScale;
 
-    public BagResourceType ResourceType => resourceType;
     public XRGrabInteractable GrabInteractable => grabInteractable;
     public bool IsHeld => grabInteractable.isSelected;
     public bool IsStored { get; private set; }
@@ -29,6 +25,7 @@ public class BagResource : MonoBehaviour
     {
         grabInteractable = GetComponent<XRGrabInteractable>();
         body = GetComponent<Rigidbody>();
+        resource = GetComponent<Resource>();
     }
 
     private void OnEnable()
