@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class ExplorerTransitionPresentation : MonoBehaviour
 {
     [SerializeField] private Shader transitionShader;
+
+    [Header("Warning Tint")]
     [SerializeField] private Color[] warningTints =
     {
         new Color(1f, 0.53f, 0.26f),
@@ -12,14 +14,30 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
         new Color(0.33f, 0.66f, 1f)
     };
 
+    [Tooltip("Maximum warning opacity at the edges. The selected tint's alpha also scales it.")]
+    [SerializeField, Range(0f, 0.9f)] private float tintIntensity = 0.75f;
+    [Tooltip("Radius where the tint starts getting stronger. 0 is the eye centre and 1 is the midpoint of a screen edge.")]
+    [SerializeField, Range(0f, 1.4f)] private float tintInnerRadius = 0.2f;
+    [Tooltip("Radius where the tint reaches full strength. Keep this above the inner radius.")]
+    [SerializeField, Range(0.01f, 1.42f)] private float tintOuterRadius = 0.9f;
+
+    [Header("Final-Second Fisheye")]
+    [Tooltip("How much the maze bends during the final second of a timed refresh.")]
+    [SerializeField, Range(0f, 0.5f)] private float fisheyeIntensity = 0.22f;
+    [Tooltip("Radius where the bend reaches full strength. Smaller values bring the bend closer to the centre.")]
+    [SerializeField, Range(0.05f, 1.42f)] private float fisheyeRadius = 0.95f;
+
     internal const float TransitionSeconds = 1f;
     private const float WarningFraction = 0.15f;
     private const float RevealSeconds = 0.4f;
     private static readonly int AmountsId = Shader.PropertyToID("_Amounts");
     private static readonly int TintId = Shader.PropertyToID("_Tint");
+    private static readonly int TintShapeId = Shader.PropertyToID("_TintShape");
+    private static readonly int FisheyeShapeId = Shader.PropertyToID("_FisheyeShape");
 
     internal static ExplorerTransitionPresentation Active { get; private set; }
     internal bool IsAvailable => isActiveAndEnabled && material != null && target.ViewCamera != null;
+    internal bool IsDistortingView => amounts.y > 0f && amounts.z < 1f;
 
     private MazeRefresh maze;
     private ExpeditionController expedition;
@@ -102,7 +120,8 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
             tintSelected = true;
         }
 
-        float warning = Mathf.SmoothStep(0f, 1f, 1f - remaining / warningSeconds);
+        float warningProgress = 1f - Mathf.Clamp01(remaining / warningSeconds);
+        float warning = warningProgress * (2f - warningProgress);
         float transition = 1f - Mathf.Clamp01(remaining / Mathf.Min(TransitionSeconds, warningSeconds));
         SetProgress(warning, transition);
     }
@@ -150,6 +169,11 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
             return null;
 
         material.SetVector(AmountsId, amounts);
+        float outerRadius = Mathf.Max(tintInnerRadius + 0.01f, tintOuterRadius);
+        material.SetVector(TintShapeId, new Vector4(
+            tintIntensity, tintInnerRadius * tintInnerRadius, outerRadius * outerRadius, 0f));
+        material.SetVector(FisheyeShapeId, new Vector4(
+            fisheyeIntensity, fisheyeRadius * fisheyeRadius, 0f, 0f));
         return material;
     }
 
