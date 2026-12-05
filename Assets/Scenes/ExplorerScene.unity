@@ -2647,7 +2647,7 @@ MonoBehaviour:
   doorBinding: {fileID: 328437372}
   lightBinding: {fileID: 328437371}
   positionPublisher: {fileID: 328437370}
-  lightOverloadHandler: {fileID: 0}
+  lightOverloadHandler: {fileID: 2969992012686017973}
 --- !u!4 &121743377
 Transform:
   m_ObjectHideFlags: 0

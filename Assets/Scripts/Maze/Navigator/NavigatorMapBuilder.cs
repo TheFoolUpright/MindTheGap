@@ -387,7 +387,7 @@ public class NavigatorMapBuilder : MonoBehaviour
             lightPrefab.GetComponent<NavigatorLight>() == null)
         {
             Debug.LogError(
-                "LightUI needs a RectTransform and NavigatorLightNode.",
+                "LightUI needs a RectTransform and NavigatorLight.",
                 this
             );
             return;

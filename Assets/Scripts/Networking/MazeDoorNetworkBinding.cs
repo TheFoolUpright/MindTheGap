@@ -98,6 +98,8 @@ public class MazeDoorNetworkBinding : MonoBehaviour
 
         // Apply the current states immediately.
         mazeNetworkState.ApplyCurrentDoorStates(ApplyDoorState);
+
+        connectionCoroutine = null;
     }
 
     private void ApplyDoorState(

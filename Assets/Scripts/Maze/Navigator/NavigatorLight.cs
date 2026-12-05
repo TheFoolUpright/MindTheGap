@@ -6,7 +6,6 @@ public class NavigatorLight : MazeLight
 {
     [Header("UI References")]
     [SerializeField] private Image nodeImage;
-    [SerializeField] private Image iconImage;
     [SerializeField] private GameObject brokenOverlay;
 
     [Header("On Appearance")]
