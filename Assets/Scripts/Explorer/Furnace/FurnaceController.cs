@@ -4,24 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[Serializable]
-public struct FurnaceState
-{
-    // Required resources
-    public int cubeGoal;
-    public int pyramidGoal;
 
-    // Already processed resources
-    public int totalCubes;
-    public int totalPyramids;
-
-    // Resources inside the furnace, not yet processed
-    public int pendingCubes;
-    public int pendingPyramids;
-
-    public bool GoalsMet => cubeGoal > 0 && pyramidGoal > 0 &&
-                            totalCubes >= cubeGoal && totalPyramids >= pyramidGoal;
-}
 
 public class FurnaceController : MonoBehaviour
 {

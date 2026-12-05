@@ -2,16 +2,28 @@
 using System;
 using Unity.Netcode;
 
-public struct FurnaceNetworkSnapshot :
+[Serializable]
+public struct FurnaceState :
     INetworkSerializable,
-    IEquatable<FurnaceNetworkSnapshot>
+    IEquatable<FurnaceState>
 {
+    // Required resources
     public int cubeGoal;
     public int pyramidGoal;
+
+    // Already processed resources
     public int totalCubes;
     public int totalPyramids;
+
+    // Resources inside the furnace
     public int pendingCubes;
     public int pendingPyramids;
+
+    public bool GoalsMet =>
+        cubeGoal > 0 &&
+        pyramidGoal > 0 &&
+        totalCubes >= cubeGoal &&
+        totalPyramids >= pyramidGoal;
 
     public void NetworkSerialize<T>(
         BufferSerializer<T> serializer)
@@ -25,7 +37,7 @@ public struct FurnaceNetworkSnapshot :
         serializer.SerializeValue(ref pendingPyramids);
     }
 
-    public bool Equals(FurnaceNetworkSnapshot other)
+    public bool Equals(FurnaceState other)
     {
         return cubeGoal == other.cubeGoal
             && pyramidGoal == other.pyramidGoal
@@ -35,30 +47,20 @@ public struct FurnaceNetworkSnapshot :
             && pendingPyramids == other.pendingPyramids;
     }
 
-    public static FurnaceNetworkSnapshot FromState(
-        FurnaceState state)
+    public override bool Equals(object obj)
     {
-        return new FurnaceNetworkSnapshot
-        {
-            cubeGoal = state.cubeGoal,
-            pyramidGoal = state.pyramidGoal,
-            totalCubes = state.totalCubes,
-            totalPyramids = state.totalPyramids,
-            pendingCubes = state.pendingCubes,
-            pendingPyramids = state.pendingPyramids
-        };
+        return obj is FurnaceState other && Equals(other);
     }
 
-    public FurnaceState ToState()
+    public override int GetHashCode()
     {
-        return new FurnaceState
-        {
-            cubeGoal = cubeGoal,
-            pyramidGoal = pyramidGoal,
-            totalCubes = totalCubes,
-            totalPyramids = totalPyramids,
-            pendingCubes = pendingCubes,
-            pendingPyramids = pendingPyramids
-        };
+        return HashCode.Combine(
+            cubeGoal,
+            pyramidGoal,
+            totalCubes,
+            totalPyramids,
+            pendingCubes,
+            pendingPyramids
+        );
     }
 }

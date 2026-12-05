@@ -7,7 +7,7 @@ public class FurnaceNetworkState : NetworkBehaviour
 {
     public static FurnaceNetworkState Instance { get; private set; }
 
-    private readonly NetworkVariable<FurnaceNetworkSnapshot>
+    private readonly NetworkVariable<FurnaceState>
         furnaceState = new(
             default,
             NetworkVariableReadPermission.Everyone,
@@ -18,7 +18,7 @@ public class FurnaceNetworkState : NetworkBehaviour
     public event Action<FurnaceState> OnStateChanged;
 
     public FurnaceState CurrentState =>
-        furnaceState.Value.ToState();
+        furnaceState.Value;
 
     public override void OnNetworkSpawn()
     {
@@ -40,8 +40,8 @@ public class FurnaceNetworkState : NetworkBehaviour
     }
 
     private void HandleStateChanged(
-        FurnaceNetworkSnapshot previous,
-        FurnaceNetworkSnapshot current)
+        FurnaceState previous,
+        FurnaceState current)
     {
         Debug.Log(
             $"Furnace synchronized: " +
@@ -49,7 +49,7 @@ public class FurnaceNetworkState : NetworkBehaviour
             $"Pyramids {current.totalPyramids}/{current.pyramidGoal}"
         );
 
-        OnStateChanged?.Invoke(current.ToState());
+        OnStateChanged?.Invoke(current);
     }
 
     // Called only by the Explorer's local furnace.
@@ -63,8 +63,7 @@ public class FurnaceNetworkState : NetworkBehaviour
             return;
         }
 
-        furnaceState.Value =
-            FurnaceNetworkSnapshot.FromState(state);
+        furnaceState.Value = state;
 
         if (GameSessionState.Instance != null)
             GameSessionState.Instance.TryBeginEndgame(state);
