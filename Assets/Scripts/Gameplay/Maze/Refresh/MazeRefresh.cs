@@ -47,6 +47,9 @@ public class MazeRefresh : MonoBehaviour
              "instead of at the anchor's pivot.")]
     [SerializeField] private bool alignFloorToAnchorBottom = true;
 
+    [Tooltip("Move the corridor mouth this many metres along the anchor's forward direction.")]
+    [SerializeField] private float entranceForwardOffset;
+
     [Header("Explorer Bindings (optional)")]
     [Tooltip("Re-pointed at each new maze. Can live on any persistent object.")]
     [SerializeField] private MazeDoorNetworkBinding doorBinding;
@@ -228,9 +231,10 @@ public class MazeRefresh : MonoBehaviour
         if (into.sqrMagnitude < 0.0001f)
             into = Vector3.forward;
 
-        float yaw = Vector3.SignedAngle(inwardLocal, into.normalized, Vector3.up);
+        into.Normalize();
+        float yaw = Vector3.SignedAngle(inwardLocal, into, Vector3.up);
         rotation = Quaternion.Euler(0f, yaw, 0f);
-        position = anchorPoint - rotation * edgeLocal;
+        position = anchorPoint + into * entranceForwardOffset - rotation * edgeLocal;
         return true;
     }
 

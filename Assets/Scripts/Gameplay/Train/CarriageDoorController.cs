@@ -15,6 +15,8 @@ public class CarriageDoorController : MonoBehaviour
 
     [SerializeField] private SlidingDoors doors;
     [SerializeField] private FurnaceController furnace;
+    [Tooltip("Optional cabin light powered by the same furnace milestone as the door.")]
+    [SerializeField] private Light poweredCabinLight;
     [Tooltip("Who opens the door by walking up to it. Empty = the main camera (the VR headset).")]
     [SerializeField] private Transform player;
 
@@ -34,6 +36,7 @@ public class CarriageDoorController : MonoBehaviour
     private bool hasDoorway;
 
     public DoorState State => state;
+    public bool IsCabinPowered => state != DoorState.HeldOpen;
     public event Action<DoorState> StateChanged;
 
     private void Reset()
@@ -114,6 +117,9 @@ public class CarriageDoorController : MonoBehaviour
 
     private void ApplyState()
     {
+        if (poweredCabinLight != null)
+            poweredCabinLight.enabled = IsCabinPowered;
+
         if (doors == null)
             return;
 
