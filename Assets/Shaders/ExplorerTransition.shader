@@ -73,24 +73,23 @@ Shader "MindTheGap/Explorer Transition"
                 float radiusSquared = dot(centered, centered);
                 float edge = smoothstep(0.12, 1.25, radiusSquared);
 
-                // Add the fisheye when the timed refresh enters its final twist.
+                // Hold the frame still initially, then build the twist and pull.
+                float morph = _Amounts.y;
                 float fisheyeFalloff = saturate(radiusSquared / _FisheyeShape.y);
-                centered *= 1.0 - _FisheyeShape.x * _Amounts.x * fisheyeFalloff;
-                float angle = _Amounts.y * (0.18 + edge * 0.65);
+                centered *= 1.0 - _FisheyeShape.x * _Amounts.x * fisheyeFalloff * smoothstep(0.0, 0.35, morph);
+                float angle = morph * morph * (4.8 + edge * 1.9);
                 float sine, cosine;
                 sincos(angle, sine, cosine);
                 centered = float2(cosine * centered.x - sine * centered.y,
                                   sine * centered.x + cosine * centered.y);
-                centered /= lerp(1.0, 0.25, _Amounts.y);
+                centered /= lerp(1.0, 0.12, smoothstep(0.0, 1.0, morph));
 
                 float2 warpedUV = saturate(centered * 0.5 + 0.5) * scale + _BlitScaleBias.zw;
                 half3 warpedScene = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, warpedUV).rgb;
-                half warpOpacity = 0.65h * _Amounts.y;
-                half4 warp = half4(warpedScene * warpOpacity, warpOpacity);
-
                 float extent = max(abs(centered.x), abs(centered.y));
-                float outside = smoothstep(0.87, 1.12, extent) * _Amounts.y;
-                return CompositeWarning(radiusSquared, warp, max(outside, _Amounts.z));
+                float outside = smoothstep(0.88, 1.12, extent) * smoothstep(0.0, 0.55, morph);
+                warpedScene *= lerp(1.0, 0.12, outside);
+                return CompositeWarning(radiusSquared, half4(warpedScene, 1), _Amounts.z);
             }
             ENDHLSL
         }

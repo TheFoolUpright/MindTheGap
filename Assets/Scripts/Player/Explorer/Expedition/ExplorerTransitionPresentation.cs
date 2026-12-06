@@ -21,13 +21,22 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
     [Tooltip("Radius where the tint reaches full strength. Keep this above the inner radius.")]
     [SerializeField, Range(0.01f, 1.42f)] private float tintOuterRadius = 0.9f;
 
-    [Header("Final-Second Fisheye")]
-    [Tooltip("How much the maze bends during the final second of a timed refresh.")]
+    [Header("Transition Fisheye")]
+    [Tooltip("How much the maze bends during the final transition of a timed refresh.")]
     [SerializeField, Range(0f, 0.5f)] private float fisheyeIntensity = 0.22f;
     [Tooltip("Radius where the bend reaches full strength. Smaller values bring the bend closer to the centre.")]
     [SerializeField, Range(0.05f, 1.42f)] private float fisheyeRadius = 0.95f;
 
-    internal const float TransitionSeconds = 1f;
+    #if UNITY_EDITOR
+    [Header("Play Mode Preview")]
+    [Tooltip("Preview any point in the warning and transition on the Explorer camera.")]
+    [SerializeField] private bool scrubPreview;
+    [SerializeField, Range(0f, 1f)] private float previewProgress;
+    #endif
+
+    internal const float TransitionSeconds = 2f;
+    private const float SnapshotHoldSeconds = 0.25f;
+    private const float WhiteFadeSeconds = 0.5f;
     private const float WarningFraction = 0.15f;
     private const float RevealSeconds = 0.4f;
     private static readonly int AmountsId = Shader.PropertyToID("_Amounts");
@@ -37,7 +46,8 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
 
     internal static ExplorerTransitionPresentation Active { get; private set; }
     internal bool IsAvailable => isActiveAndEnabled && material != null && target.ViewCamera != null;
-    internal bool IsDistortingView => amounts.y > 0f && amounts.z < 1f;
+    internal bool UsesSnapshot { get; private set; }
+    internal int SnapshotVersion { get; private set; }
 
     private MazeRefresh maze;
     private ExpeditionController expedition;
@@ -48,6 +58,10 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
     private bool coveringMaze;
     private bool revealingCapture;
     private float revealStartedAt = -1f;
+    #if UNITY_EDITOR
+    private float previewStartedAt = -1f;
+    private bool wasPreviewing;
+    #endif
 
     private void Awake()
     {
@@ -64,6 +78,10 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
     {
         if (Active == this)
             Active = null;
+        #if UNITY_EDITOR
+        previewStartedAt = -1f;
+        wasPreviewing = false;
+        #endif
         Clear();
     }
 
@@ -77,6 +95,11 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
     {
         if (!IsAvailable)
             return;
+
+        #if UNITY_EDITOR
+        if (!target.IsCapturePending && !coveringMaze && revealStartedAt < 0f && UpdatePreview())
+            return;
+        #endif
 
         if (!expedition.IsOnExpedition && !revealingCapture)
         {
@@ -120,10 +143,67 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
             tintSelected = true;
         }
 
+        ShowWarning(remaining, warningSeconds);
+    }
+
+    #if UNITY_EDITOR
+    [ContextMenu("Preview Final Transition in Play Mode")]
+    private void PreviewFinalTransition()
+    {
+        if (!Application.isPlaying || !IsAvailable)
+            return;
+
+        scrubPreview = false;
+        UsesSnapshot = false;
+        previewStartedAt = Time.unscaledTime;
+    }
+
+    private bool UpdatePreview()
+    {
+        float warningSeconds = Mathf.Max(TransitionSeconds, maze.RefreshInterval * WarningFraction);
+        if (scrubPreview || previewStartedAt >= 0f)
+        {
+            if (!wasPreviewing)
+            {
+                UsesSnapshot = false;
+                wasPreviewing = true;
+            }
+
+            material.SetColor(TintId, warningTints != null && warningTints.Length > 0
+                ? warningTints[0]
+                : Color.clear);
+            float remaining = scrubPreview
+                ? Mathf.Lerp(warningSeconds, -RevealSeconds, previewProgress)
+                : TransitionSeconds - (Time.unscaledTime - previewStartedAt);
+            if (remaining >= 0f)
+                ShowWarning(remaining, warningSeconds);
+            else if (remaining >= -RevealSeconds)
+                SetFrame(0f, 0f, Mathf.SmoothStep(0f, 1f, 1f + remaining / RevealSeconds), false);
+            else
+                previewStartedAt = -1f;
+
+            if (scrubPreview || previewStartedAt >= 0f)
+                return true;
+        }
+
+        if (wasPreviewing)
+        {
+            wasPreviewing = false;
+            Clear();
+        }
+        return false;
+    }
+    #endif
+
+    private void ShowWarning(float remaining, float warningSeconds)
+    {
         float warningProgress = 1f - Mathf.Clamp01(remaining / warningSeconds);
         float warning = warningProgress * (2f - warningProgress);
-        float transition = 1f - Mathf.Clamp01(remaining / Mathf.Min(TransitionSeconds, warningSeconds));
-        SetProgress(warning, transition);
+        float transitionDuration = Mathf.Min(TransitionSeconds, warningSeconds);
+        if (remaining > transitionDuration)
+            SetFrame(warning, 0f, 0f, false);
+        else
+            SetTransition(warning, 1f - remaining / transitionDuration);
     }
 
     internal void CoverMazeSwap()
@@ -132,7 +212,7 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
             return;
 
         coveringMaze = true;
-        amounts = new Vector3(0f, 0f, 1f);
+        SetFrame(0f, 0f, 1f, false);
     }
 
     internal void RevealMazeSwap()
@@ -142,7 +222,9 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
         coveringMaze = false;
     }
 
-    internal void SetCaptureProgress(float progress) => SetProgress(0f, progress);
+    internal void SetCaptureProgress(float progress) => SetTransition(0f, progress);
+
+    internal void BeginCaptureTransition() => UsesSnapshot = false;
 
     internal void RevealAfterCapture() => StartReveal(afterCapture: true);
 
@@ -151,7 +233,7 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
         tintSelected = false;
         revealingCapture = afterCapture;
         revealStartedAt = Time.unscaledTime;
-        amounts = new Vector3(0f, 0f, 1f);
+        SetFrame(0f, 0f, 1f, false);
     }
 
     internal void Clear()
@@ -160,12 +242,13 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
         revealingCapture = false;
         tintSelected = false;
         revealStartedAt = -1f;
+        UsesSnapshot = false;
         amounts = Vector3.zero;
     }
 
     internal Material MaterialFor(Camera camera)
     {
-        if (amounts == Vector3.zero || !IsAvailable || camera != target.ViewCamera)
+        if ((!UsesSnapshot && amounts == Vector3.zero) || !IsAvailable || camera != target.ViewCamera)
             return null;
 
         material.SetVector(AmountsId, amounts);
@@ -177,10 +260,20 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
         return material;
     }
 
-    private void SetProgress(float warning, float progress)
+    private void SetTransition(float warning, float progress)
     {
-        float spin = Mathf.SmoothStep(0f, 1f, progress);
-        float white = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, progress));
-        amounts = new Vector3(warning, spin, white);
+        float elapsed = progress * TransitionSeconds;
+        float morph = Mathf.InverseLerp(SnapshotHoldSeconds, TransitionSeconds, elapsed);
+        float fade = Mathf.InverseLerp(TransitionSeconds - WhiteFadeSeconds, TransitionSeconds, elapsed);
+        float white = fade * fade;
+        SetFrame(warning, morph, white, white < 1f);
+    }
+
+    private void SetFrame(float warning, float morph, float white, bool useSnapshot)
+    {
+        if (useSnapshot && !UsesSnapshot)
+            SnapshotVersion++;
+        UsesSnapshot = useSnapshot;
+        amounts = new Vector3(warning, morph, white);
     }
 }

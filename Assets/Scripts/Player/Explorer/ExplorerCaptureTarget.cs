@@ -98,6 +98,7 @@ public sealed class ExplorerCaptureTarget : MonoBehaviour
         if (presentation == null || !presentation.IsAvailable)
             return CompleteCapture();
 
+        presentation.BeginCaptureTransition();
         captureRoutine = StartCoroutine(CaptureWithTransition());
         return true;
     }
