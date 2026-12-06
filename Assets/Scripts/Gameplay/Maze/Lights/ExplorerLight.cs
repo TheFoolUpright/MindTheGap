@@ -1,4 +1,5 @@
 
+using System.Collections;
 using UnityEngine;
 
 public class ExplorerLight : MazeLight
@@ -26,6 +27,17 @@ public class ExplorerLight : MazeLight
     [SerializeField] private AudioClip switchOnClip;
     [SerializeField] private AudioClip switchOffClip;
 
+    // Intensity multipliers timed to the transients in LightSwitchOn.wav, in seconds.
+    private static readonly AnimationCurve StartupIntensity = new AnimationCurve(
+        new Keyframe(0f, 0.35f), new Keyframe(0.08f, 0.95f),
+        new Keyframe(0.47f, 0.95f), new Keyframe(0.54f, 0.48f),
+        new Keyframe(0.65f, 0.95f), new Keyframe(0.77f, 0.36f),
+        new Keyframe(0.85f, 0.95f), new Keyframe(0.96f, 0.52f),
+        new Keyframe(1.05f, 0.9f), new Keyframe(1.35f, 1f));
+
+    private Coroutine startupFlicker;
+    private float steadyIntensity;
+
     protected override void OnEnable()
     {
         base.OnEnable();
@@ -33,10 +45,17 @@ public class ExplorerLight : MazeLight
             humAudio.Play();
     }
 
-    private void OnDisable() => StopAudio();
+    private void OnDisable() => StopPresentation();
 
-    private void StopAudio()
+    private void StopPresentation()
     {
+        if (startupFlicker != null)
+        {
+            StopCoroutine(startupFlicker);
+            startupFlicker = null;
+            if (lightSource != null)
+                lightSource.intensity = steadyIntensity;
+        }
         if (humAudio != null)
             humAudio.Stop();
         if (switchAudio != null)
@@ -47,22 +66,54 @@ public class ExplorerLight : MazeLight
     {
         if (current == MazeLightState.On)
         {
-            double humStart = AudioSettings.dspTime;
-            if (switchAudio != null && switchOnClip != null)
-            {
-                switchAudio.Stop();
-                switchAudio.PlayOneShot(switchOnClip);
-                humStart += switchOnClip.length;
-            }
-            if (humAudio != null)
-                humAudio.PlayScheduled(humStart);
+            PlayStartup();
         }
         else if (previous == MazeLightState.On)
         {
-            StopAudio();
+            StopPresentation();
             if (current == MazeLightState.Off && switchAudio != null && switchOffClip != null)
                 switchAudio.PlayOneShot(switchOffClip);
         }
+    }
+
+    private void PlayStartup()
+    {
+        if (switchAudio == null || switchOnClip == null)
+        {
+            if (humAudio != null)
+                humAudio.Play();
+            return;
+        }
+
+        // Use the same audio clock for the switch sound, flicker, and start of the hum.
+        double startsAt = AudioSettings.dspTime + 0.06;
+        float duration = switchOnClip.length / Mathf.Max(switchAudio.pitch, 0.01f);
+        switchAudio.Stop();
+        switchAudio.clip = switchOnClip;
+        switchAudio.PlayScheduled(startsAt);
+        if (humAudio != null)
+            humAudio.PlayScheduled(startsAt + duration);
+        if (lightSource != null)
+        {
+            steadyIntensity = lightSource.intensity;
+            startupFlicker = StartCoroutine(Flicker(startsAt, duration));
+        }
+    }
+
+    private IEnumerator Flicker(double startsAt, float duration)
+    {
+        // Apply the ignition brightness immediately, then follow the audio once it starts.
+        float elapsed = 0f;
+        do
+        {
+            lightSource.intensity = steadyIntensity *
+                Mathf.Clamp01(StartupIntensity.Evaluate(elapsed));
+            yield return null;
+            elapsed = Mathf.Max(0f, (float)(AudioSettings.dspTime - startsAt));
+        } while (elapsed < duration);
+
+        lightSource.intensity = steadyIntensity;
+        startupFlicker = null;
     }
 
     protected override void UpdateAppearance()

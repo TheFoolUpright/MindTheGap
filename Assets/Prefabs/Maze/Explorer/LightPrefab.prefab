@@ -560,9 +560,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: d48548153e204b539738053a5d9e8642, type: 3}
   - {fileID: 8300000, guid: 533e96648a19016b104d0474fc465fab, type: 3}
   sparkVolume: 0.8
-  buzzClip: {fileID: 8300000, guid: e6e7f18146906437fb32fa10a5385b6b, type: 3}
   audioOutput: {fileID: 24300003, guid: 0d4ce9527bf34181a1591fb6c67459eb, type: 2}
-  buzzVolume: 0.25
   audioMaxDistance: 12
 --- !u!1 &7316024418820183411
 GameObject:

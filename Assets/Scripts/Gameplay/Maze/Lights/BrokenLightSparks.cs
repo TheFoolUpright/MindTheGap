@@ -6,7 +6,7 @@ using UnityEngine.Audio;
 // Put this on the light's cracked-lens object (ExplorerLight's Broken Indicator):
 // ExplorerLight turns that object on only while the light is Broken, so the
 // effect starts when the light is overloaded and stops when the maze refreshes.
-// The spark particles, flash light and audio sources are built in code.
+// The spark particles, flash light and audio source are built in code.
 public class BrokenLightSparks : MonoBehaviour
 {
     [Header("Timing")]
@@ -34,44 +34,28 @@ public class BrokenLightSparks : MonoBehaviour
     [SerializeField] private AudioClip[] sparkClips;
     [SerializeField, Range(0f, 1f)] private float sparkVolume = 0.8f;
 
-    [Tooltip("Quiet looping electrical buzz while the light is broken.")]
-    [SerializeField] private AudioClip buzzClip;
     [SerializeField] private AudioMixerGroup audioOutput;
-    [SerializeField, Range(0f, 1f)] private float buzzVolume = 0.25f;
 
     [SerializeField] private float audioMaxDistance = 12f;
 
     private ParticleSystem sparks;
     private Light flashLight;
     private AudioSource sparkAudio;
-    private AudioSource buzzAudio;
     private Coroutine loop;
 
     private void Awake()
     {
         BuildSparks();
         if (flash) BuildFlash();
-        sparkAudio = MakeAudioSource(false);
-        buzzAudio = MakeAudioSource(true);
+        sparkAudio = MakeAudioSource();
     }
 
-    private void OnEnable()
-    {
-        if (buzzAudio != null && buzzClip != null)
-        {
-            buzzAudio.clip = buzzClip;
-            buzzAudio.volume = buzzVolume;
-            buzzAudio.time = Random.Range(0f, buzzClip.length); // copies don't buzz in sync
-            buzzAudio.Play();
-        }
-        loop = StartCoroutine(SparkLoop());
-    }
+    private void OnEnable() => loop = StartCoroutine(SparkLoop());
 
     private void OnDisable()
     {
         if (loop != null) StopCoroutine(loop);
         loop = null;
-        if (buzzAudio != null) buzzAudio.Stop();
         if (sparkAudio != null) sparkAudio.Stop();
         if (flashLight != null) flashLight.enabled = false;
         if (sparks != null) sparks.Clear();
@@ -198,12 +182,11 @@ public class BrokenLightSparks : MonoBehaviour
         flashLight.enabled = false;
     }
 
-    private AudioSource MakeAudioSource(bool looping)
+    private AudioSource MakeAudioSource()
     {
         var source = gameObject.AddComponent<AudioSource>();
         source.outputAudioMixerGroup = audioOutput;
         source.playOnAwake = false;
-        source.loop = looping;
         source.spatialBlend = 1f; // 3D: heard from the light's position
         source.rolloffMode = AudioRolloffMode.Linear;
         source.minDistance = 1f;
