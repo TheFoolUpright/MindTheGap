@@ -137,7 +137,7 @@ public class MazeNetworkState : NetworkBehaviour
 
     [Header("Light Settings")]
     [SerializeField, Min(0.1f)]
-    private float lightOnSeconds = 5f;
+    private float lightOnSeconds = 8f;
 
     private NetworkList<NetworkLightState> lights;
 

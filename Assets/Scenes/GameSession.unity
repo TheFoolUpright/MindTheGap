@@ -307,7 +307,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   initialLayout: {fileID: 11400000, guid: 37659acfe353e254bb799b2bbd6a1447, type: 2}
   doorOpenSeconds: 5
-  lightOnSeconds: 5
+  lightOnSeconds: 8
 --- !u!114 &1940012851
 MonoBehaviour:
   m_ObjectHideFlags: 0

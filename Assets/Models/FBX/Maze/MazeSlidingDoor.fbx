@@ -11,11 +11,11 @@ FBXHeaderExtension:  {
 		Version: 1000
 		Year: 2026
 		Month: 12
-		Day: 4
-		Hour: 8
-		Minute: 22
-		Second: 16
-		Millisecond: 50
+		Day: 6
+		Hour: 19
+		Minute: 12
+		Second: 45
+		Millisecond: 930
 	}
 	Creator: "Blockbench 5.2.4"
 	SceneInfo: "SceneInfo::GlobalInfo", "UserData" {
@@ -49,7 +49,7 @@ FBXHeaderExtension:  {
 	}
 }
 FileId: "iVFoobar"
-CreationTime: "2026-12-04 08:22:16:050"
+CreationTime: "2026-12-06 19:12:45:930"
 Creator: "Made with Blockbench"
 GlobalSettings:  {
 	Version: 1000
@@ -78,7 +78,7 @@ GlobalSettings:  {
 
 Documents:  {
 	Count: 1
-	Document: 1156930308 {
+	Document: 1386082647 {
 		Scene: "Scene"
 		Properties70:  {
 			P: "SourceObject", "object", "", ""
@@ -98,12 +98,12 @@ References:
 
 Definitions:  {
 	Version: 100
-	Count: 68
+	Count: 64
 	ObjectType: "GlobalSettings" {
 		Count: 1
 	}
 	ObjectType: "Model" {
-		Count: 33
+		Count: 31
 		PropertyTemplate: "FbxNode" {
 			Properties70:  {
 				P: "QuaternionInterpolate", "enum", "", "",0
@@ -181,7 +181,7 @@ Definitions:  {
 		}
 	}
 	ObjectType: "Geometry" {
-		Count: 28
+		Count: 26
 		PropertyTemplate: "FbxMesh" {
 			Properties70:  {
 				P: "Color", "ColorRGB", "Color", "",0.8,0.8,0.8
@@ -268,7 +268,7 @@ Definitions:  {
 ;------------------------------------------------------------------
 
 Objects:  {
-	Model: 70099610, "Model::Stationary Frame", "Null" {
+	Model: 79025026, "Model::Stationary Frame", "Null" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -282,7 +282,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Model: 74735807, "Model::door_maze_single", "Null" {
+	Model: 71846802, "Model::door_maze_single", "Null" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -296,7 +296,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Model: 79182527, "Model::Stainless Frame", "Null" {
+	Model: 71134223, "Model::Stainless Frame", "Null" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -310,7 +310,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Model: 73726943, "Model::Glazing", "Null" {
+	Model: 73951930, "Model::Glazing", "Null" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -324,7 +324,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Model: 72860438, "Model::door_maze_track", "Null" {
+	Model: 75120337, "Model::door_maze_track", "Null" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -338,7 +338,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Model: 79865267, "Model::Receiving jamb", "Mesh" {
+	Model: 74987516, "Model::Receiving jamb", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -353,7 +353,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 73020478, "Geometry::Receiving jamb", "Mesh" {
+	Geometry: 70712581, "Geometry::Receiving jamb", "Mesh" {
 		Vertices: *24 {
 			a: -84.25,137.5,10,-84.25,137.5,-10,-84.25,-150,10,-84.25,-150,-10,-90.00000000000001,137.5,-10,-90.00000000000001,137.5,10,-90.00000000000001,-150,-10,-90.00000000000001,-150,10
 		}
@@ -404,7 +404,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 73469368, "Model::Receiving jamb stop", "Mesh" {
+	Model: 78242293, "Model::Receiving jamb stop", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -419,7 +419,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 71099380, "Geometry::Receiving jamb stop", "Mesh" {
+	Geometry: 72353616, "Geometry::Receiving jamb stop", "Mesh" {
 		Vertices: *24 {
 			a: -82.31249999999999,137.5,-4.6875,-82.31249999999999,137.5,-10,-82.31249999999999,-150,-4.6875,-82.31249999999999,-150,-10,-84.25,137.5,-10,-84.25,137.5,-4.6875,-84.25,-150,-10,-84.25,-150,-4.6875
 		}
@@ -470,7 +470,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 74186207, "Model::Receiving jamb stop back", "Mesh" {
+	Model: 76926290, "Model::Receiving jamb stop back", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -485,7 +485,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 75629979, "Geometry::Receiving jamb stop back", "Mesh" {
+	Geometry: 72757689, "Geometry::Receiving jamb stop back", "Mesh" {
 		Vertices: *24 {
 			a: -82.31249999999999,137.5,10,-82.31249999999999,137.5,4.6875,-82.31249999999999,-150,10,-82.31249999999999,-150,4.6875,-84.25,137.5,4.6875,-84.25,137.5,10,-84.25,-150,4.6875,-84.25,-150,10
 		}
@@ -536,7 +536,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 79547788, "Model::Pocket jamb front", "Mesh" {
+	Model: 74069005, "Model::Pocket jamb front", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -551,7 +551,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 75112999, "Geometry::Pocket jamb front", "Mesh" {
+	Geometry: 76298857, "Geometry::Pocket jamb front", "Mesh" {
 		Vertices: *24 {
 			a: 90,137.5,10,90,137.5,4.8125,90,-150,10,90,-150,4.8125,83.1875,137.5,4.8125,83.1875,137.5,10,83.1875,-150,4.8125,83.1875,-150,10
 		}
@@ -602,7 +602,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 77373353, "Model::Pocket jamb back", "Mesh" {
+	Model: 72707104, "Model::Pocket jamb back", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -617,7 +617,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 70563807, "Geometry::Pocket jamb back", "Mesh" {
+	Geometry: 77346280, "Geometry::Pocket jamb back", "Mesh" {
 		Vertices: *24 {
 			a: 90,137.5,-4.8125,90,137.5,-10,90,-150,-4.8125,90,-150,-10,83.1875,137.5,-10,83.1875,137.5,-4.8125,83.1875,-150,-10,83.1875,-150,-4.8125
 		}
@@ -668,7 +668,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 70914668, "Model::Overhead track housing", "Mesh" {
+	Model: 70290383, "Model::Overhead track housing", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -683,7 +683,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 73378710, "Geometry::Overhead track housing", "Mesh" {
+	Geometry: 75958385, "Geometry::Overhead track housing", "Mesh" {
 		Vertices: *24 {
 			a: 90,150,9.0625,90,150,-9.0625,90,137.5,9.0625,90,137.5,-9.0625,-90,150,-9.0625,-90,150,9.0625,-90,137.5,-9.0625,-90,137.5,9.0625
 		}
@@ -734,7 +734,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 72823876, "Model::Header cover front", "Mesh" {
+	Model: 75712589, "Model::Header cover front", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -749,7 +749,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 78674367, "Geometry::Header cover front", "Mesh" {
+	Geometry: 73275845, "Geometry::Header cover front", "Mesh" {
 		Vertices: *24 {
 			a: 89.25,148.625,10,89.25,148.625,9.062499999999998,89.25,139.12500000000003,10,89.25,139.12500000000003,9.062499999999998,-89.25,148.625,9.062499999999998,-89.25,148.625,10,-89.25,139.12500000000003,9.062499999999998,-89.25,139.12500000000003,10
 		}
@@ -800,7 +800,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 71034064, "Model::Header cover back", "Mesh" {
+	Model: 71809739, "Model::Header cover back", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -815,7 +815,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 71546955, "Geometry::Header cover back", "Mesh" {
+	Geometry: 79848524, "Geometry::Header cover back", "Mesh" {
 		Vertices: *24 {
 			a: 89.25,148.625,-9.062499999999998,89.25,148.625,-10,89.25,139.12500000000003,-9.062499999999998,89.25,139.12500000000003,-10,-89.25,148.625,-10,-89.25,148.625,-9.062499999999998,-89.25,139.12500000000003,-10,-89.25,139.12500000000003,-9.062499999999998
 		}
@@ -866,7 +866,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 75774432, "Model::Track shadow line front", "Mesh" {
+	Model: 77830017, "Model::Track shadow line front", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -881,7 +881,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 70330896, "Geometry::Track shadow line front", "Mesh" {
+	Geometry: 79938525, "Geometry::Track shadow line front", "Mesh" {
 		Vertices: *24 {
 			a: 89.0625,138.9375,10,89.0625,138.9375,9.062499999999998,89.0625,137.8125,10,89.0625,137.8125,9.062499999999998,-89.0625,138.9375,9.062499999999998,-89.0625,138.9375,10,-89.0625,137.8125,9.062499999999998,-89.0625,137.8125,10
 		}
@@ -932,7 +932,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 72188028, "Model::Track shadow line back", "Mesh" {
+	Model: 76733036, "Model::Track shadow line back", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -947,7 +947,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 77735427, "Geometry::Track shadow line back", "Mesh" {
+	Geometry: 77792644, "Geometry::Track shadow line back", "Mesh" {
 		Vertices: *24 {
 			a: 89.0625,138.9375,-9.062499999999998,89.0625,138.9375,-10,89.0625,137.8125,-9.062499999999998,89.0625,137.8125,-10,-89.0625,138.9375,-10,-89.0625,138.9375,-9.062499999999998,-89.0625,137.8125,-10,-89.0625,137.8125,-9.062499999999998
 		}
@@ -998,7 +998,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 79836722, "Model::Leading stile", "Mesh" {
+	Model: 78086620, "Model::Leading stile", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1013,7 +1013,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 71903854, "Geometry::Leading stile", "Mesh" {
+	Geometry: 75018138, "Geometry::Leading stile", "Mesh" {
 		Vertices: *24 {
 			a: -74.3125,136.74999999999997,4.125,-74.3125,136.74999999999997,-4.125,-74.3125,-148.625,4.125,-74.3125,-148.625,-4.125,-82.9375,136.74999999999997,-4.125,-82.9375,136.74999999999997,4.125,-82.9375,-148.625,-4.125,-82.9375,-148.625,4.125
 		}
@@ -1064,7 +1064,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 76110825, "Model::Trailing stile", "Mesh" {
+	Model: 78066962, "Model::Trailing stile", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1079,7 +1079,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 77242690, "Geometry::Trailing stile", "Mesh" {
+	Geometry: 78827804, "Geometry::Trailing stile", "Mesh" {
 		Vertices: *24 {
 			a: 84.6875,136.74999999999997,4.125,84.6875,136.74999999999997,-4.125,84.6875,-148.625,4.125,84.6875,-148.625,-4.125,73.5625,136.74999999999997,-4.125,73.5625,136.74999999999997,4.125,73.5625,-148.625,-4.125,73.5625,-148.625,4.125
 		}
@@ -1130,7 +1130,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 72188013, "Model::Kick rail", "Mesh" {
+	Model: 75648411, "Model::Kick rail", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1145,7 +1145,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 75180862, "Geometry::Kick rail", "Mesh" {
+	Geometry: 72993946, "Geometry::Kick rail", "Mesh" {
 		Vertices: *24 {
 			a: 73.5625,-133.12499999999997,4.125,73.5625,-133.12499999999997,-4.125,73.5625,-148.625,4.125,73.5625,-148.625,-4.125,-74.3125,-133.12499999999997,-4.125,-74.3125,-133.12499999999997,4.125,-74.3125,-148.625,-4.125,-74.3125,-148.625,4.125
 		}
@@ -1196,7 +1196,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 71831450, "Model::Top rail", "Mesh" {
+	Model: 79269268, "Model::Top rail", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1211,7 +1211,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 72580056, "Geometry::Top rail", "Mesh" {
+	Geometry: 72828578, "Geometry::Top rail", "Mesh" {
 		Vertices: *24 {
 			a: 73.5625,136.75,4.125,73.5625,136.75,-4.125,73.5625,126.4375,4.125,73.5625,126.4375,-4.125,-74.3125,136.75,-4.125,-74.3125,136.75,4.125,-74.3125,126.4375,-4.125,-74.3125,126.4375,4.125
 		}
@@ -1262,7 +1262,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 78375675, "Model::Divider rail", "Mesh" {
+	Model: 74759865, "Model::Divider rail", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1277,7 +1277,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 75082944, "Geometry::Divider rail", "Mesh" {
+	Geometry: 79098007, "Geometry::Divider rail", "Mesh" {
 		Vertices: *24 {
 			a: 73.5625,-26.374999999999996,4.125,73.5625,-26.374999999999996,-4.125,73.5625,-35.625,4.125,73.5625,-35.625,-4.125,-74.3125,-26.374999999999996,-4.125,-74.3125,-26.374999999999996,4.125,-74.3125,-35.625,-4.125,-74.3125,-35.625,4.125
 		}
@@ -1328,7 +1328,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 73247432, "Model::Leading edge seal", "Mesh" {
+	Model: 74246930, "Model::Leading edge seal", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1343,7 +1343,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 70648039, "Geometry::Leading edge seal", "Mesh" {
+	Geometry: 74659377, "Geometry::Leading edge seal", "Mesh" {
 		Vertices: *24 {
 			a: -82.9375,136.74999999999997,3.25,-82.9375,136.74999999999997,-3.25,-82.9375,-148.625,3.25,-82.9375,-148.625,-3.25,-84.18750000000001,136.74999999999997,-3.25,-84.18750000000001,136.74999999999997,3.25,-84.18750000000001,-148.625,-3.25,-84.18750000000001,-148.625,3.25
 		}
@@ -1394,7 +1394,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 72849658, "Model::Recessed leading grip front", "Mesh" {
+	Model: 73643407, "Model::Upper Clear Glass left gasket", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1409,139 +1409,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 71223411, "Geometry::Recessed leading grip front", "Mesh" {
-		Vertices: *24 {
-			a: -76.8125,-19.5,4.4875,-76.8125,-19.5,4.125000000000001,-76.8125,-42.5,4.4875,-76.8125,-42.5,4.125000000000001,-81.99999999999999,-19.5,4.125000000000001,-81.99999999999999,-19.5,4.4875,-81.99999999999999,-42.5,4.125000000000001,-81.99999999999999,-42.5,4.4875
-		}
-		PolygonVertexIndex: *24 {
-			a: 3,6,4,-2,2,3,1,-1,7,2,0,-6,6,7,5,-5,5,0,1,-5,6,3,2,-8
-		}
-		GeometryVersion: 124
-		LayerElementNormal: 0 {
-			Version: 101
-			Name: ""
-			MappingInformationType: "ByPolygon"
-			ReferenceInformationType: "Direct"
-			Normals: *18 {
-				a: 0,0,-1,1,0,0,0,0,1,-1,0,0,0,1,0,0,-1,0
-			}
-		}
-		LayerElementUV: 0 {
-			Version: 101
-			Name: ""
-			MappingInformationType: "ByPolygonVertex"
-			ReferenceInformationType: "Direct"
-			UV: *48 {
-				a: 0.446875,0.07437499999999997,0.490625,0.07437499999999997,0.490625,0.11375000000000002,0.446875,0.11375000000000002,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004,0.446875,0.07437499999999997,0.490625,0.07437499999999997,0.490625,0.11375000000000002,0.446875,0.11375000000000002,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004
-			}
-		}
-		LayerElementMaterial: 0 {
-			Version: 101
-			Name: ""
-			MappingInformationType: "AllSame"
-			ReferenceInformationType: "IndexToDirect"
-			Materials: *1 {
-				a: 0
-			}
-		}
-		Layer: 0 {
-			Version: 100
-			LayerElement:  {
-				Type: "LayerElementNormal"
-				TypedIndex: 0
-			}
-			LayerElement:  {
-				Type: "LayerElementMaterial"
-				TypedIndex: 0
-			}
-			LayerElement:  {
-				Type: "LayerElementUV"
-				TypedIndex: 0
-			}
-		}
-	}
-	Model: 76977929, "Model::Grip insert front", "Mesh" {
-		Version: 232
-		Properties70:  {
-			P: "RotationActive", "bool", "", "",1
-			P: "InheritType", "enum", "", "",1
-			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
-			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
-			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
-			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
-			P: "RotationOrder", "enum", "", "",0
-			P: "DefaultAttributeIndex", "int", "Integer", "",0
-		}
-		Shading: Y
-		Culling: "CullingOff"
-	}
-	Geometry: 71453150, "Geometry::Grip insert front", "Mesh" {
-		Vertices: *24 {
-			a: -77.75,-21.0625,4.593749999999999,-77.75,-21.0625,4.4875,-77.75,-40.9375,4.593749999999999,-77.75,-40.9375,4.4875,-81.0625,-21.0625,4.4875,-81.0625,-21.0625,4.593749999999999,-81.0625,-40.9375,4.4875,-81.0625,-40.9375,4.593749999999999
-		}
-		PolygonVertexIndex: *24 {
-			a: 3,6,4,-2,2,3,1,-1,7,2,0,-6,6,7,5,-5,5,0,1,-5,6,3,2,-8
-		}
-		GeometryVersion: 124
-		LayerElementNormal: 0 {
-			Version: 101
-			Name: ""
-			MappingInformationType: "ByPolygon"
-			ReferenceInformationType: "Direct"
-			Normals: *18 {
-				a: 0,0,-1,1,0,0,0,0,1,-1,0,0,0,1,0,0,-1,0
-			}
-		}
-		LayerElementUV: 0 {
-			Version: 101
-			Name: ""
-			MappingInformationType: "ByPolygonVertex"
-			ReferenceInformationType: "Direct"
-			UV: *48 {
-				a: 0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004,0.7625,0.012499999999999956,0.8,0.012499999999999956,0.8,0.11250000000000004,0.7625,0.11250000000000004
-			}
-		}
-		LayerElementMaterial: 0 {
-			Version: 101
-			Name: ""
-			MappingInformationType: "AllSame"
-			ReferenceInformationType: "IndexToDirect"
-			Materials: *1 {
-				a: 0
-			}
-		}
-		Layer: 0 {
-			Version: 100
-			LayerElement:  {
-				Type: "LayerElementNormal"
-				TypedIndex: 0
-			}
-			LayerElement:  {
-				Type: "LayerElementMaterial"
-				TypedIndex: 0
-			}
-			LayerElement:  {
-				Type: "LayerElementUV"
-				TypedIndex: 0
-			}
-		}
-	}
-	Model: 73665776, "Model::Upper Clear Glass left gasket", "Mesh" {
-		Version: 232
-		Properties70:  {
-			P: "RotationActive", "bool", "", "",1
-			P: "InheritType", "enum", "", "",1
-			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
-			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
-			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
-			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
-			P: "RotationOrder", "enum", "", "",0
-			P: "DefaultAttributeIndex", "int", "Integer", "",0
-		}
-		Shading: Y
-		Culling: "CullingOff"
-	}
-	Geometry: 79563093, "Geometry::Upper Clear Glass left gasket", "Mesh" {
+	Geometry: 70953731, "Geometry::Upper Clear Glass left gasket", "Mesh" {
 		Vertices: *24 {
 			a: -72.5625,126.43749999999997,2.875,-72.5625,126.43749999999997,-2.875,-72.5625,-26.375000000000004,2.875,-72.5625,-26.375000000000004,-2.875,-74.3125,126.43749999999997,-2.875,-74.3125,126.43749999999997,2.875,-74.3125,-26.375000000000004,-2.875,-74.3125,-26.375000000000004,2.875
 		}
@@ -1592,7 +1460,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 70312562, "Model::Upper Clear Glass right gasket", "Mesh" {
+	Model: 78552916, "Model::Upper Clear Glass right gasket", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1607,7 +1475,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 70697330, "Geometry::Upper Clear Glass right gasket", "Mesh" {
+	Geometry: 75265779, "Geometry::Upper Clear Glass right gasket", "Mesh" {
 		Vertices: *24 {
 			a: 73.5625,126.43749999999997,2.875,73.5625,126.43749999999997,-2.875,73.5625,-26.375000000000004,2.875,73.5625,-26.375000000000004,-2.875,71.81249999999999,126.43749999999997,-2.875,71.81249999999999,126.43749999999997,2.875,71.81249999999999,-26.375000000000004,-2.875,71.81249999999999,-26.375000000000004,2.875
 		}
@@ -1658,7 +1526,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 70506176, "Model::Upper Clear Glass bottom gasket", "Mesh" {
+	Model: 76314287, "Model::Upper Clear Glass bottom gasket", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1673,7 +1541,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 76566635, "Geometry::Upper Clear Glass bottom gasket", "Mesh" {
+	Geometry: 71320129, "Geometry::Upper Clear Glass bottom gasket", "Mesh" {
 		Vertices: *24 {
 			a: 71.81250000000001,-24.6875,2.875,71.81250000000001,-24.6875,-2.875,71.81250000000001,-26.374999999999996,2.875,71.81250000000001,-26.374999999999996,-2.875,-72.5625,-24.6875,-2.875,-72.5625,-24.6875,2.875,-72.5625,-26.374999999999996,-2.875,-72.5625,-26.374999999999996,2.875
 		}
@@ -1724,7 +1592,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 77896991, "Model::Upper Clear Glass top gasket", "Mesh" {
+	Model: 71210573, "Model::Upper Clear Glass top gasket", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1739,7 +1607,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 76211196, "Geometry::Upper Clear Glass top gasket", "Mesh" {
+	Geometry: 79859906, "Geometry::Upper Clear Glass top gasket", "Mesh" {
 		Vertices: *24 {
 			a: 71.81250000000001,126.43749999999997,2.875,71.81250000000001,126.43749999999997,-2.875,71.81250000000001,124.75,2.875,71.81250000000001,124.75,-2.875,-72.5625,126.43749999999997,-2.875,-72.5625,126.43749999999997,2.875,-72.5625,124.75,-2.875,-72.5625,124.75,2.875
 		}
@@ -1790,7 +1658,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 70912503, "Model::Upper Clear Glass", "Mesh" {
+	Model: 74274599, "Model::Upper Clear Glass", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1805,7 +1673,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 74657875, "Geometry::Upper Clear Glass", "Mesh" {
+	Geometry: 71079009, "Geometry::Upper Clear Glass", "Mesh" {
 		Vertices: *24 {
 			a: 71.81250000000001,124.75,0.5625,71.81250000000001,124.75,-0.5625,71.81250000000001,-24.687500000000007,0.5625,71.81250000000001,-24.687500000000007,-0.5625,-72.5625,124.75,-0.5625,-72.5625,124.75,0.5625,-72.5625,-24.687500000000007,-0.5625,-72.5625,-24.687500000000007,0.5625
 		}
@@ -1856,7 +1724,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 72659104, "Model::Lower Frosted Glass left gasket", "Mesh" {
+	Model: 72705491, "Model::Lower Frosted Glass left gasket", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1871,7 +1739,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 75381688, "Geometry::Lower Frosted Glass left gasket", "Mesh" {
+	Geometry: 72356227, "Geometry::Lower Frosted Glass left gasket", "Mesh" {
 		Vertices: *24 {
 			a: -72.5625,-35.62499999999999,2.875,-72.5625,-35.62499999999999,-2.875,-72.5625,-133.125,2.875,-72.5625,-133.125,-2.875,-74.3125,-35.62499999999999,-2.875,-74.3125,-35.62499999999999,2.875,-74.3125,-133.125,-2.875,-74.3125,-133.125,2.875
 		}
@@ -1922,7 +1790,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 77473658, "Model::Lower Frosted Glass right gasket", "Mesh" {
+	Model: 75469651, "Model::Lower Frosted Glass right gasket", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -1937,7 +1805,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 75343279, "Geometry::Lower Frosted Glass right gasket", "Mesh" {
+	Geometry: 75723032, "Geometry::Lower Frosted Glass right gasket", "Mesh" {
 		Vertices: *24 {
 			a: 73.5625,-35.62499999999999,2.875,73.5625,-35.62499999999999,-2.875,73.5625,-133.125,2.875,73.5625,-133.125,-2.875,71.81249999999999,-35.62499999999999,-2.875,71.81249999999999,-35.62499999999999,2.875,71.81249999999999,-133.125,-2.875,71.81249999999999,-133.125,2.875
 		}
@@ -1988,7 +1856,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 73399630, "Model::Lower Frosted Glass bottom gasket", "Mesh" {
+	Model: 72977658, "Model::Lower Frosted Glass bottom gasket", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -2003,7 +1871,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 74067748, "Geometry::Lower Frosted Glass bottom gasket", "Mesh" {
+	Geometry: 76337285, "Geometry::Lower Frosted Glass bottom gasket", "Mesh" {
 		Vertices: *24 {
 			a: 71.81250000000001,-131.4375,2.875,71.81250000000001,-131.4375,-2.875,71.81250000000001,-133.12499999999997,2.875,71.81250000000001,-133.12499999999997,-2.875,-72.5625,-131.4375,-2.875,-72.5625,-131.4375,2.875,-72.5625,-133.12499999999997,-2.875,-72.5625,-133.12499999999997,2.875
 		}
@@ -2054,7 +1922,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 76975550, "Model::Lower Frosted Glass top gasket", "Mesh" {
+	Model: 76440317, "Model::Lower Frosted Glass top gasket", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -2069,7 +1937,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 76512694, "Geometry::Lower Frosted Glass top gasket", "Mesh" {
+	Geometry: 77862485, "Geometry::Lower Frosted Glass top gasket", "Mesh" {
 		Vertices: *24 {
 			a: 71.81250000000001,-35.625,2.875,71.81250000000001,-35.625,-2.875,71.81250000000001,-37.3125,2.875,71.81250000000001,-37.3125,-2.875,-72.5625,-35.625,-2.875,-72.5625,-35.625,2.875,-72.5625,-37.3125,-2.875,-72.5625,-37.3125,2.875
 		}
@@ -2120,7 +1988,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 76040404, "Model::Lower Frosted Glass", "Mesh" {
+	Model: 74761653, "Model::Lower Frosted Glass", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1
@@ -2135,7 +2003,7 @@ Objects:  {
 		Shading: Y
 		Culling: "CullingOff"
 	}
-	Geometry: 72904520, "Geometry::Lower Frosted Glass", "Mesh" {
+	Geometry: 78328375, "Geometry::Lower Frosted Glass", "Mesh" {
 		Vertices: *24 {
 			a: 71.81250000000001,-37.31249999999999,1.25,71.81250000000001,-37.31249999999999,-1.25,71.81250000000001,-131.4375,1.25,71.81250000000001,-131.4375,-1.25,-72.5625,-37.31249999999999,-1.25,-72.5625,-37.31249999999999,1.25,-72.5625,-131.4375,-1.25,-72.5625,-131.4375,1.25
 		}
@@ -2186,7 +2054,7 @@ Objects:  {
 			}
 		}
 	}
-	Material: 73965957, "Material::MTG_atlas.png", "" {
+	Material: 71831172, "Material::MTG_atlas.png", "" {
 		Version: 102
 		ShadingModel: "lambert"
 		MultiLayer: 0
@@ -2197,7 +2065,7 @@ Objects:  {
 			P: "Opacity", "double", "Number", "",1
 		}
 	}
-	Texture: 79202852, "Texture::MTG_atlas.png", "" {
+	Texture: 73322642, "Texture::MTG_atlas.png", "" {
 		Type: "TextureVideoClip"
 		Version: 202
 		TextureName: "Texture::MTG_atlas.png"
@@ -2209,7 +2077,7 @@ Objects:  {
 		Texture_Alpha_Source: "None"
 		Cropping: 0,0,0,0
 	}
-	Video: 71605185, "Video::MTG_atlas.png", "Clip" {
+	Video: 72595778, "Video::MTG_atlas.png", "Clip" {
 		Type: "Clip"
 		Properties70:  {
 			P: "Path", "KString", "XRefUrl", "", "C:\Users\maryk\Documents\GitHub\MindTheGap\Assets\Models\Textures\MTG\MTG_atlas.png"
@@ -2218,7 +2086,7 @@ Objects:  {
 		Filename: "C:\Users\maryk\Documents\GitHub\MindTheGap\Assets\Models\Textures\MTG\MTG_atlas.png"
 		RelativeFilename: "MTG_atlas.png"
 	}
-	Material: 74707154, "Material::glass.png", "" {
+	Material: 70489578, "Material::glass.png", "" {
 		Version: 102
 		ShadingModel: "lambert"
 		MultiLayer: 0
@@ -2229,7 +2097,7 @@ Objects:  {
 			P: "Opacity", "double", "Number", "",1
 		}
 	}
-	Texture: 79833821, "Texture::glass.png", "" {
+	Texture: 73658658, "Texture::glass.png", "" {
 		Type: "TextureVideoClip"
 		Version: 202
 		TextureName: "Texture::glass.png"
@@ -2241,7 +2109,7 @@ Objects:  {
 		Texture_Alpha_Source: "None"
 		Cropping: 0,0,0,0
 	}
-	Video: 79413531, "Video::glass.png", "Clip" {
+	Video: 72415248, "Video::glass.png", "Clip" {
 		Type: "Clip"
 		Properties70:  {
 			P: "Path", "KString", "XRefUrl", "", "C:\Users\maryk\Documents\GitHub\MindTheGap\Assets\Models\FBX\glass.png"
@@ -2258,283 +2126,265 @@ Objects:  {
 Connections:  {
 
 	;Model::Stationary Frame, Model::RootNode
-	C: "OO",70099610,0
+	C: "OO",79025026,0
 
 	;Model::door_maze_single, Model::RootNode
-	C: "OO",74735807,0
+	C: "OO",71846802,0
 
 	;Model::Stainless Frame, Model::door_maze_single
-	C: "OO",79182527,74735807
+	C: "OO",71134223,71846802
 
 	;Model::Glazing, Model::door_maze_single
-	C: "OO",73726943,74735807
+	C: "OO",73951930,71846802
 
 	;Model::door_maze_track, Model::Stationary Frame
-	C: "OO",72860438,70099610
+	C: "OO",75120337,79025026
 
 	;Model::Receiving jamb, Model::Stationary Frame
-	C: "OO",79865267,70099610
+	C: "OO",74987516,79025026
 
 	;Geometry::Receiving jamb, Model::Receiving jamb
-	C: "OO",73020478,79865267
+	C: "OO",70712581,74987516
 
 	;Material::MTG_atlas.png, Model::Receiving jamb
-	C: "OO",73965957,79865267
+	C: "OO",71831172,74987516
 
 	;Model::Receiving jamb stop, Model::Stationary Frame
-	C: "OO",73469368,70099610
+	C: "OO",78242293,79025026
 
 	;Geometry::Receiving jamb stop, Model::Receiving jamb stop
-	C: "OO",71099380,73469368
+	C: "OO",72353616,78242293
 
 	;Material::MTG_atlas.png, Model::Receiving jamb stop
-	C: "OO",73965957,73469368
+	C: "OO",71831172,78242293
 
 	;Model::Receiving jamb stop back, Model::Stationary Frame
-	C: "OO",74186207,70099610
+	C: "OO",76926290,79025026
 
 	;Geometry::Receiving jamb stop back, Model::Receiving jamb stop back
-	C: "OO",75629979,74186207
+	C: "OO",72757689,76926290
 
 	;Material::MTG_atlas.png, Model::Receiving jamb stop back
-	C: "OO",73965957,74186207
+	C: "OO",71831172,76926290
 
 	;Model::Pocket jamb front, Model::door_maze_track
-	C: "OO",79547788,72860438
+	C: "OO",74069005,75120337
 
 	;Geometry::Pocket jamb front, Model::Pocket jamb front
-	C: "OO",75112999,79547788
+	C: "OO",76298857,74069005
 
 	;Material::MTG_atlas.png, Model::Pocket jamb front
-	C: "OO",73965957,79547788
+	C: "OO",71831172,74069005
 
 	;Model::Pocket jamb back, Model::door_maze_track
-	C: "OO",77373353,72860438
+	C: "OO",72707104,75120337
 
 	;Geometry::Pocket jamb back, Model::Pocket jamb back
-	C: "OO",70563807,77373353
+	C: "OO",77346280,72707104
 
 	;Material::MTG_atlas.png, Model::Pocket jamb back
-	C: "OO",73965957,77373353
+	C: "OO",71831172,72707104
 
 	;Model::Overhead track housing, Model::Stationary Frame
-	C: "OO",70914668,70099610
+	C: "OO",70290383,79025026
 
 	;Geometry::Overhead track housing, Model::Overhead track housing
-	C: "OO",73378710,70914668
+	C: "OO",75958385,70290383
 
 	;Material::MTG_atlas.png, Model::Overhead track housing
-	C: "OO",73965957,70914668
+	C: "OO",71831172,70290383
 
 	;Model::Header cover front, Model::Stationary Frame
-	C: "OO",72823876,70099610
+	C: "OO",75712589,79025026
 
 	;Geometry::Header cover front, Model::Header cover front
-	C: "OO",78674367,72823876
+	C: "OO",73275845,75712589
 
 	;Material::MTG_atlas.png, Model::Header cover front
-	C: "OO",73965957,72823876
+	C: "OO",71831172,75712589
 
 	;Model::Header cover back, Model::Stationary Frame
-	C: "OO",71034064,70099610
+	C: "OO",71809739,79025026
 
 	;Geometry::Header cover back, Model::Header cover back
-	C: "OO",71546955,71034064
+	C: "OO",79848524,71809739
 
 	;Material::MTG_atlas.png, Model::Header cover back
-	C: "OO",73965957,71034064
+	C: "OO",71831172,71809739
 
 	;Model::Track shadow line front, Model::Stationary Frame
-	C: "OO",75774432,70099610
+	C: "OO",77830017,79025026
 
 	;Geometry::Track shadow line front, Model::Track shadow line front
-	C: "OO",70330896,75774432
+	C: "OO",79938525,77830017
 
 	;Material::MTG_atlas.png, Model::Track shadow line front
-	C: "OO",73965957,75774432
+	C: "OO",71831172,77830017
 
 	;Model::Track shadow line back, Model::Stationary Frame
-	C: "OO",72188028,70099610
+	C: "OO",76733036,79025026
 
 	;Geometry::Track shadow line back, Model::Track shadow line back
-	C: "OO",77735427,72188028
+	C: "OO",77792644,76733036
 
 	;Material::MTG_atlas.png, Model::Track shadow line back
-	C: "OO",73965957,72188028
+	C: "OO",71831172,76733036
 
 	;Model::Leading stile, Model::Stainless Frame
-	C: "OO",79836722,79182527
+	C: "OO",78086620,71134223
 
 	;Geometry::Leading stile, Model::Leading stile
-	C: "OO",71903854,79836722
+	C: "OO",75018138,78086620
 
 	;Material::MTG_atlas.png, Model::Leading stile
-	C: "OO",73965957,79836722
+	C: "OO",71831172,78086620
 
 	;Model::Trailing stile, Model::Stainless Frame
-	C: "OO",76110825,79182527
+	C: "OO",78066962,71134223
 
 	;Geometry::Trailing stile, Model::Trailing stile
-	C: "OO",77242690,76110825
+	C: "OO",78827804,78066962
 
 	;Material::MTG_atlas.png, Model::Trailing stile
-	C: "OO",73965957,76110825
+	C: "OO",71831172,78066962
 
 	;Model::Kick rail, Model::Stainless Frame
-	C: "OO",72188013,79182527
+	C: "OO",75648411,71134223
 
 	;Geometry::Kick rail, Model::Kick rail
-	C: "OO",75180862,72188013
+	C: "OO",72993946,75648411
 
 	;Material::MTG_atlas.png, Model::Kick rail
-	C: "OO",73965957,72188013
+	C: "OO",71831172,75648411
 
 	;Model::Top rail, Model::Stainless Frame
-	C: "OO",71831450,79182527
+	C: "OO",79269268,71134223
 
 	;Geometry::Top rail, Model::Top rail
-	C: "OO",72580056,71831450
+	C: "OO",72828578,79269268
 
 	;Material::MTG_atlas.png, Model::Top rail
-	C: "OO",73965957,71831450
+	C: "OO",71831172,79269268
 
 	;Model::Divider rail, Model::Stainless Frame
-	C: "OO",78375675,79182527
+	C: "OO",74759865,71134223
 
 	;Geometry::Divider rail, Model::Divider rail
-	C: "OO",75082944,78375675
+	C: "OO",79098007,74759865
 
 	;Material::MTG_atlas.png, Model::Divider rail
-	C: "OO",73965957,78375675
+	C: "OO",71831172,74759865
 
 	;Model::Leading edge seal, Model::Stainless Frame
-	C: "OO",73247432,79182527
+	C: "OO",74246930,71134223
 
 	;Geometry::Leading edge seal, Model::Leading edge seal
-	C: "OO",70648039,73247432
+	C: "OO",74659377,74246930
 
 	;Material::MTG_atlas.png, Model::Leading edge seal
-	C: "OO",73965957,73247432
-
-	;Model::Recessed leading grip front, Model::Stainless Frame
-	C: "OO",72849658,79182527
-
-	;Geometry::Recessed leading grip front, Model::Recessed leading grip front
-	C: "OO",71223411,72849658
-
-	;Material::MTG_atlas.png, Model::Recessed leading grip front
-	C: "OO",73965957,72849658
-
-	;Model::Grip insert front, Model::Stainless Frame
-	C: "OO",76977929,79182527
-
-	;Geometry::Grip insert front, Model::Grip insert front
-	C: "OO",71453150,76977929
-
-	;Material::MTG_atlas.png, Model::Grip insert front
-	C: "OO",73965957,76977929
+	C: "OO",71831172,74246930
 
 	;Model::Upper Clear Glass left gasket, Model::Glazing
-	C: "OO",73665776,73726943
+	C: "OO",73643407,73951930
 
 	;Geometry::Upper Clear Glass left gasket, Model::Upper Clear Glass left gasket
-	C: "OO",79563093,73665776
+	C: "OO",70953731,73643407
 
 	;Material::MTG_atlas.png, Model::Upper Clear Glass left gasket
-	C: "OO",73965957,73665776
+	C: "OO",71831172,73643407
 
 	;Model::Upper Clear Glass right gasket, Model::Glazing
-	C: "OO",70312562,73726943
+	C: "OO",78552916,73951930
 
 	;Geometry::Upper Clear Glass right gasket, Model::Upper Clear Glass right gasket
-	C: "OO",70697330,70312562
+	C: "OO",75265779,78552916
 
 	;Material::MTG_atlas.png, Model::Upper Clear Glass right gasket
-	C: "OO",73965957,70312562
+	C: "OO",71831172,78552916
 
 	;Model::Upper Clear Glass bottom gasket, Model::Glazing
-	C: "OO",70506176,73726943
+	C: "OO",76314287,73951930
 
 	;Geometry::Upper Clear Glass bottom gasket, Model::Upper Clear Glass bottom gasket
-	C: "OO",76566635,70506176
+	C: "OO",71320129,76314287
 
 	;Material::MTG_atlas.png, Model::Upper Clear Glass bottom gasket
-	C: "OO",73965957,70506176
+	C: "OO",71831172,76314287
 
 	;Model::Upper Clear Glass top gasket, Model::Glazing
-	C: "OO",77896991,73726943
+	C: "OO",71210573,73951930
 
 	;Geometry::Upper Clear Glass top gasket, Model::Upper Clear Glass top gasket
-	C: "OO",76211196,77896991
+	C: "OO",79859906,71210573
 
 	;Material::MTG_atlas.png, Model::Upper Clear Glass top gasket
-	C: "OO",73965957,77896991
+	C: "OO",71831172,71210573
 
 	;Model::Upper Clear Glass, Model::Glazing
-	C: "OO",70912503,73726943
+	C: "OO",74274599,73951930
 
 	;Geometry::Upper Clear Glass, Model::Upper Clear Glass
-	C: "OO",74657875,70912503
+	C: "OO",71079009,74274599
 
 	;Material::glass.png, Model::Upper Clear Glass
-	C: "OO",74707154,70912503
+	C: "OO",70489578,74274599
 
 	;Model::Lower Frosted Glass left gasket, Model::Glazing
-	C: "OO",72659104,73726943
+	C: "OO",72705491,73951930
 
 	;Geometry::Lower Frosted Glass left gasket, Model::Lower Frosted Glass left gasket
-	C: "OO",75381688,72659104
+	C: "OO",72356227,72705491
 
 	;Material::MTG_atlas.png, Model::Lower Frosted Glass left gasket
-	C: "OO",73965957,72659104
+	C: "OO",71831172,72705491
 
 	;Model::Lower Frosted Glass right gasket, Model::Glazing
-	C: "OO",77473658,73726943
+	C: "OO",75469651,73951930
 
 	;Geometry::Lower Frosted Glass right gasket, Model::Lower Frosted Glass right gasket
-	C: "OO",75343279,77473658
+	C: "OO",75723032,75469651
 
 	;Material::MTG_atlas.png, Model::Lower Frosted Glass right gasket
-	C: "OO",73965957,77473658
+	C: "OO",71831172,75469651
 
 	;Model::Lower Frosted Glass bottom gasket, Model::Glazing
-	C: "OO",73399630,73726943
+	C: "OO",72977658,73951930
 
 	;Geometry::Lower Frosted Glass bottom gasket, Model::Lower Frosted Glass bottom gasket
-	C: "OO",74067748,73399630
+	C: "OO",76337285,72977658
 
 	;Material::MTG_atlas.png, Model::Lower Frosted Glass bottom gasket
-	C: "OO",73965957,73399630
+	C: "OO",71831172,72977658
 
 	;Model::Lower Frosted Glass top gasket, Model::Glazing
-	C: "OO",76975550,73726943
+	C: "OO",76440317,73951930
 
 	;Geometry::Lower Frosted Glass top gasket, Model::Lower Frosted Glass top gasket
-	C: "OO",76512694,76975550
+	C: "OO",77862485,76440317
 
 	;Material::MTG_atlas.png, Model::Lower Frosted Glass top gasket
-	C: "OO",73965957,76975550
+	C: "OO",71831172,76440317
 
 	;Model::Lower Frosted Glass, Model::Glazing
-	C: "OO",76040404,73726943
+	C: "OO",74761653,73951930
 
 	;Geometry::Lower Frosted Glass, Model::Lower Frosted Glass
-	C: "OO",72904520,76040404
+	C: "OO",78328375,74761653
 
 	;Material::MTG_atlas.png, Model::Lower Frosted Glass
-	C: "OO",73965957,76040404
+	C: "OO",71831172,74761653
 
 	;Texture::MTG_atlas.png, Material::MTG_atlas.png
-	C: "OP",79202852,73965957, "DiffuseColor"
+	C: "OP",73322642,71831172, "DiffuseColor"
 
 	;Video::MTG_atlas.png, Texture::MTG_atlas.png
-	C: "OO",71605185,79202852
+	C: "OO",72595778,73322642
 
 	;Texture::glass.png, Material::glass.png
-	C: "OP",79833821,74707154, "DiffuseColor"
+	C: "OP",73658658,70489578, "DiffuseColor"
 
 	;Video::glass.png, Texture::glass.png
-	C: "OO",79413531,79833821
+	C: "OO",72415248,73658658
 }
 
 ; Takes section

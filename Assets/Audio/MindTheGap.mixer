@@ -20,6 +20,8 @@ AudioMixerController:
   - guids:
     - 3766f3cea1d54374869619059df8673b
     - f4f079a79d6844c78bc4474c22d192b3
+    - 3184d159c34c483b9d931e72466cf2b0
+    - 84ea2142d8e74c24868f6067f67d9a8f
     - 85a706f27a8a429580d930c2fd32e989
     - 630a4fe7516940ddbea46e17662db79b
     - 80f5543c6a15496ea952086ca643c72c
@@ -35,7 +37,9 @@ AudioMixerSnapshotController:
   m_Name: Default
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 7235ac82661545f2b66501fb3a1063fe
-  m_FloatValues: {}
+  m_FloatValues:
+    0b60480614ef4e9e83debc92bd28deae: 12
+    71ec4c4e5bb24294a1a27a5f34941a52: 16
   m_TransitionOverrides: {}
 --- !u!243 &24300002
 AudioMixerGroupController:
@@ -83,7 +87,9 @@ AudioMixerGroupController:
   m_Name: World SFX
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: f4f079a79d6844c78bc4474c22d192b3
-  m_Children: []
+  m_Children:
+  - {fileID: 24300007}
+  - {fileID: 24300008}
   m_Volume: 38515af86e0343d5bd8399c6b72c0562
   m_Pitch: 453a2116b670491199fecbcff5bdeccb
   m_Send: 00000000000000000000000000000000
@@ -202,6 +208,72 @@ AudioMixerEffectController:
   m_EffectID: 6c479395f1dc42cda7937f638efdd07b
   m_EffectName: Attenuation
   m_MixLevel: b51cc5dd239d47f58ad1436dc0c1e7e2
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!243 &24300007
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Maze Light Hum
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 3184d159c34c483b9d931e72466cf2b0
+  m_Children: []
+  m_Volume: 0b60480614ef4e9e83debc92bd28deae
+  m_Pitch: 834fcaf8535248d4865afe06895f9ef6
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 24400009}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &24400009
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name:
+  m_EffectID: d6e13c71632f4a0dbbbd83ad81fd3bf0
+  m_EffectName: Attenuation
+  m_MixLevel: ebfc9a6998ca494ca643c8f861b190fb
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!243 &24300008
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Maze Door
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 84ea2142d8e74c24868f6067f67d9a8f
+  m_Children: []
+  m_Volume: 71ec4c4e5bb24294a1a27a5f34941a52
+  m_Pitch: cd6cfea1322b4f01ac0cb891909f0bf8
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 24400010}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &24400010
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name:
+  m_EffectID: f2e49a1ea503419f8e52a39a88aeb387
+  m_EffectName: Attenuation
+  m_MixLevel: 71d0b4f2c80740b1b894ac769fcb5162
   m_Parameters: []
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
