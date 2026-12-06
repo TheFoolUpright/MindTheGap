@@ -33949,7 +33949,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ReceiverController
   maxHistory: 3
   notificationAudio: {fileID: 1967502345}
-  incomingMessageClip: {fileID: 0}
+  incomingMessageClip: {fileID: 8300000, guid: 228232085665db046b6a3756de9314b1, type: 3}
 --- !u!114 &1967502344
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33971,11 +33971,11 @@ AudioSource:
   m_GameObject: {fileID: 1967502341}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300004, guid: 0d4ce9527bf34181a1591fb6c67459eb, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.7
   m_Pitch: 1
   Loop: 0
   Mute: 0

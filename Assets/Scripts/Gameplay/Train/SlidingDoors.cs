@@ -40,6 +40,8 @@ public class SlidingDoors : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip openClip;
     [SerializeField] private AudioClip closeClip;
+    [Tooltip("Optional movement sounds shared by both directions.")]
+    [SerializeField] private AudioClip[] movementClips;
 
     private float progress;       // 0 = closed, 1 = open
     private bool targetOpen;
@@ -121,8 +123,13 @@ public class SlidingDoors : MonoBehaviour
         if (audioSource != null)
         {
             AudioClip clip = open ? openClip : closeClip;
+            if (movementClips != null && movementClips.Length > 0)
+                clip = movementClips[UnityEngine.Random.Range(0, movementClips.Length)] ?? clip;
             if (clip != null)
+            {
+                audioSource.Stop();
                 audioSource.PlayOneShot(clip);
+            }
         }
 
         MovementStarted?.Invoke(open);

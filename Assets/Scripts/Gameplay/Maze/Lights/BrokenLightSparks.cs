@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Audio;
 
 // Sparks, a brief flash and electrical sounds for a broken maze light.
 // Put this on the light's cracked-lens object (ExplorerLight's Broken Indicator):
@@ -35,6 +36,7 @@ public class BrokenLightSparks : MonoBehaviour
 
     [Tooltip("Quiet looping electrical buzz while the light is broken.")]
     [SerializeField] private AudioClip buzzClip;
+    [SerializeField] private AudioMixerGroup audioOutput;
     [SerializeField, Range(0f, 1f)] private float buzzVolume = 0.25f;
 
     [SerializeField] private float audioMaxDistance = 12f;
@@ -199,6 +201,7 @@ public class BrokenLightSparks : MonoBehaviour
     private AudioSource MakeAudioSource(bool looping)
     {
         var source = gameObject.AddComponent<AudioSource>();
+        source.outputAudioMixerGroup = audioOutput;
         source.playOnAwake = false;
         source.loop = looping;
         source.spatialBlend = 1f; // 3D: heard from the light's position

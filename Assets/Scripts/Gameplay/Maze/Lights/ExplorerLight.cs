@@ -20,6 +20,51 @@ public class ExplorerLight : MazeLight
     [Tooltip("Visible cone under the lamp, shown only while the light is on.")]
     [SerializeField] private GameObject beam;
 
+    [Header("Light Audio")]
+    [SerializeField] private AudioSource switchAudio;
+    [SerializeField] private AudioSource humAudio;
+    [SerializeField] private AudioClip switchOnClip;
+    [SerializeField] private AudioClip switchOffClip;
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        if (Application.isPlaying && CurrentState == MazeLightState.On && humAudio != null)
+            humAudio.Play();
+    }
+
+    private void OnDisable() => StopAudio();
+
+    private void StopAudio()
+    {
+        if (humAudio != null)
+            humAudio.Stop();
+        if (switchAudio != null)
+            switchAudio.Stop();
+    }
+
+    protected override void OnStateChanged(MazeLightState previous, MazeLightState current)
+    {
+        if (current == MazeLightState.On)
+        {
+            double humStart = AudioSettings.dspTime;
+            if (switchAudio != null && switchOnClip != null)
+            {
+                switchAudio.Stop();
+                switchAudio.PlayOneShot(switchOnClip);
+                humStart += switchOnClip.length;
+            }
+            if (humAudio != null)
+                humAudio.PlayScheduled(humStart);
+        }
+        else if (previous == MazeLightState.On)
+        {
+            StopAudio();
+            if (current == MazeLightState.Off && switchAudio != null && switchOffClip != null)
+                switchAudio.PlayOneShot(switchOffClip);
+        }
+    }
+
     protected override void UpdateAppearance()
     {
         bool on = CurrentState == MazeLightState.On;

@@ -7,6 +7,8 @@ public sealed class FurnaceProcessEffects : MonoBehaviour
 {
     [SerializeField] private FurnaceBurstEffect insidePrefab;
     [SerializeField] private Collider depositZone;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip processClip;
 
     private FurnaceController furnace;
     private FurnaceBurstEffect inside;
@@ -19,6 +21,9 @@ public sealed class FurnaceProcessEffects : MonoBehaviour
 
     private void OnContentsProcessed(int cubes, int pyramids)
     {
+        if (audioSource != null && processClip != null)
+            audioSource.PlayOneShot(processClip);
+
         if (insidePrefab == null || depositZone == null)
             return;
 

@@ -32,15 +32,24 @@ public abstract class MazeLight : MonoBehaviour, IMazeLight
             return;
         }
 
-        currentState = newState;
-        UpdateAppearance();
+        ApplyState(newState);
     }
 
     public void ResetForRefresh()
     {
-        currentState = MazeLightState.Off;
-        UpdateAppearance();
+        ApplyState(MazeLightState.Off);
     }
+
+    private void ApplyState(MazeLightState newState)
+    {
+        MazeLightState previous = currentState;
+        currentState = newState;
+        UpdateAppearance();
+        if (previous != newState && isActiveAndEnabled && Application.isPlaying)
+            OnStateChanged(previous, newState);
+    }
+
+    protected virtual void OnStateChanged(MazeLightState previous, MazeLightState current) { }
 
     protected abstract void UpdateAppearance();
 }

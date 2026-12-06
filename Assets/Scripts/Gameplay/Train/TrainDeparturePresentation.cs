@@ -11,6 +11,8 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 public sealed class TrainDeparturePresentation : MonoBehaviour
 {
+    [SerializeField] private AudioSource departureAudio;
+    [SerializeField] private AudioClip startBeep;
     [SerializeField] private AudioClip departureSound;
     [SerializeField] private TMP_FontAsset titleFont;
     [SerializeField] private TMP_FontAsset bodyFont;
@@ -49,9 +51,16 @@ public sealed class TrainDeparturePresentation : MonoBehaviour
                 provider.enabled = false;
         }
 
-        PlayDepartureSound();
         RectTransform root = CreateCanvas(camera, vr);
         Image black = CreateBackdrop(root, Color.clear);
+
+        if (departureAudio != null && startBeep != null)
+        {
+            departureAudio.PlayOneShot(startBeep);
+            yield return new WaitForSecondsRealtime(startBeep.length);
+        }
+        if (departureAudio != null && departureSound != null)
+            departureAudio.PlayOneShot(departureSound);
 
         yield return new WaitForSecondsRealtime(0.55f);
         const float fadeSeconds = 1.15f;
@@ -187,16 +196,6 @@ public sealed class TrainDeparturePresentation : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
         return text;
-    }
-
-    private void PlayDepartureSound()
-    {
-        if (departureSound == null)
-            return;
-
-        var source = gameObject.AddComponent<AudioSource>();
-        source.spatialBlend = 0f;
-        source.PlayOneShot(departureSound);
     }
 
     private static bool MenuInputHeld(bool vr)

@@ -358,6 +358,7 @@ GameObject:
   - component: {fileID: 7923928605332317261}
   - component: {fileID: 4718250935561037216}
   - component: {fileID: 3536194865055290590}
+  - component: {fileID: 3536194865055290591}
   m_Layer: 0
   m_Name: Furnace
   m_TagString: Untagged
@@ -528,8 +529,8 @@ MonoBehaviour:
   explorer: {fileID: 0}
   effectPrefab: {fileID: 6741082399580386022, guid: 385f748531c6ce94a8d489b91e33bb10, type: 3}
   fallbackParticleMaterial: {fileID: 2100000, guid: 456e2158124c0aa40bf9eceb850dfdb4, type: 2}
-  audioSource: {fileID: 0}
-  explosionClip: {fileID: 0}
+  audioSource: {fileID: 3536194865055290591}
+  explosionClip: {fileID: 8300000, guid: 7d51c195cbfddb241a3b7d48ea0187de, type: 3}
   hapticAmplitude: 0.65
 --- !u!114 &4718250935561037216
 MonoBehaviour:
@@ -564,6 +565,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FurnaceProcessEffects
   insidePrefab: {fileID: 8285292529801887235, guid: e4ec383899200c74b9044b13da231152, type: 3}
   depositZone: {fileID: 1189732022642762791}
+  audioSource: {fileID: 3536194865055290591}
+  processClip: {fileID: 8300000, guid: 9cf29e20fea47fd4eb579cb45ab3c413, type: 3}
 --- !u!1 &2433136779240601458
 GameObject:
   m_ObjectHideFlags: 0
@@ -1201,3 +1204,100 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c1e9d3dc516ef8c4bbf2e33c0ec0d904, type: 3}
   m_PrefabInstance: {fileID: 3152738468812697379}
   m_PrefabAsset: {fileID: 0}
+--- !u!82 &3536194865055290591
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004993684977899032}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 24300003, guid: 0d4ce9527bf34181a1591fb6c67459eb, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.78
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1
+  MaxDistance: 12
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4

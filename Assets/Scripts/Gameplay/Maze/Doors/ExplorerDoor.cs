@@ -8,6 +8,7 @@ public class ExplorerDoor : MazeDoor
     [SerializeField] private Renderer doorRenderer;
     [SerializeField] private Material closedMaterial;
     [SerializeField] private Material openMaterial;
+    [SerializeField] private SlidingDoors slidingDoors;
 
     [Header("Blocking Components")]
     [SerializeField] private Collider[] blockingColliders;
@@ -16,6 +17,8 @@ public class ExplorerDoor : MazeDoor
     protected override void UpdateAppearance()
     {
         bool isClosed = CurrentState == MazeDoorState.Closed;
+        if (slidingDoors != null)
+            slidingDoors.SetOpen(!isClosed);
 
         // Change the material.
         if (doorRenderer != null)
