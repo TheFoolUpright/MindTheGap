@@ -13,6 +13,15 @@ public enum GamePhase : byte
     TrainReady
 }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+internal enum PlaytestShortcut : byte
+{
+    RefreshMaze,
+    ToggleForcedAnomalies,
+    StartEndgame
+}
+#endif
+
 public struct GameSessionSnapshot : INetworkSerializable, IEquatable<GameSessionSnapshot>
 {
     public GamePhase Phase;
@@ -51,6 +60,7 @@ public class GameSessionState : NetworkBehaviour
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     [SerializeField] private bool showDebugUI = false;
+    internal bool ForceAnomaliesForTesting { get; private set; }
 #endif
 
     public override void OnNetworkSpawn()
@@ -81,6 +91,9 @@ public class GameSessionState : NetworkBehaviour
         }
 
         readyClients.Clear();
+        #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        ForceAnomaliesForTesting = false;
+        #endif
     }
 
     private void HandlePhaseChanged(
@@ -161,6 +174,63 @@ public class GameSessionState : NetworkBehaviour
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+
+    internal void RequestPlaytestShortcut(PlaytestShortcut shortcut)
+    {
+        if (IsSpawned && IsClient && !IsServer && Phase == GamePhase.Playing)
+            RequestPlaytestShortcutRpc(shortcut);
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void RequestPlaytestShortcutRpc(PlaytestShortcut shortcut, RpcParams rpcParams = default)
+    {
+        ulong sender = rpcParams.Receive.SenderClientId;
+        if (!IsServer || Phase != GamePhase.Playing || sender == NetworkManager.ServerClientId ||
+            !NetworkManager.ConnectedClients.ContainsKey(sender))
+            return;
+
+        switch (shortcut)
+        {
+            case PlaytestShortcut.RefreshMaze:
+                FindFirstObjectByType<MazeRefresh>()?.RefreshFromShortcut();
+                break;
+
+            case PlaytestShortcut.ToggleForcedAnomalies:
+                ForceAnomaliesForTesting = !ForceAnomaliesForTesting;
+                LogAnomalyOverride(ForceAnomaliesForTesting);
+                ReportAnomalyOverrideRpc(ForceAnomaliesForTesting);
+                break;
+
+            case PlaytestShortcut.StartEndgame:
+                StartEndgameForTesting();
+                break;
+        }
+    }
+
+    [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+    private void ReportAnomalyOverrideRpc(bool forced) => LogAnomalyOverride(forced);
+
+    private void LogAnomalyOverride(bool forced)
+    {
+        Debug.Log(forced ? "Playtest: anomaly chances set to 100%." : "Playtest: normal anomaly chances restored.", this);
+    }
+
+    private void StartEndgameForTesting()
+    {
+        FurnaceController furnace = FindFirstObjectByType<FurnaceController>();
+        ExplorerCaptureTarget explorer = FindFirstObjectByType<ExplorerCaptureTarget>();
+        if (furnace == null || !furnace.CanCompleteGoalsForTesting ||
+            FurnaceNetworkState.Instance is not { IsSpawned: true, IsServer: true } ||
+            explorer == null || !explorer.TryReturnToBaseForTesting())
+        {
+            Debug.LogWarning("Playtest: the Explorer rig or furnace is not ready for the endgame shortcut.", this);
+            return;
+        }
+
+        // Return the Explorer first because reaching the goals locks the carriage door.
+        furnace.ProcessContents();
+        furnace.CompleteGoalsForTesting();
+    }
 
     private void OnGUI()
     {

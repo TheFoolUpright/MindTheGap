@@ -126,7 +126,20 @@ public sealed class ExplorerCaptureTarget : MonoBehaviour
 
     private bool CompleteCapture()
     {
-        if (rig == null || !rig.isActiveAndEnabled || ViewCamera == null || baseRespawn == null)
+        if (!TryMoveToBase())
+            return false;
+
+        foreach (BagInventorySlot slot in slots)
+            slot.ClearStoredResources();
+
+        // EndExpedition synchronously marks the Explorer safe and removes all active enemies.
+        expedition.EndExpedition();
+        return true;
+    }
+
+    private bool TryMoveToBase()
+    {
+        if (rig == null || rig.Origin == null || !rig.isActiveAndEnabled || ViewCamera == null || baseRespawn == null)
             return false;
 
         // Keep the player's tracked height and physical offset within the room.
@@ -139,14 +152,25 @@ public sealed class ExplorerCaptureTarget : MonoBehaviour
         if (wasEnabled)
             character.enabled = true;
 
-        if (!moved)
+        return moved;
+    }
+
+    #if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal bool TryReturnToBaseForTesting()
+    {
+        if (!isActiveAndEnabled || !TryMoveToBase())
             return false;
 
-        foreach (BagInventorySlot slot in slots)
-            slot.ClearStoredResources();
+        if (IsCapturePending)
+        {
+            StopCoroutine(captureRoutine);
+            captureRoutine = null;
+            if (presentation != null)
+                presentation.Clear();
+        }
 
-        // EndExpedition synchronously marks the Explorer safe and removes all active enemies.
         expedition.EndExpedition();
         return true;
     }
+    #endif
 }

@@ -147,7 +147,7 @@ public sealed class ReceiverAnomaly : MonoBehaviour
         if (!canPlay)
             return;
 
-        CollectOutlines(history, previouslyViewed, settings.messageChance);
+        CollectOutlines(history, previouslyViewed, ExplorerAnomalyDirector.EffectiveChance(settings.messageChance));
         if (selectedOutlines.Count > 0)
             StartEffect(camera, settings, activeDirector);
     }
