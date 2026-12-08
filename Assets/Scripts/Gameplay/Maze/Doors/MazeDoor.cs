@@ -35,14 +35,19 @@ public abstract class MazeDoor : MonoBehaviour, IMazeDoor
 
     public void SetState(MazeDoorState newState)
     {
+        MazeDoorState previous = currentState;
         currentState = newState;
         UpdateAppearance();
+        if (previous != newState && isActiveAndEnabled && Application.isPlaying)
+            OnStateChanged(newState);
     }
 
     public void ResetForRefresh()
     {
         SetState(MazeDoorState.Closed);
     }
+
+    protected virtual void OnStateChanged(MazeDoorState state) { }
 
     protected abstract void UpdateAppearance();
 }

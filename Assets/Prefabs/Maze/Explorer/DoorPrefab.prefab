@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 9006633343455910702}
   - component: {fileID: 1413657525721482424}
   - component: {fileID: 1413657525721482425}
+  - component: {fileID: 1413657525721482426}
   m_Layer: 0
   m_Name: DoorPrefab
   m_TagString: Untagged
@@ -156,6 +157,44 @@ MonoBehaviour:
   blockingColliders:
   - {fileID: 3506506679030434285}
   navMeshObstacle: {fileID: 9208906789540793667}
+--- !u!114 &1413657525721482426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 15660609208307598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 757a30e49f29441f9174bad9b855fd4c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DoorGlitchAnomaly
+  wallPrefab: {fileID: 15660609208307598, guid: 3a634a46835f26540bbe4d11507bc773, type: 3}
+  glitchShader: {fileID: 4800000, guid: 22a04c37ddd044d28dd4041b9cc33d97, type: 3}
+  clearDistance: 0.65
+  goldFringe: {r: 0.9882353, g: 0.8313726, b: 0.3490196, a: 1}
+  purpleFringe: {r: 0.6156863, g: 0.50980395, b: 0.9686275, a: 1}
+  low:
+    chance: 0.15
+    glitchIn: 0.22
+    wallHold: 0.25
+    glitchOut: 0.28
+    bands: 6
+    distortion: 0.35
+  medium:
+    chance: 0.3
+    glitchIn: 0.28
+    wallHold: 0.58
+    glitchOut: 0.35
+    bands: 10
+    distortion: 0.65
+  high:
+    chance: 0.5
+    glitchIn: 0.35
+    wallHold: 1.05
+    glitchOut: 0.48
+    bands: 15
+    distortion: 1
 --- !u!114 &1413657525721482424
 MonoBehaviour:
   m_ObjectHideFlags: 0
