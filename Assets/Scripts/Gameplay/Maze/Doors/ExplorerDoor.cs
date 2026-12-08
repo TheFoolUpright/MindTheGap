@@ -14,21 +14,22 @@ public class ExplorerDoor : MazeDoor
     [SerializeField] private Collider[] blockingColliders;
     [SerializeField] private NavMeshObstacle navMeshObstacle;
 
+    private DoorGlitchAnomaly glitch;
+
+    internal bool IsVisuallyOpen => slidingDoors == null || slidingDoors.IsOpen;
+
+    private void Awake() => glitch = GetComponent<DoorGlitchAnomaly>();
+
+    protected override void OnStateChanged(MazeDoorState state)
+    {
+        if (glitch != null && glitch.isActiveAndEnabled)
+            glitch.HandleDoorStateChanged(state);
+    }
+
     protected override void UpdateAppearance()
     {
         bool isClosed = CurrentState == MazeDoorState.Closed;
-        if (slidingDoors != null)
-            slidingDoors.SetOpen(!isClosed);
-
-        // Change the material.
-        if (doorRenderer != null)
-        {
-            Material targetMaterial =
-                isClosed ? closedMaterial : openMaterial;
-
-            if (targetMaterial != null)
-                doorRenderer.sharedMaterial = targetMaterial;
-        }
+        RefreshVisuals();
 
         // Open doors should not physically block movement.
         if (blockingColliders != null)
@@ -43,6 +44,17 @@ public class ExplorerDoor : MazeDoor
         // Open doors should not block NavMesh paths.
         if (navMeshObstacle != null)
             navMeshObstacle.enabled = isClosed;
+    }
+
+    internal void RefreshVisuals()
+    {
+        bool open = CurrentState == MazeDoorState.Open || (glitch != null && glitch.IsPreviewing);
+        if (slidingDoors != null)
+            slidingDoors.SetOpen(open);
+
+        Material targetMaterial = open ? openMaterial : closedMaterial;
+        if (doorRenderer != null && targetMaterial != null)
+            doorRenderer.sharedMaterial = targetMaterial;
     }
 
     [ContextMenu("Preview Door/Open")]
