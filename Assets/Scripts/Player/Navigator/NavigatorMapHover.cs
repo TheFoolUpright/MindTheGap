@@ -20,6 +20,7 @@ public class NavigatorMapHover : MonoBehaviour
     // Column positions, as a percentage of the text area's width.
     private const string SwitchesColumn = "<pos=20%>";
     private const string DirectionsColumn = "<pos=58%>";
+    private const string TrainDirectionsColumn = "<pos=52%>";
     private const string StatusColumn = "<pos=76%>";
 
     // The divider is drawn with characters. It should span the text area:
@@ -324,14 +325,21 @@ public class NavigatorMapHover : MonoBehaviour
         string switches = System.Convert
             .ToString(code.ToggleMask, 2)
             .PadLeft(4, '0');
+        string directionColumn = code.Length == ControlCode.TrainLength
+            ? TrainDirectionsColumn
+            : DirectionsColumn;
+        string directionLabel = code.Length > 0 ? directionColumn + "Directions" : "";
+        string directionValue = code.Length > 0
+            ? $"{directionColumn}<mspace=0.85em>{FormatDirections(code)}</mspace>"
+            : "";
 
         return $"<size={SectionSize}><color={ToHex(sectionColor)}><b>{title}</b></color></size>\n" +
                $"<size={LabelSize}><color={ToHex(mutedColor)}>" +
-               $"Dial{SwitchesColumn}Switches{DirectionsColumn}Directions" +
+               $"Dial{SwitchesColumn}Switches{directionLabel}" +
                "</color></size>\n" +
                $"<size={ValueSize}><color={ToHex(valueColor)}>{code.Dial}" +
                $"{SwitchesColumn}<mspace=0.65em>{switches}</mspace>" +
-               $"{DirectionsColumn}<mspace=0.85em>{FormatDirections(code)}</mspace>" +
+               directionValue +
                "</color></size>\n";
     }
 

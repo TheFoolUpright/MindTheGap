@@ -711,6 +711,7 @@ GameObject:
   - component: {fileID: 5513806720946125318}
   - component: {fileID: 6620628940453619620}
   - component: {fileID: 6620628940453619621}
+  - component: {fileID: 6620628940453619622}
   m_Layer: 0
   m_Name: ExplorerReceiver
   m_TagString: Untagged
@@ -863,6 +864,77 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ReceiverHaptics
   amplitude: 0.35
   duration: 0.12
+--- !u!114 &6620628940453619622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002267348580961787}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c58d50b8398476192fa056f527e25de, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ReceiverAnomaly
+  display: {fileID: 5289648139773074067}
+  outlines:
+  - screenSymbol: {fileID: -2670100242169240431, guid: 62570ccf569bd7f498838140cadbcfa1, type: 3}
+    outline: {fileID: -2670100242169240431, guid: c21ba56aed5e6294f9a046e42a432915, type: 3}
+  - screenSymbol: {fileID: 2912147235762990277, guid: e77fa4d093aaff044a75e6ea37f96411, type: 3}
+    outline: {fileID: 2912147235762990277, guid: e47b0a5b76905c04bb44903aca0eab83, type: 3}
+  - screenSymbol: {fileID: 4699842155992170130, guid: 015e86295df1eab4b8423e6a37ed39c7, type: 3}
+    outline: {fileID: 4699842155992170130, guid: 35c4598dad965b64cbf73948aaed95a3, type: 3}
+  - screenSymbol: {fileID: 5895540913150188443, guid: 2f32f4e5ac5fc6046a21dde730259926, type: 3}
+    outline: {fileID: 5895540913150188443, guid: 16a7a49965e5c0c4995aee3c3bd5ccfa, type: 3}
+  - screenSymbol: {fileID: 8596640243658272642, guid: f5480ded3138e8d49baffff3ceaa589c, type: 3}
+    outline: {fileID: 8596640243658272642, guid: 6abd1b4604c53c448834051b09c3b20c, type: 3}
+  - screenSymbol: {fileID: -6307406724769728823, guid: d4702fd583f3c3c49b08f70b1f5c6937, type: 3}
+    outline: {fileID: -6400913422314380486, guid: 1e052f21f844fdd4085d71cf76e3fa74, type: 3}
+  - screenSymbol: {fileID: 6234176133674011997, guid: 1a7d813585a3a414cb6e55d08a44a8e2, type: 3}
+    outline: {fileID: 6234176133674011997, guid: 4fadfadcfab74734089ff7ea43f6954d, type: 3}
+  - screenSymbol: {fileID: 6078346729595311162, guid: 3803975633a3d3040ba9f5dab81385d7, type: 3}
+    outline: {fileID: 6078346729595311162, guid: 9566746444ed32e4bae73672fe7147c4, type: 3}
+  - screenSymbol: {fileID: -3377471419558501871, guid: 57e38fa45d18acd4a8b906cf6296dd6a, type: 3}
+    outline: {fileID: -3377471419558501871, guid: 95bcf11dce99b2d4091bcfe03cd46ccf, type: 3}
+  - screenSymbol: {fileID: -2357659898952462716, guid: f61f56e3ac37f0f419dcccec54a08322, type: 3}
+    outline: {fileID: -2357659898952462716, guid: 99e7f40ed82877745a19f546958beb36, type: 3}
+  - screenSymbol: {fileID: 8457688128998239237, guid: beeada558ddce3c408af2bd5c0785cf5, type: 3}
+    outline: {fileID: 8457688128998239237, guid: beeada558ddce3c408af2bd5c0785cf5, type: 3}
+  readingDistance: 0.9
+  readingAngle: 20
+  readingDwell: 0.2
+  low:
+    messageChance: 0.4
+    symbolCount: {x: 1, y: 2}
+    duration: 3
+    orbitDegreesPerSecond: 24
+    waveHeight: 0.06
+    colorSeparation: 0.004
+  medium:
+    messageChance: 0.6
+    symbolCount: {x: 3, y: 4}
+    duration: 4
+    orbitDegreesPerSecond: 33
+    waveHeight: 0.13
+    colorSeparation: 0.009
+  high:
+    messageChance: 0.9
+    symbolCount: {x: 5, y: 7}
+    duration: 5
+    orbitDegreesPerSecond: 42
+    waveHeight: 0.2
+    colorSeparation: 0.017
+  radius: 0.85
+  symbolSize: 0.19
+  waveCyclesPerSecond: 0.62
+  outlineColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
+  fringePalette:
+  - {r: 0.9882353, g: 0.8313726, b: 0.3490196, a: 1}
+  - {r: 0.9607843, g: 0.6117647, b: 0.08627451, a: 1}
+  - {r: 0.9372549, g: 0.1843137, b: 0.02352941, a: 1}
+  - {r: 0.6156863, g: 0.50980395, b: 0.9686275, a: 1}
+  - {r: 0.011764706, g: 0.75686276, b: 0.99607843, a: 1}
+  previewTier: 2
 --- !u!54 &8294445234836313081
 Rigidbody:
   m_ObjectHideFlags: 0

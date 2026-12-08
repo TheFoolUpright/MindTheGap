@@ -34,7 +34,7 @@ public class NavigatorKeyboardInput : MonoBehaviour
         if (keyboard.vKey.wasPressedThisFrame)
             codeEntry.ToggleSwitch(0);
 
-        // Six directional inputs, entered one press at a time.
+        // Directional inputs are entered one press at a time.
         if (keyboard.upArrowKey.wasPressedThisFrame)
             codeEntry.PressDirection(ControlDirection.Up);
 

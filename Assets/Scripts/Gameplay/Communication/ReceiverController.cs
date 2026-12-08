@@ -10,12 +10,14 @@ public class ReceiverController : MonoBehaviour
         public readonly string Symbol;
         public readonly bool IsOutgoing;
         public readonly DateTime SentAtUtc;
+        internal readonly ulong Sequence;
 
-        public Message(string symbol, bool isOutgoing, DateTime sentAtUtc)
+        public Message(string symbol, bool isOutgoing, DateTime sentAtUtc, ulong sequence = 0)
         {
             Symbol = symbol;
             IsOutgoing = isOutgoing;
             SentAtUtc = sentAtUtc;
+            Sequence = sequence;
         }
     }
 
@@ -28,6 +30,8 @@ public class ReceiverController : MonoBehaviour
 
     // Newest message is stored at index 0.
     private readonly List<Message> history = new();
+    private IReadOnlyList<Message> readOnlyHistory;
+    private ulong messageSequence;
 
     // UI components can subscribe to this event.
     public event Action<IReadOnlyList<Message>> OnHistoryChanged;
@@ -35,7 +39,7 @@ public class ReceiverController : MonoBehaviour
     // Raised only for messages sent by the other player.
     public event Action<string> OnSymbolReceived;
 
-    public IReadOnlyList<Message> History => history.AsReadOnly();
+    public IReadOnlyList<Message> History => readOnlyHistory ??= history.AsReadOnly();
 
     public void AddSymbol(string symbol, bool isOutgoing, DateTime sentAtUtc)
     {
@@ -45,7 +49,7 @@ public class ReceiverController : MonoBehaviour
             return;
         }
 
-        history.Insert(0, new Message(symbol, isOutgoing, sentAtUtc));
+        history.Insert(0, new Message(symbol, isOutgoing, sentAtUtc, ++messageSequence));
 
         // Remove the oldest symbol if the history is full.
         if (history.Count > maxHistory)

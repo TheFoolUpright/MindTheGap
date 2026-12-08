@@ -35,6 +35,14 @@ public class ReceiverDisplay : MonoBehaviour
 
     private readonly Dictionary<string, Sprite> spriteLookup = new();
 
+    internal int VisibleMessageCount => messageSlots.Length;
+
+    internal Sprite GetDisplayedSymbol(int historyIndex)
+    {
+        Image image = messageSlots[messageSlots.Length - 1 - historyIndex].symbol;
+        return image != null && image.isActiveAndEnabled ? image.sprite : null;
+    }
+
     private void Awake()
     {
         foreach (SymbolSprite entry in symbolSprites)

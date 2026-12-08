@@ -21,6 +21,8 @@ public sealed class MetroTunnelFog : MonoBehaviour
     [SerializeField] private CarriageDoorController cabinPower;
     [SerializeField] private Color cabinFogColor = new(0.082f, 0.098f, 0.12f);
     [SerializeField, Min(0f)] private float cabinDensity = 0.32f;
+    [Tooltip("Cabin fog density after the first furnace burn, before the train is fully charged.")]
+    [SerializeField, Min(0f)] private float poweredCabinDensity = 0.22f;
     [SerializeField, Min(0f)] private float cabinClearDistance = 0.35f;
 
     private BoxCollider fogBox;
@@ -47,15 +49,18 @@ public sealed class MetroTunnelFog : MonoBehaviour
         bool excludeCabin = cabinExclusion != null && cabinExclusion.enabled &&
             cabinExclusion.gameObject.activeInHierarchy;
         Bounds cabin = excludeCabin ? cabinExclusion.bounds : default;
-        bool cabinFogEnabled = excludeCabin && cabinPower != null &&
-            !cabinPower.IsCabinPowered && cabinDensity > 0f;
+        float activeCabinDensity = 0f;
+        if (excludeCabin && cabinPower != null && !cabinPower.IsCabinFullyCharged)
+            activeCabinDensity = cabinPower.IsCabinPowered
+                ? Mathf.Min(poweredCabinDensity, cabinDensity)
+                : cabinDensity;
 
         Vector3 viewer = camera.transform.position;
         // Keep the passage between the fog regions in view from either side.
         const float reachSquared = 16f;
         if (!(tunnelEnabled && tunnel.SqrDistance(viewer) <= reachSquared) &&
             !(mazeEnabled && maze.SqrDistance(viewer) <= reachSquared) &&
-            !(cabinFogEnabled && cabin.SqrDistance(viewer) <= reachSquared))
+            !(activeCabinDensity > 0f && cabin.SqrDistance(viewer) <= reachSquared))
             return false;
 
         material.SetVector("_FogBoxMin", tunnel.min);
@@ -70,7 +75,7 @@ public sealed class MetroTunnelFog : MonoBehaviour
         material.SetVector("_CabinBoxMin", new Vector4(cabin.min.x, cabin.min.y, cabin.min.z, excludeCabin ? 1f : 0f));
         material.SetVector("_CabinBoxMax", cabin.max);
         material.SetColor("_CabinFogColor", cabinFogColor);
-        material.SetVector("_CabinFogSettings", new Vector4(cabinFogEnabled ? cabinDensity : 0f,
+        material.SetVector("_CabinFogSettings", new Vector4(activeCabinDensity,
             cabinClearDistance, 0f, 0f));
         return true;
     }

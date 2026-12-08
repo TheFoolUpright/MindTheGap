@@ -16,18 +16,18 @@ public struct ControlCode : IEquatable<ControlCode>, INetworkSerializable
 {
     // Each kind of code has its own number of directions, so the length
     // tells the players what a code is for.
-    public const int LightToggleLength = 2;
+    public const int LightToggleLength = 0;
     public const int LightOverloadLength = 4;
-    public const int DoorLength = 6;
-    public const int TrainLength = 10;
+    public const int DoorLength = 2;
+    public const int TrainLength = 7;
 
     // Longest code the Navigator can enter outside the train start.
-    public const int MaxMazeLength = DoorLength;
+    public const int MaxMazeLength = LightOverloadLength;
 
     // Two bits per direction must fit in directionBits.
     public const int MaxLength = 15;
 
-    public const int TrainDialMinimum = 0;
+    public const int TrainDialMinimum = 1;
     public const int TrainDialMaximum = 9;
 
     [SerializeField] private int dial;
@@ -47,8 +47,8 @@ public struct ControlCode : IEquatable<ControlCode>, INetworkSerializable
         if (toggleMask < 0 || toggleMask > 15)
             throw new ArgumentOutOfRangeException(nameof(toggleMask));
 
-        if (directions == null || directions.Count < 1 || directions.Count > MaxLength)
-            throw new ArgumentException($"Between 1 and {MaxLength} directions are required.");
+        if (directions == null || directions.Count > MaxLength)
+            throw new ArgumentException($"Provide a list with up to {MaxLength} directions.", nameof(directions));
 
         this.dial = dial;
         this.toggleMask = toggleMask;
@@ -91,11 +91,9 @@ public struct ControlCode : IEquatable<ControlCode>, INetworkSerializable
     {
         if (trainCode)
             return TrainLength;
-        if (entered <= LightToggleLength)
+        if (entered == LightToggleLength)
             return LightToggleLength;
-        if (entered <= LightOverloadLength)
-            return LightOverloadLength;
-        return DoorLength;
+        return entered <= DoorLength ? DoorLength : LightOverloadLength;
     }
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -135,6 +133,8 @@ public struct ControlCode : IEquatable<ControlCode>, INetworkSerializable
     public override string ToString()
     {
         string binary = Convert.ToString(toggleMask, 2).PadLeft(4, '0');
+        if (length == LightToggleLength)
+            return $"Dial: {dial} | Toggles: {binary}";
 
         string[] sequence = new string[length];
 
