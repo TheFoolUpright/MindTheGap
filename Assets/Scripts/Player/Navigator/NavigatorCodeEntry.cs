@@ -16,6 +16,15 @@ public class NavigatorCodeEntry : MonoBehaviour
     [Header("Code Manager")]
     [SerializeField] private NavigatorControlCodeManager codeManager;
 
+    [Header("Code Entry Audio")]
+    [SerializeField] private AudioSource codeAudio;
+    [SerializeField] private AudioClip dialClick;
+    [SerializeField] private AudioClip switchOnClick;
+    [SerializeField] private AudioClip switchOffClick;
+    [SerializeField] private AudioClip directionClick;
+    [SerializeField] private AudioClip correctCode;
+    [SerializeField] private AudioClip incorrectCode;
+
     private int dial;
     private int toggleMask;
     private GameSessionState session;
@@ -82,13 +91,14 @@ public class NavigatorCodeEntry : MonoBehaviour
         if (max < min)
             return;
 
-        // Wrap from 9 to 0, or from 0 to 9.
+        // Wrap at either end of the dial range.
+        int previousDial = dial;
         if (steps > 0)
             dial = dial >= max ? min : dial + 1;
         else if (steps < 0)
             dial = dial <= min ? max : dial - 1;
 
-        Notify($"Dial: {dial}");
+        NotifyDial(previousDial);
     }
 
     // Useful later when hardware reports an absolute dial position.
@@ -97,12 +107,20 @@ public class NavigatorCodeEntry : MonoBehaviour
         if (codeManager == null)
             return;
 
+        int previousDial = dial;
         dial = Mathf.Clamp(
             value,
             IsTrainCodeEntry ? ControlCode.TrainDialMinimum : codeManager.DialMinimum,
             IsTrainCodeEntry ? ControlCode.TrainDialMaximum : codeManager.DialMaximum
         );
 
+        NotifyDial(previousDial);
+    }
+
+    private void NotifyDial(int previousDial)
+    {
+        if (previousDial != dial && !IsCodeEntryClosed)
+            PlaySound(dialClick);
         Notify($"Dial: {dial}");
     }
 
@@ -122,10 +140,14 @@ public class NavigatorCodeEntry : MonoBehaviour
         if (index < 0 || index >= 4)
             return;
 
+        int previousMask = toggleMask;
         if (isOn)
             toggleMask |= 1 << index;
         else
             toggleMask &= ~(1 << index);
+
+        if (previousMask != toggleMask && !IsCodeEntryClosed)
+            PlaySound(isOn ? switchOnClick : switchOffClick);
 
         string binary = Convert.ToString(toggleMask, 2).PadLeft(4, '0');
 
@@ -138,6 +160,7 @@ public class NavigatorCodeEntry : MonoBehaviour
             return;
 
         directions.Add(direction);
+        PlaySound(directionClick);
 
         Notify(
             $"Directions: {directions.Count}/{MaxDirections} " +
@@ -155,7 +178,6 @@ public class NavigatorCodeEntry : MonoBehaviour
         Notify($"Removed last direction. {directions.Count} entered.");
     }
 
-    // Light toggles are 2 directions, overloads 4, doors 6; the train start code is 10.
     public int MaxDirections => IsTrainCodeEntry ? ControlCode.TrainLength : ControlCode.MaxMazeLength;
 
     public bool IsEnteringTrainCode => IsTrainCodeEntry;
@@ -174,12 +196,9 @@ public class NavigatorCodeEntry : MonoBehaviour
 
         CodeConfirmResult result;
 
-        if (directions.Count == 0 ||
-            (IsTrainCodeEntry && directions.Count != ControlCode.TrainLength))
+        if (IsTrainCodeEntry && directions.Count != ControlCode.TrainLength)
         {
-            Notify(IsTrainCodeEntry
-                ? $"Enter all {ControlCode.TrainLength} directions before confirming."
-                : "Enter directions before confirming.");
+            Notify($"Enter all {ControlCode.TrainLength} directions before confirming.");
             result = CodeConfirmResult.Incomplete;
         }
         else
@@ -231,7 +250,7 @@ public class NavigatorCodeEntry : MonoBehaviour
 
         // Fire this last so the display's confirmation message
         // is not immediately dismissed by InputChanged.
-        CodeConfirmed?.Invoke(result);
+        ReportConfirmation(result);
     }
 
 
@@ -259,8 +278,24 @@ public class NavigatorCodeEntry : MonoBehaviour
         {
             directions.Clear();
             Notify("Train start code accepted.");
-            CodeConfirmed?.Invoke(CodeConfirmResult.Accepted);
+            ReportConfirmation(CodeConfirmResult.Accepted);
         }
+    }
+
+    private void ReportConfirmation(CodeConfirmResult result)
+    {
+        if (result == CodeConfirmResult.Accepted)
+            PlaySound(correctCode);
+        else if (result == CodeConfirmResult.Invalid || result == CodeConfirmResult.Incomplete)
+            PlaySound(incorrectCode);
+
+        CodeConfirmed?.Invoke(result);
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (codeAudio != null && clip != null)
+            codeAudio.PlayOneShot(clip);
     }
 
     private void Notify(string message)

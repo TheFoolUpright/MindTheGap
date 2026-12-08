@@ -37,7 +37,7 @@ public sealed class ExplorerTransitionPresentation : MonoBehaviour
     internal const float TransitionSeconds = 2f;
     private const float SnapshotHoldSeconds = 0.25f;
     private const float WhiteFadeSeconds = 0.5f;
-    private const float WarningFraction = 0.15f;
+    internal const float WarningFraction = 0.15f;
     private const float RevealSeconds = 0.4f;
     private static readonly int AmountsId = Shader.PropertyToID("_Amounts");
     private static readonly int TintId = Shader.PropertyToID("_Tint");

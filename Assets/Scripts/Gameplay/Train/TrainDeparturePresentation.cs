@@ -12,6 +12,7 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 public sealed class TrainDeparturePresentation : MonoBehaviour
 {
     [SerializeField] private AudioSource departureAudio;
+    [SerializeField] private AudioClip fullyChargedClip;
     [SerializeField] private AudioClip startBeep;
     [SerializeField] private AudioClip departureSound;
     [SerializeField] private TMP_FontAsset titleFont;
@@ -32,8 +33,17 @@ public sealed class TrainDeparturePresentation : MonoBehaviour
             Destroy(preview.gameObject);
 #endif
 
+        bool playedFullyCharged = false;
         while (GameSessionState.Instance == null || GameSessionState.Instance.Phase != GamePhase.Finished)
+        {
+            if (!playedFullyCharged && GameSessionState.Instance?.Phase == GamePhase.Endgame)
+            {
+                playedFullyCharged = true;
+                if (departureAudio != null && fullyChargedClip != null)
+                    departureAudio.PlayOneShot(fullyChargedClip);
+            }
             yield return null;
+        }
 
         GameSessionState session = GameSessionState.Instance;
         Camera camera = Camera.main;

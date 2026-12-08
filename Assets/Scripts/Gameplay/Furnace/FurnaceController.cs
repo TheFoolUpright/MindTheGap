@@ -28,6 +28,22 @@ public class FurnaceController : MonoBehaviour
     // Raised after a batch of resources is burned, with the number of cubes and pyramids in it.
     public event Action<int, int> ContentsProcessed;
 
+#if UNITY_EDITOR
+    public bool CanCompleteGoalsForTesting =>
+        Application.isPlaying && isActiveAndEnabled && !State.GoalsMet &&
+        GameSessionState.Instance is { IsSpawned: true, IsServer: true, Phase: GamePhase.Playing };
+
+    public void CompleteGoalsForTesting()
+    {
+        if (!CanCompleteGoalsForTesting)
+            return;
+
+        totalCubes = Mathf.Max(totalCubes, cubeGoal);
+        totalPyramids = Mathf.Max(totalPyramids, pyramidGoal);
+        StateChanged?.Invoke(State);
+    }
+#endif
+
     public FurnaceState State
     {
         get

@@ -19,6 +19,10 @@ public sealed class TrainLever : XRSimpleInteractable
     [SerializeField] private Material chargedMaterial;
     [SerializeField] private Material readyMaterial;
 
+    [Header("Unlock Audio")]
+    [SerializeField] private AudioSource unlockAudio;
+    [SerializeField] private AudioClip unlockClip;
+
     private Transform handle;
     private Renderer lens;
     private Renderer ring;
@@ -137,11 +141,13 @@ public sealed class TrainLever : XRSimpleInteractable
 
     private void OnSessionPhaseChanged(GamePhase phase)
     {
-        if (phase != GamePhase.TrainReady)
+        if (phase != GamePhase.TrainReady || state == LeverState.Ready)
             return;
 
         state = LeverState.Ready;
         ApplyLights();
+        if (unlockAudio != null && unlockClip != null)
+            unlockAudio.PlayOneShot(unlockClip);
     }
 
     private void ApplyLights()

@@ -181,6 +181,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrainDeparturePresentation
   departureAudio: {fileID: 436500713}
+  fullyChargedClip: {fileID: 8300000, guid: 77bcb93f66814d2b934924c820cf1393, type: 3}
   startBeep: {fileID: 8300000, guid: 3ae434315f40ba34d92e6f66249b674d, type: 3}
   departureSound: {fileID: 8300000, guid: 6eee69a564a049868742eb0962e05502, type: 3}
   titleFont: {fileID: 11400000, guid: 316e226814e9dc34fb3a6b9330ff9fda, type: 2}

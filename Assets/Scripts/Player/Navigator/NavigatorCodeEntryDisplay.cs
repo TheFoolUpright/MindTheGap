@@ -103,9 +103,14 @@ public class NavigatorCodeEntryDisplay : MonoBehaviour
             .ToString(codeEntry.ToggleMask, 2)
             .PadLeft(4, '0');
 
+        string directions = FormatDirections();
+        string directionSection = directions.Length == 0
+            ? ""
+            : $"<mspace=0.6em> - </mspace><mspace=0.85em>{directions}</mspace>";
+
         return $"<color={ToHex(enteredColor)}>" +
-               $"<mspace=0.6em>{codeEntry.Dial} - {switches} - </mspace>" +
-               $"<mspace=0.85em>{FormatDirections()}</mspace>" +
+               $"<mspace=0.6em>{codeEntry.Dial} - {switches}</mspace>" +
+               directionSection +
                "</color>";
     }
 
@@ -117,7 +122,7 @@ public class NavigatorCodeEntryDisplay : MonoBehaviour
         for (int i = 0; i < count; i++)
             directions.Append(DirectionToArrow(codeEntry.Directions[i]));
 
-        // Show empty slots up to the next valid code length (2, 4 or 6; 10 for the train).
+        // Show empty slots up to the next valid code length.
         int slots = ControlCode.SlotsFor(count, codeEntry.IsEnteringTrainCode);
         if (count < slots)
         {
@@ -139,9 +144,7 @@ public class NavigatorCodeEntryDisplay : MonoBehaviour
             CodeConfirmResult.Accepted =>
                 $"<color={ToHex(acceptedColor)}>CODE ACCEPTED</color>",
             CodeConfirmResult.Incomplete =>
-                codeEntry.IsEnteringTrainCode
-                    ? $"<color={ToHex(errorColor)}>ENTER ALL {ControlCode.TrainLength} DIRECTIONS</color>"
-                    : $"<color={ToHex(errorColor)}>ENTER DIRECTIONS</color>",
+                $"<color={ToHex(errorColor)}>ENTER ALL {ControlCode.TrainLength} DIRECTIONS</color>",
             CodeConfirmResult.Submitted =>
                 $"<color={ToHex(promptColor)}>CHECKING CODE</color>",
             _ =>

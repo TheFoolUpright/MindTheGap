@@ -34,7 +34,7 @@ public class NavigatorControlCodeManager : MonoBehaviour
     [SerializeField] private MazeLayoutData layout;
 
     [Header("Dial Range")]
-    [SerializeField, Min(0)] private int dialMinimum = 0;
+    [SerializeField, Min(0)] private int dialMinimum = 1;
     [SerializeField, Min(0)] private int dialMaximum = 9;
 
     public int DialMinimum => dialMinimum;

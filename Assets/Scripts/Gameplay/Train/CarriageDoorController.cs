@@ -31,12 +31,18 @@ public class CarriageDoorController : MonoBehaviour
     [Header("End game")]
     [SerializeField] private bool lockWhenGoalReached = true;
 
+    [Header("Startup Audio")]
+    [SerializeField] private AudioSource startupAudio;
+    [SerializeField] private AudioClip startupClip;
+
     private DoorState state = DoorState.HeldOpen;
     private Vector3 doorwayLocal;
     private bool hasDoorway;
+    private bool goalsMet;
 
     public DoorState State => state;
     public bool IsCabinPowered => state != DoorState.HeldOpen;
+    public bool IsCabinFullyCharged => goalsMet || state == DoorState.Locked;
     public event Action<DoorState> StateChanged;
 
     private void Reset()
@@ -56,7 +62,10 @@ public class CarriageDoorController : MonoBehaviour
     private void OnEnable()
     {
         if (furnace != null)
+        {
+            goalsMet = furnace.State.GoalsMet;
             furnace.StateChanged += OnFurnaceChanged;
+        }
     }
 
     private void OnDisable()
@@ -95,10 +104,11 @@ public class CarriageDoorController : MonoBehaviour
 
     private void OnFurnaceChanged(FurnaceState s)
     {
+        goalsMet = s.GoalsMet;
         if (state == DoorState.Locked)
             return;
 
-        if (lockWhenGoalReached && s.GoalsMet)
+        if (lockWhenGoalReached && goalsMet)
             SetState(DoorState.Locked);
         else if (state == DoorState.HeldOpen && s.totalCubes + s.totalPyramids >= fuelToPowerDoor)
             SetState(DoorState.Automatic);
@@ -110,8 +120,11 @@ public class CarriageDoorController : MonoBehaviour
         if (next == state)
             return;
 
+        bool poweringUp = !IsCabinPowered && next != DoorState.HeldOpen;
         state = next;
         ApplyState();
+        if (Application.isPlaying && poweringUp && startupAudio != null && startupClip != null)
+            startupAudio.PlayOneShot(startupClip);
         StateChanged?.Invoke(state);
     }
 
