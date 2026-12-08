@@ -13,6 +13,18 @@ public class CutPath : MonoBehaviour
     [Header("Preview Only")]
     [SerializeField] private CutterTool previewCutter;
 
+    public float EdgeTolerance => edgeTolerance;
+    public float DepthTolerance => depthTolerance;
+
+    public bool TryGetToolContact(CutterTool tool, Pose pose, out Vector3 nearest, out float distance)
+    {
+        if (tool.BladeContact != null)
+            return tool.BladeContact.TryContact(this, pose, out nearest, out distance);
+
+        // Older cutter prefabs still use their original tip.
+        return TryGetContact(pose.position, out nearest, out distance);
+    }
+
     // Returns a corner of the rectangle in world space.
     public Vector3 GetCorner(int index)
     {
@@ -197,16 +209,10 @@ public class CutPath : MonoBehaviour
         if (previewCutter == null || previewCutter.CuttingTip == null)
             return;
 
-        Vector3 tipPosition = previewCutter.CuttingTip.position;
-
-        Vector3 nearestPoint;
-        float distanceAlongPath;
-
-        bool hasContact = TryGetContact(
-            tipPosition,
-            out nearestPoint,
-            out distanceAlongPath
-        );
+        Pose pose = new Pose(previewCutter.CuttingTip.position, previewCutter.CuttingTip.rotation);
+        if (previewCutter.BladeContact != null)
+            pose = previewCutter.BladeContact.CurrentPose;
+        bool hasContact = TryGetToolContact(previewCutter, pose, out Vector3 nearestPoint, out _);
 
         if (hasContact)
         {
@@ -217,7 +223,7 @@ public class CutPath : MonoBehaviour
             Gizmos.color = Color.red;
         }
 
-        Gizmos.DrawLine(tipPosition, nearestPoint);
+        Gizmos.DrawLine(pose.position, nearestPoint);
         Gizmos.DrawSphere(nearestPoint, 0.01f);
     }
 }

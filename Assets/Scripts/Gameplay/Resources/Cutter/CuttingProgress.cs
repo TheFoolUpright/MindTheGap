@@ -15,8 +15,8 @@ public class CuttingProgress : MonoBehaviour
     [SerializeField]
     private float resumeTolerance = 0.02f;
 
-    [SerializeField]
-    private float maxStepDistance = 0.06f;
+    // Check continuous contact about every centimetre during a fast frame.
+    private const float SweepSpacing = 0.01f;
 
     [Header("Runtime State - DO NOT EDIT During Play")]
     [SerializeField] private float cutLength;
@@ -30,7 +30,9 @@ public class CuttingProgress : MonoBehaviour
     private bool tracking;
 
     private float startDistance;
-    private float previousDistance;
+    private Pose previousPose;
+    private uint previousActivation;
+    private CutterTool previousCutter;
 
     // 0 = not chosen, 1 = forward, -1 = backward.
     private int direction;
@@ -100,23 +102,54 @@ public class CuttingProgress : MonoBehaviour
             return;
         }
 
-        Vector3 nearestPoint; //...to the cutter tip.
-        float distance; //...along the path perimeter to the nearest point.
+        Pose current = GetToolPose();
+        if (previousCutter != cutter || previousActivation != cutter.ActivationSequence)
+            tracking = false;
+        previousCutter = cutter;
+        previousActivation = cutter.ActivationSequence;
 
-        bool hasContact = path.TryGetContact(
-            cutter.CuttingTip.position,
-            out nearestPoint,
-            out distance
-        );
+        // Only a continuous stroke can bridge frames. Start or resume at a real pose.
+        if (tracking)
+        {
+            float travel = Vector3.Distance(previousPose.position, current.position);
+            if (cutter.BladeContact != null)
+            {
+                float angle = Quaternion.Angle(previousPose.rotation, current.rotation) * Mathf.Deg2Rad;
+                travel += angle * cutter.BladeContact.WorldReach;
+            }
 
-        if (!hasContact)
+            float spacing = Mathf.Clamp(path.EdgeTolerance * 0.5f, 0.001f, SweepSpacing);
+            int steps = Mathf.Max(1, Mathf.CeilToInt(travel / spacing));
+            for (int i = 1; i < steps && tracking && !completed; i++)
+            {
+                float t = (float)i / steps;
+                Pose sample = new Pose(Vector3.Lerp(previousPose.position, current.position, t),
+                    Quaternion.Slerp(previousPose.rotation, current.rotation, t));
+                ProcessPose(sample);
+            }
+        }
+
+        if (!completed)
+            ProcessPose(current);
+        previousPose = current;
+    }
+
+    private Pose GetToolPose()
+    {
+        if (cutter.BladeContact != null)
+            return cutter.BladeContact.CurrentPose;
+        return new Pose(cutter.CuttingTip.position, cutter.CuttingTip.rotation);
+    }
+
+    private void ProcessPose(Pose pose)
+    {
+        if (!path.TryGetToolContact(cutter, pose, out _, out float distance))
         {
             tracking = false;
             return;
         }
 
         float length = path.GetLength();
-
         if (length <= 0.00001f)
             return;
 
@@ -127,7 +160,6 @@ public class CuttingProgress : MonoBehaviour
             tracking = true;
 
             startDistance = distance;
-            previousDistance = distance;
             return;
         }
 
@@ -139,19 +171,7 @@ public class CuttingProgress : MonoBehaviour
             if (!CanResumeFrom(offsetFromFrontier))
                 return;
 
-            previousDistance = distance;
             tracking = true;
-            return;
-        }
-
-        float step = GetSignedDistance(previousDistance, distance, length);
-
-        previousDistance = distance;
-
-        // A large jump must not count as cutting the missing section.
-        if (Mathf.Abs(step) > maxStepDistance)
-        {
-            tracking = false;
             return;
         }
 
@@ -160,12 +180,6 @@ public class CuttingProgress : MonoBehaviour
             // Ignore small hand movements before choosing a direction.
             if (Mathf.Abs(offsetFromFrontier) < directionThreshold)
                 return;
-
-            if (Mathf.Abs(offsetFromFrontier) > maxStepDistance)
-            {
-                tracking = false;
-                return;
-            }
 
             if (offsetFromFrontier > 0f)
                 direction = 1;
@@ -184,16 +198,11 @@ public class CuttingProgress : MonoBehaviour
             return;
         }
 
-        if (advance > maxStepDistance)
-        {
-            tracking = false;
-            return;
-        }
-
         cutLength = Mathf.Min(cutLength + advance, length);
 
-        if (cutLength >= length)
+        if (length - cutLength <= 0.00001f)
         {
+            cutLength = length;
             completed = true;
             tracking = false;
 
@@ -209,7 +218,7 @@ public class CuttingProgress : MonoBehaviour
             return false;
         }
 
-        if (!path.TryGetContact(cutter.CuttingTip.position, out _, out float distance))
+        if (!path.TryGetToolContact(cutter, GetToolPose(), out _, out float distance))
             return false;
 
         float length = path.GetLength();

@@ -31,6 +31,78 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5875236172584209850}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!1 &741880010000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 741880010000000002}
+  - component: {fileID: 741880010000000003}
+  - component: {fileID: 741880010000000004}
+  m_Layer: 2
+  m_Name: BladeContact
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &741880010000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741880010000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.6560591, w: 0.75470954}
+  m_LocalPosition: {x: 0.027098715, y: 0.035122216, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5875236172584209850}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 82.00001}
+--- !u!64 &741880010000000003
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741880010000000001}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 0}
+--- !u!114 &741880010000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741880010000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ccf4e3a9d7849bd9ab4eb12fa4cccaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutterBladeContact
+  bladeFront: {fileID: 3125653910364144224}
+  radius: 0.0264
+  thickness: 0.00144
+  exposedArc: 180
+  maxTilt: 65
 --- !u!1 &1788003581798637864
 GameObject:
   m_ObjectHideFlags: 0
@@ -41,7 +113,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3125653910364144224}
   m_Layer: 0
-  m_Name: CuttingTip
+  m_Name: BladeFront
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -56,7 +128,7 @@ Transform:
   m_GameObject: {fileID: 1788003581798637864}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.0242, y: 0.0076, z: 0}
+  m_LocalPosition: {x: 0.034817327, y: 0.060368665, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -90,13 +162,14 @@ Transform:
   m_GameObject: {fileID: 2334129241765475545}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1, y: 0.5, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 841228339682441615}
   - {fileID: 7947451460911944431}
   - {fileID: 3125653910364144224}
+  - {fileID: 741880010000000002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4422474100526803909
@@ -270,6 +343,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CutterTool
   cuttingTip: {fileID: 3125653910364144224}
+  bladeContact: {fileID: 741880010000000004}
 --- !u!1001 &875419934069235300
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -372,7 +446,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30

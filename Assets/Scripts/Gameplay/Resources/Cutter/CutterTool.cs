@@ -9,6 +9,11 @@ public class CutterTool : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform cuttingTip;
 
+    [SerializeField] private CutterBladeContact bladeContact;
+
+    public CutterBladeContact BladeContact => bladeContact;
+    public uint ActivationSequence { get; private set; }
+
     private XRGrabInteractable grabInteractable;
     private IXRSelectInteractor holdingHand;
     private bool useRequested;
@@ -103,6 +108,7 @@ public class CutterTool : MonoBehaviour
         if (holdingHand != null &&
             ReferenceEquals(holdingHand, args.interactorObject))
         {
+            ActivationSequence++;
             useRequested = true;
         }
     }
