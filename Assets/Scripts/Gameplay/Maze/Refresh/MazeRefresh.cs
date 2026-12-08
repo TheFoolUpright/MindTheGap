@@ -184,6 +184,12 @@ public class MazeRefresh : MonoBehaviour
         if (!timerPaused && secondsRemaining <= 0f)
             StartRefresh(showExplorerTransition: true);
         else if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+            RefreshFromShortcut();
+    }
+
+    internal void RefreshFromShortcut()
+    {
+        if (activeLayout != null && (captureTarget == null || !captureTarget.IsCapturePending))
             RefreshNow();
     }
 

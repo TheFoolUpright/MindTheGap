@@ -11,7 +11,24 @@ public class NavigatorKeyboardInput : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
 
-        if (keyboard == null || codeEntry == null)
+        if (keyboard == null)
+            return;
+
+        #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        GameSessionState session = GameSessionState.Instance;
+        if (session != null)
+        {
+            if (keyboard.yKey.wasPressedThisFrame)
+                session.RequestPlaytestShortcut(PlaytestShortcut.StartEndgame);
+            else if (keyboard.rKey.wasPressedThisFrame)
+                session.RequestPlaytestShortcut(PlaytestShortcut.RefreshMaze);
+
+            if (keyboard.tKey.wasPressedThisFrame)
+                session.RequestPlaytestShortcut(PlaytestShortcut.ToggleForcedAnomalies);
+        }
+        #endif
+
+        if (codeEntry == null)
             return;
 
         // Rotary dial.

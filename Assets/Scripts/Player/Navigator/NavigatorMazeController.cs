@@ -3,7 +3,6 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 // Navigator side of the maze refresh. Follows MazeRefreshNetworkState:
 // Preparing -> show the "maze shifting" overlay.
@@ -32,12 +31,13 @@ public class NavigatorMazeController : MonoBehaviour
     [SerializeField] private MazeLightNetworkBinding lightBinding;
 
     [Header("Maze Shifting Overlay")]
-    [Tooltip("Optional. If empty, a simple overlay is created over the map viewport.")]
+    [Tooltip("Optional. If empty, an overlay is generated inside the map viewport.")]
     [SerializeField] private GameObject shiftingOverlay;
-    [Tooltip("Parent for the generated overlay. Defaults to MapContent's parent.")]
-    [SerializeField] private RectTransform overlayParent;
+    [SerializeField] private bool showShiftingLabel = true;
     [SerializeField] private string overlayMessage = "MAZE SHIFTING...";
-    [SerializeField, Min(0f)] private float minimumOverlaySeconds = 0.75f;
+    [SerializeField] private TMP_FontAsset shiftingLabelFont;
+    [SerializeField, Min(0f)] private float minimumOverlaySeconds = 1.2f;
+    [SerializeField] private Shader shiftingGlitchShader;
 
     public MazeLayoutData CurrentLayout { get; private set; }
     public int AppliedGeneration { get; private set; }
@@ -49,9 +49,15 @@ public class NavigatorMazeController : MonoBehaviour
     private MazeNetworkState mazeState;
     private Coroutine connectRoutine;
     private Coroutine applyRoutine;
+    private NavigatorMapGlitch glitch;
+    private TextMeshProUGUI shiftingLabel;
+    private int overlayGeneration;
     private float overlayShownAt;
     private bool explorerFocusPending;
     private bool subscribedToExplorer;
+    #if UNITY_EDITOR
+    private Coroutine previewRoutine;
+    #endif
 
     private void OnEnable()
     {
@@ -62,6 +68,11 @@ public class NavigatorMazeController : MonoBehaviour
 
     private void OnDisable()
     {
+        #if UNITY_EDITOR
+        CancelPreview();
+        #endif
+        HideOverlay();
+
         if (connectRoutine != null)
             StopCoroutine(connectRoutine);
 
@@ -75,11 +86,21 @@ public class NavigatorMazeController : MonoBehaviour
             refreshState.LayoutChanged -= OnSnapshotChanged;
 
         refreshState = null;
+        overlayGeneration = 0;
 
         if (mazeState != null && subscribedToExplorer)
             mazeState.ExplorerPositionChanged -= OnExplorerPositionChanged;
 
         subscribedToExplorer = false;
+    }
+
+    private void LateUpdate() => glitch?.Draw();
+
+    private void OnDestroy()
+    {
+        glitch?.Dispose();
+        if (shiftingLabel != null && shiftingOverlay != null)
+            Destroy(shiftingOverlay);
     }
 
     private IEnumerator ConnectWhenReady()
@@ -107,13 +128,19 @@ public class NavigatorMazeController : MonoBehaviour
         switch (snapshot.Phase)
         {
             case MazeRefreshPhase.Preparing:
-                IsRefreshing = true;
-                ShowOverlay();
+                BeginShift(snapshot.Generation);
                 break;
 
             case MazeRefreshPhase.Ready:
                 if (snapshot.Generation == AppliedGeneration)
+                {
+                    if (applyRoutine == null)
+                    {
+                        HideOverlay();
+                        IsRefreshing = false;
+                    }
                     return;
+                }
 
                 if (applyRoutine != null)
                     StopCoroutine(applyRoutine);
@@ -125,8 +152,7 @@ public class NavigatorMazeController : MonoBehaviour
 
     private IEnumerator ApplyWhenStateReady(MazeRefreshSnapshot snapshot)
     {
-        IsRefreshing = true;
-        ShowOverlay();
+        BeginShift(snapshot.Generation);
 
         // Give other Navigator scripts one frame to run Start.
         yield return null;
@@ -179,23 +205,47 @@ public class NavigatorMazeController : MonoBehaviour
             this
         );
 
-        // Keep the overlay up long enough to read.
+        // Keep the overlay readable, including the reveal when the new map is ready.
+        float revealSeconds = glitch != null && glitch.IsRunning ? NavigatorMapGlitch.RevealSeconds : 0f;
         float remaining =
-            minimumOverlaySeconds - (Time.unscaledTime - overlayShownAt);
+            minimumOverlaySeconds - (Time.unscaledTime - overlayShownAt) - revealSeconds;
 
         if (remaining > 0f)
             yield return new WaitForSecondsRealtime(remaining);
 
-        // Only hide if no newer refresh started meanwhile.
-        if (refreshState != null &&
-            refreshState.Current.Value.Generation == AppliedGeneration &&
-            refreshState.Current.Value.Phase == MazeRefreshPhase.Ready)
+        if (IsReadyToReveal(snapshot.Generation) && revealSeconds > 0f)
+        {
+            glitch.Reveal();
+            yield return new WaitForSecondsRealtime(revealSeconds);
+        }
+
+        if (IsReadyToReveal(snapshot.Generation))
         {
             HideOverlay();
             IsRefreshing = false;
         }
 
         applyRoutine = null;
+    }
+
+    private bool IsReadyToReveal(int generation) => refreshState != null &&
+        refreshState.Current.Value.Generation == generation &&
+        refreshState.Current.Value.Phase == MazeRefreshPhase.Ready;
+
+    private void BeginShift(int generation)
+    {
+        IsRefreshing = true;
+        ShowOverlay();
+        if (overlayGeneration == generation)
+            return;
+
+        #if UNITY_EDITOR
+        CancelPreview();
+        #endif
+        overlayGeneration = generation;
+        overlayShownAt = Time.unscaledTime;
+        if (AppliedGeneration > 0 && glitch != null)
+            glitch.Begin(mapContent.Find(MapInstanceName) as RectTransform);
     }
 
     private void SwapMap(MazePrefabEntry entry)
@@ -209,6 +259,7 @@ public class NavigatorMazeController : MonoBehaviour
 
         if (previous != null)
         {
+            glitch?.TrackMap(null);
             previous.gameObject.SetActive(false);
             previous.SetParent(null, false);
             Destroy(previous.gameObject);
@@ -217,6 +268,7 @@ public class NavigatorMazeController : MonoBehaviour
         GameObject map = Instantiate(entry.navigatorPrefab, mapContent, false);
         map.name = MapInstanceName;
         map.transform.SetSiblingIndex(siblingIndex);
+        glitch?.TrackMap(map.transform as RectTransform);
 
         // Map size follows the layout, which also updates the pan limits.
         float units = mapBuilder != null ? mapBuilder.UnitsPerCell : 1f;
@@ -302,6 +354,9 @@ public class NavigatorMazeController : MonoBehaviour
         if (shiftingOverlay == null)
             return;
 
+        if (shiftingLabel != null)
+            shiftingLabel.enabled = showShiftingLabel;
+
         if (!shiftingOverlay.activeSelf)
             overlayShownAt = Time.unscaledTime;
 
@@ -311,33 +366,25 @@ public class NavigatorMazeController : MonoBehaviour
 
     private void HideOverlay()
     {
+        glitch?.Stop();
         if (shiftingOverlay != null)
             shiftingOverlay.SetActive(false);
     }
 
-    // Prototype overlay: a dark panel with a centred label.
     private GameObject CreateDefaultOverlay()
     {
-        RectTransform parent = overlayParent != null
-            ? overlayParent
-            : mapContent != null ? mapContent.parent as RectTransform : null;
-
-        if (parent == null)
+        RectTransform viewport = mapContent != null ? mapContent.parent as RectTransform : null;
+        if (viewport == null)
             return null;
 
         GameObject overlay = new GameObject(
             "Maze Shifting Overlay",
-            typeof(RectTransform),
-            typeof(Image)
+            typeof(RectTransform)
         );
 
         RectTransform overlayRect = (RectTransform)overlay.transform;
-        overlayRect.SetParent(parent, false);
+        overlayRect.SetParent(viewport, false);
         Stretch(overlayRect);
-
-        Image background = overlay.GetComponent<Image>();
-        background.color = new Color(0f, 0f, 0f, 0.8f);
-        background.raycastTarget = false;
 
         GameObject label = new GameObject(
             "Label",
@@ -350,14 +397,57 @@ public class NavigatorMazeController : MonoBehaviour
         Stretch(labelRect);
 
         TextMeshProUGUI text = label.GetComponent<TextMeshProUGUI>();
+        if (shiftingLabelFont != null)
+            text.font = shiftingLabelFont;
         text.text = overlayMessage;
         text.alignment = TextAlignmentOptions.Center;
         text.fontSize = 48f;
         text.color = Color.white;
         text.raycastTarget = false;
+        shiftingLabel = text;
+
+        if (shiftingGlitchShader != null && shiftingGlitchShader.isSupported)
+            glitch = new NavigatorMapGlitch(overlayRect, text, shiftingGlitchShader);
 
         return overlay;
     }
+
+    #if UNITY_EDITOR
+    [ContextMenu("Preview Maze Shift Glitch in Play Mode")]
+    private void PreviewGlitch()
+    {
+        if (!Application.isPlaying || !isActiveAndEnabled || applyRoutine != null ||
+            (refreshState != null && refreshState.Current.Value.Phase == MazeRefreshPhase.Preparing))
+            return;
+
+        CancelPreview();
+        previewRoutine = StartCoroutine(PlayGlitchPreview());
+    }
+
+    private IEnumerator PlayGlitchPreview()
+    {
+        bool wasVisible = shiftingOverlay != null && shiftingOverlay.activeSelf;
+        ShowOverlay();
+        glitch?.Begin(mapContent != null ? mapContent.Find(MapInstanceName) as RectTransform : null);
+        yield return new WaitForSecondsRealtime(Mathf.Max(0.35f, minimumOverlaySeconds - NavigatorMapGlitch.RevealSeconds));
+        glitch?.Reveal();
+        yield return new WaitForSecondsRealtime(NavigatorMapGlitch.RevealSeconds);
+        glitch?.Stop();
+        if (!wasVisible)
+            HideOverlay();
+        previewRoutine = null;
+    }
+
+    private void CancelPreview()
+    {
+        if (previewRoutine == null)
+            return;
+
+        StopCoroutine(previewRoutine);
+        previewRoutine = null;
+        glitch?.Stop();
+    }
+    #endif
 
     private static void Stretch(RectTransform rect)
     {

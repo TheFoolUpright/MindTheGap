@@ -18416,9 +18416,11 @@ MonoBehaviour:
   doorBinding: {fileID: 1072929512}
   lightBinding: {fileID: 1072929514}
   shiftingOverlay: {fileID: 0}
-  overlayParent: {fileID: 0}
+  showShiftingLabel: 1
   overlayMessage: MAZE SHIFTING...
-  minimumOverlaySeconds: 0.75
+  shiftingLabelFont: {fileID: 11400000, guid: 316e226814e9dc34fb3a6b9330ff9fda, type: 2}
+  minimumOverlaySeconds: 1.2
+  shiftingGlitchShader: {fileID: 4800000, guid: 6fe941bb890c42e8ace4c04227300b64, type: 3}
 --- !u!114 &1072929522
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -28,7 +28,7 @@ public class FurnaceController : MonoBehaviour
     // Raised after a batch of resources is burned, with the number of cubes and pyramids in it.
     public event Action<int, int> ContentsProcessed;
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     public bool CanCompleteGoalsForTesting =>
         Application.isPlaying && isActiveAndEnabled && !State.GoalsMet &&
         GameSessionState.Instance is { IsSpawned: true, IsServer: true, Phase: GamePhase.Playing };

@@ -37,6 +37,12 @@ public class ExplorerLight : MazeLight
 
     private Coroutine startupFlicker;
     private float steadyIntensity;
+    private LightDiscoAnomaly disco;
+
+    internal Light LightSource => lightSource;
+    internal bool IsStartingUp => startupFlicker != null;
+
+    private void Awake() => disco = GetComponent<LightDiscoAnomaly>();
 
     protected override void OnEnable()
     {
@@ -45,7 +51,12 @@ public class ExplorerLight : MazeLight
             humAudio.Play();
     }
 
-    private void OnDisable() => StopPresentation();
+    private void OnDisable()
+    {
+        StopPresentation();
+        if (disco != null)
+            disco.StopEffect();
+    }
 
     private void StopPresentation()
     {
@@ -68,6 +79,9 @@ public class ExplorerLight : MazeLight
         {
             PlayStartup();
         }
+
+        if (disco != null && disco.isActiveAndEnabled)
+            disco.HandleLightStateChanged(current);
         else if (previous == MazeLightState.On)
         {
             StopPresentation();
@@ -116,9 +130,11 @@ public class ExplorerLight : MazeLight
         startupFlicker = null;
     }
 
-    protected override void UpdateAppearance()
+    protected override void UpdateAppearance() => RefreshVisuals();
+
+    internal void RefreshVisuals()
     {
-        bool on = CurrentState == MazeLightState.On;
+        bool on = CurrentState == MazeLightState.On || (disco != null && disco.IsPreviewing);
 
         // Only an On light should emit light.
         if (lightSource != null)
@@ -145,9 +161,7 @@ public class ExplorerLight : MazeLight
         // Optional broken-light visual.
         if (brokenIndicator != null && IsSafeBrokenIndicator())
         {
-            brokenIndicator.SetActive(
-                CurrentState == MazeLightState.Broken
-            );
+            brokenIndicator.SetActive(!on && CurrentState == MazeLightState.Broken);
         }
     }
 

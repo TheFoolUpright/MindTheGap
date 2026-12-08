@@ -58,6 +58,16 @@ public sealed class ExplorerAnomalyDirector : MonoBehaviour
         return true;
     }
 
+    internal static float EffectiveChance(float normalChance)
+    {
+        #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (GameSessionState.Instance is { IsServer: true, ForceAnomaliesForTesting: true })
+            return 1f;
+        #endif
+
+        return normalChance;
+    }
+
     internal static MazeAnomalyTier TierAtProgress(float progress)
     {
         if (progress >= 2f / 3f)

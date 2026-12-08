@@ -78,7 +78,7 @@ public sealed class DoorGlitchAnomaly : MonoBehaviour
             return;
 
         Intensity settings = SettingsFor(tier);
-        if (Random.NextDouble() < settings.chance)
+        if (Random.NextDouble() < ExplorerAnomalyDirector.EffectiveChance(settings.chance))
             StartEffect(settings, activeDirector);
     }
 
