@@ -8369,7 +8369,7 @@ PrefabInstance:
     - target: {fileID: 3370089680637288865, guid: ff19a16f8db2a444e96e4149c98f6802, type: 3}
       propertyPath: 'm_Colliders.Array.data[1]'
       value: 
-      objectReference: {fileID: 837157165}
+      objectReference: {fileID: 0}
     - target: {fileID: 5875236172584209850, guid: ff19a16f8db2a444e96e4149c98f6802, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -10917,11 +10917,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1867590735236172124, guid: 1a00ebae5139bfa41a75b6dc7e4d4173, type: 3}
   m_PrefabInstance: {fileID: 817455201}
-  m_PrefabAsset: {fileID: 0}
---- !u!65 &837157165 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 6791729478042425630, guid: ff19a16f8db2a444e96e4149c98f6802, type: 3}
-  m_PrefabInstance: {fileID: 605351412}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &838830741
 PrefabInstance:

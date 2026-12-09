@@ -18140,6 +18140,7 @@ MonoBehaviour:
   mapContent: {fileID: 1254977764}
   mapCursor: {fileID: 1459466427}
   mouseSensitivity: 2
+  controllerCursorSpeed: 450
   cursorPadding: 10
   panSpeed: 500
   edgeZone: 75
@@ -30406,14 +30407,32 @@ GameObject:
   m_Component:
   - component: {fileID: 1741311156}
   - component: {fileID: 1741311155}
+  - component: {fileID: 1741311157}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: Navigator Physical Controller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1741311155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1741311154}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bc5f48af2cffd747a079fe8c632e2c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SerialController
+  portName: COM4
+  baudRate: 9600
+  messageListener: {fileID: 1741311154}
+  reconnectionDelay: 1000
+  maxUnreadMessages: 128
+--- !u!114 &1741311157
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -30422,14 +30441,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 1741311154}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8bc5f48af2cffd747a079fe8c632e2c8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SerialController
-  portName: COM4
-  baudRate: 9600
-  messageListener: {fileID: 0}
-  reconnectionDelay: 1000
-  maxUnreadMessages: 1
+  m_Script: {fileID: 11500000, guid: bf2588a3d34f61f45a9ee38415bc2fad, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NavigatorMessageListener
+  serial: {fileID: 1741311155}
+  codeEntry: {fileID: 1072929510}
+  mapCursor: {fileID: 1072929506}
 --- !u!4 &1741311156
 Transform:
   m_ObjectHideFlags: 0

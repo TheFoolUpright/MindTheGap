@@ -11,6 +11,7 @@ public class NavigatorMapCursorPan : MonoBehaviour
 
     [Header("Cursor Settings")]
     [SerializeField, Min(0.1f)] private float mouseSensitivity = 2f;
+    [SerializeField, Min(1f)] private float controllerCursorSpeed = 450f;
     [SerializeField, Min(0f)] private float cursorPadding = 10f;
 
     [Header("Panning Settings")]
@@ -25,6 +26,7 @@ public class NavigatorMapCursorPan : MonoBehaviour
     private float entranceVerticalPlacement = 0.75f;
 
     private Vector2 cursorPosition;
+    private Vector2 controllerDirection;
     private bool cursorCaptured;
 
 
@@ -67,6 +69,12 @@ public class NavigatorMapCursorPan : MonoBehaviour
             if (mouse != null && mouse.leftButton.wasPressedThisFrame)
                 CaptureCursor();
 
+            if (controllerDirection != Vector2.zero)
+            {
+                MoveControllerCursor();
+                UpdatePanning();
+            }
+
             return;
         }
 
@@ -85,11 +93,22 @@ public class NavigatorMapCursorPan : MonoBehaviour
             MoveCursor(movement * mouseSensitivity);
         }
 
+        MoveControllerCursor();
         UpdatePanning();
     }
 
+    public void SetControllerDirection(Vector2 direction)
+    {
+        controllerDirection = Vector2.ClampMagnitude(direction, 1f);
+    }
+
+    private void MoveControllerCursor()
+    {
+        if (controllerDirection != Vector2.zero)
+            MoveCursor(controllerDirection * (controllerCursorSpeed * Time.deltaTime));
+    }
+
     // Receives movement in local UI units.
-    // Later, our physical joystick can call this method too.
     public void MoveCursor(Vector2 movement)
     {
         Vector2 halfSize = mapViewport.rect.size * 0.5f;
@@ -178,6 +197,7 @@ public class NavigatorMapCursorPan : MonoBehaviour
 
     private void OnDisable()
     {
+        controllerDirection = Vector2.zero;
         ReleaseCursor();
     }
 
