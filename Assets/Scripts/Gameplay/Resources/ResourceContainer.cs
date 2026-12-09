@@ -7,7 +7,7 @@ public class ResourceContainer : MonoBehaviour
     [Header("Lid")]
     [SerializeField] private XRGrabInteractable lid;
     [SerializeField] private Transform lidVisual;
-    [SerializeField] private BoxCollider lidCollider;
+    [SerializeField] private MeshCollider lidCollider;
 
     [Header("Opening Settings")]
     [SerializeField] private float lidSizeMultiplier = 1.03125f;
@@ -105,11 +105,6 @@ public class ResourceContainer : MonoBehaviour
         visualScale.x *= lidSizeMultiplier;
         visualScale.z *= lidSizeMultiplier;
         lidVisual.localScale = visualScale;
-
-        Vector3 colliderSize = lidCollider.size;
-        colliderSize.x *= lidSizeMultiplier;
-        colliderSize.z *= lidSizeMultiplier;
-        lidCollider.size = colliderSize;
 
         // Add a small clearance before enabling physics.
         lidBody.position += transform.up * lidLift;
