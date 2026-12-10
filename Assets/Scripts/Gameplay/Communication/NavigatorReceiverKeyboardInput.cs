@@ -22,8 +22,6 @@ public class NavigatorReceiverKeyboardInput : MonoBehaviour
         ReceiverSymbols.Cancel      // 0
     };
 
-    internal static string GetSymbol(int index) => KeySymbols[index];
-
     private void Update()
     {
         ReceiverNetworkState receiverNetwork = ReceiverNetworkState.Instance;

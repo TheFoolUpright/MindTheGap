@@ -4,6 +4,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using UnityEngine.XR.Management;
@@ -42,6 +43,7 @@ public class LobbyHUD : MonoBehaviour
     [SerializeField] private LobbyModeButton navigatorButton;
     [SerializeField] private TMP_InputField addressField;
     [SerializeField] private Button joinButton;
+    [SerializeField] private Button mainMenuButton;
     [SerializeField] private Button explorerButton;
     [SerializeField] private Button disconnectButton;
     [SerializeField] private GameObject connectingGroup;
@@ -93,6 +95,7 @@ public class LobbyHUD : MonoBehaviour
         navigatorButton.onClick.AddListener(() => SetNavigatorSelected(true));
         addressField.onValueChanged.AddListener(OnAddressChanged);
         joinButton.onClick.AddListener(OnJoinClicked);
+        mainMenuButton.onClick.AddListener(OnMainMenuClicked);
         readyButton.onClick.AddListener(OnReadyClicked);
         startButton.onClick.AddListener(OnStartClicked);
         cancelButton.onClick.AddListener(() => lobbyManager.Disconnect());
@@ -274,6 +277,7 @@ public class LobbyHUD : MonoBehaviour
         else if (!net.IsListening)
         {
             ShowOnly(connectGroup);
+            mainMenuButton.interactable = !net.ShutdownInProgress;
         }
         else if (!net.IsConnectedClient || lobby == null || !lobby.IsSpawned)
         {
@@ -433,6 +437,19 @@ public class LobbyHUD : MonoBehaviour
             lobbyManager.SetServerAddress(serverAddress);
             lobbyManager.JoinAsNavigator();
         }
+    }
+
+    private void OnMainMenuClicked()
+    {
+        NetworkManager net = NetworkManager.Singleton;
+        if (lobbyManager.IsConnecting || (net != null && (net.IsListening || net.ShutdownInProgress)))
+            return;
+
+        // Netcode keeps its manager across scene loads. Reopening the lobby should start with a fresh transport.
+        if (net != null)
+            Destroy(net.gameObject);
+
+        SceneManager.LoadScene("MainMenuScene");
     }
 
     private void OnReadyClicked()

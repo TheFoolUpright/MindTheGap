@@ -7,14 +7,34 @@ public class NavigatorMessageListener : MonoBehaviour
     private const int Rows = 4;
     private const int Columns = 5;
     private const int SwitchCount = 4;
+    private const int MinimumDialPosition = 1;
+    private const int MaximumDialPosition = 9;
     private const float PortCheckInterval = 1f;
     private const float StateTimeout = 1f;
+
+    // Physical signal buttons, left to right (C5 through C1) in each row.
+    private static readonly string[] SignalButtonSymbols =
+    {
+        // R1
+        ReceiverSymbols.Up,
+        ReceiverSymbols.Down,
+        ReceiverSymbols.Return,
+        ReceiverSymbols.Resource,
+        ReceiverSymbols.Approve,
+        // R2
+        ReceiverSymbols.Left,
+        ReceiverSymbols.Right,
+        ReceiverSymbols.Enemy,
+        ReceiverSymbols.Cancel,
+        ReceiverSymbols.Disapprove
+    };
 
     [SerializeField] private SerialController serial;
     [SerializeField] private NavigatorCodeEntry codeEntry;
     [SerializeField] private NavigatorMapCursorPan mapCursor;
 
     private int lastSwitchMask = -1;
+    private int? lastDialPosition;
     private float lastStateTime;
     private float nextPortCheck;
     private bool connected;
@@ -47,16 +67,24 @@ public class NavigatorMessageListener : MonoBehaviour
     private void OnMessageArrived(string message)
     {
         string[] fields = message.Trim().Split('|');
-        if (fields.Length != 3)
-            return;
-
-        if (fields[0] == "STATE" &&
+        if ((fields.Length == 3 || fields.Length == 4) && fields[0] == "STATE" &&
             int.TryParse(fields[1], out int switchMask) && switchMask >= 0 && switchMask < (1 << SwitchCount) &&
             int.TryParse(fields[2], out int matrixMask) && matrixMask >= 0 && matrixMask < (1 << (Rows * Columns)))
         {
-            ApplyState(switchMask, matrixMask);
+            int? dialPosition = null;
+            if (fields.Length == 4)
+            {
+                if (!int.TryParse(fields[3], out int position) ||
+                    position < MinimumDialPosition || position > MaximumDialPosition)
+                    return;
+
+                dialPosition = position;
+            }
+
+            ApplyState(switchMask, matrixMask, dialPosition);
         }
-        else if (fields[0] == "BTN" && fields[2] == "DOWN" && TryReadButton(fields[1], out int row, out int column))
+        else if (fields.Length == 3 && fields[0] == "BTN" && fields[2] == "DOWN" &&
+            TryReadButton(fields[1], out int row, out int column))
         {
             PressButton(row, column);
         }
@@ -74,14 +102,23 @@ public class NavigatorMessageListener : MonoBehaviour
     private void ResetInputState()
     {
         lastSwitchMask = -1;
+        lastDialPosition = null;
         mapCursor?.SetControllerDirection(Vector2.zero);
     }
 
-    private void ApplyState(int switchMask, int matrixMask)
+    private void ApplyState(int switchMask, int matrixMask, int? dialPosition)
     {
         lastStateTime = Time.unscaledTime;
         if (codeEntry != null)
         {
+            // An unchanged heartbeat must not override a Q/E adjustment.
+            if (dialPosition.HasValue && dialPosition != lastDialPosition)
+            {
+                lastDialPosition = dialPosition;
+                if (codeEntry.Dial != dialPosition.Value)
+                    codeEntry.SetDial(dialPosition.Value);
+            }
+
             for (int i = 0; i < SwitchCount; i++)
             {
                 int bit = 1 << i;
@@ -124,7 +161,7 @@ public class NavigatorMessageListener : MonoBehaviour
             int symbolIndex = (row - 1) * Columns + Columns - column;
             ReceiverNetworkState receiver = ReceiverNetworkState.Instance;
             if (receiver != null && receiver.IsSpawned && receiver.IsClient && !receiver.IsServer)
-                receiver.SendSymbol(NavigatorReceiverKeyboardInput.GetSymbol(symbolIndex));
+                receiver.SendSymbol(SignalButtonSymbols[symbolIndex]);
             return;
         }
 
