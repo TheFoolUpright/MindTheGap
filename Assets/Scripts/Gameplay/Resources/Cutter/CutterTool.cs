@@ -18,6 +18,11 @@ public class CutterTool : MonoBehaviour
     private IXRSelectInteractor holdingHand;
     private bool useRequested;
 
+    [Header("Blade Animation")]
+    [SerializeField] private Animator bladeAnimator;
+    [SerializeField, Min(0.01f)] private float bladePlaybackSpeed = 1f;
+    [SerializeField, Min(0.01f)] private float bladeStopTime = 0.35f;
+
     // Public properties for other scripts to access the tool's state.
     public Transform CuttingTip
     {
@@ -60,6 +65,9 @@ public class CutterTool : MonoBehaviour
         grabInteractable.activated.AddListener(OnActivated);
         grabInteractable.deactivated.AddListener(OnDeactivated);
 
+        if (bladeAnimator != null)
+            bladeAnimator.speed = 0f;
+
         // Restore the holding hand if this component was re-enabled mid-grab.
         foreach (var interactor in grabInteractable.interactorsSelecting)
         {
@@ -69,6 +77,25 @@ public class CutterTool : MonoBehaviour
             holdingHand = interactor;
             break;
         }
+    }
+
+    private void Update() // just for blade animation
+    {
+        if (bladeAnimator == null)
+            return;
+
+        if (IsUseRequested)
+        {
+            bladeAnimator.speed = bladePlaybackSpeed;
+            return;
+        }
+
+        float deceleration = bladePlaybackSpeed / Mathf.Max(0.01f, bladeStopTime);
+        bladeAnimator.speed = Mathf.MoveTowards(
+            bladeAnimator.speed,
+            0f,
+            deceleration * Time.deltaTime
+        );
     }
 
     private void OnDisable()

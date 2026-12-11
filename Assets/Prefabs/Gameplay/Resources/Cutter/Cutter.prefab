@@ -344,6 +344,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CutterTool
   cuttingTip: {fileID: 3125653910364144224}
   bladeContact: {fileID: 741880010000000004}
+  bladeAnimator: {fileID: 4305892189553957718}
+  bladePlaybackSpeed: 1
+  bladeStopTime: 0.35
 --- !u!1001 &875419934069235300
 PrefabInstance:
   m_ObjectHideFlags: 0
