@@ -23,6 +23,9 @@ public class CutterTool : MonoBehaviour
     [SerializeField, Min(0.01f)] private float bladePlaybackSpeed = 1f;
     [SerializeField, Min(0.01f)] private float bladeStopTime = 0.35f;
 
+    [Header("Cutting Effects")]
+    [SerializeField] private ParticleSystem cutSparks;
+
     // Public properties for other scripts to access the tool's state.
     public Transform CuttingTip
     {
@@ -96,6 +99,16 @@ public class CutterTool : MonoBehaviour
             0f,
             deceleration * Time.deltaTime
         );
+    }
+
+    public void EmitCutSparks(Vector3 contactPoint, Vector3 outward)
+    {
+        if (cutSparks == null)
+            return;
+
+        cutSparks.transform.SetPositionAndRotation(
+            contactPoint, Quaternion.FromToRotation(Vector3.forward, outward));
+        cutSparks.Emit(3);
     }
 
     private void OnDisable()
