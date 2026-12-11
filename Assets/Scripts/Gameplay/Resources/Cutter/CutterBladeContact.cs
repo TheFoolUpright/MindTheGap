@@ -104,29 +104,11 @@ public class CutterBladeContact : MonoBehaviour
         }
     }
 
-    // Clip a finite seam segment against the planes of the exposed blade.
-    // The returned interval is the part of that side accessible to the blade.
-    private bool ClipSide(Vector3 start, Vector3 delta, out float first, out float last)
+    private bool ContainsPoint(Vector3 point)
     {
-        first = 0f;
-        last = 1f;
         for (int i = 0; i < normals.Length; i++)
         {
-            float gap = limits[i] - Vector3.Dot(normals[i], start);
-            float slope = Vector3.Dot(normals[i], delta);
-            if (Mathf.Abs(slope) < Epsilon)
-            {
-                if (gap < -Epsilon)
-                    return false;
-                continue;
-            }
-
-            float crossing = gap / slope;
-            if (slope > 0f)
-                last = Mathf.Min(last, crossing);
-            else
-                first = Mathf.Max(first, crossing);
-            if (first > last)
+            if (Vector3.Dot(normals[i], point) > limits[i] + Epsilon)
                 return false;
         }
         return true;
@@ -154,13 +136,20 @@ public class CutterBladeContact : MonoBehaviour
 
         Vector3 scale = transform.lossyScale;
         float reach = WorldReach;
-        float pathRadius = (path.GetCorner(2) - nearest).magnitude;
+        float pathRadius = path.Radius;
+        if (pathRadius <= Epsilon)
+            return false;
         float range = pathRadius + reach + path.DepthTolerance + path.EdgeTolerance;
         if ((pose.position - nearest).sqrMagnitude > range * range)
             return false;
 
         float height = Vector3.Dot(pose.position - nearest, -inward);
         if (height > reach + path.DepthTolerance || height < -reach)
+            return false;
+
+        float radialDistance = Vector3.ProjectOnPlane(pose.position - nearest, inward).magnitude;
+        // Use the blade bound plus both tolerances as a conservative horizontal margin.
+        if (Mathf.Abs(radialDistance - pathRadius) > reach + path.EdgeTolerance + path.DepthTolerance)
             return false;
 
         RefreshGeometry();
@@ -196,40 +185,63 @@ public class CutterBladeContact : MonoBehaviour
             front += pose.rotation * frontOffset;
         }
 
-        bool found = false;
-        float best = float.PositiveInfinity;
-        float bestFront = float.PositiveInfinity;
-        float perimeter = 0f;
-        Vector3 start = path.GetCorner(0);
-        for (int side = 0; side < 4; side++)
+        // A circle in blade space: center + axisX * cos(angle) + axisY * sin(angle).
+        Vector3 center = inverse * (path.transform.position - pose.position);
+        Vector3 axisX = inverse * path.transform.right * pathRadius;
+        Vector3 axisY = inverse * path.transform.up * pathRadius;
+        Vector3 target = pose.position - path.transform.position;
+        float x = Vector3.Dot(target, path.transform.right);
+        float y = Vector3.Dot(target, path.transform.up);
+        if (x * x + y * y < Epsilon * Epsilon)
         {
-            Vector3 end = path.GetCorner((side + 1) % 4);
-            Vector3 delta = end - start;
-            float length = delta.magnitude;
-            if (length > Epsilon && ClipSide(inverse * (start - pose.position), inverse * delta,
-                out float first, out float last))
+            target = front - path.transform.position;
+            x = Vector3.Dot(target, path.transform.right);
+            y = Vector3.Dot(target, path.transform.up);
+        }
+        float closestAngle = Mathf.Atan2(y, x);
+        Vector3 closest = center + axisX * Mathf.Cos(closestAngle) + axisY * Mathf.Sin(closestAngle);
+        float bestAngle = closestAngle;
+        if (!ContainsPoint(closest))
+        {
+            // Otherwise the closest feasible point must be an endpoint of a clipped arc.
+            float bestScore = float.PositiveInfinity;
+            float bestFront = float.PositiveInfinity;
+            Vector3 localFront = inverse * (front - pose.position);
+            for (int i = 0; i < normals.Length; i++)
             {
-                float projection = Vector3.Dot(pose.position - start, delta) / (length * length);
-                float t = Mathf.Clamp(projection, first, last);
-                Vector3 point = start + t * delta;
-                float score = (point - pose.position).sqrMagnitude;
-                float frontT = Mathf.Clamp(Vector3.Dot(front - start, delta) / (length * length), first, last);
-                float frontScore = (start + frontT * delta - front).sqrMagnitude;
-                // At a corner, use the front teeth to break an otherwise ambiguous tie.
-                if (score < best - 0.000001f ||
-                    (Mathf.Abs(score - best) <= 0.000001f && frontScore < bestFront))
+                Vector3 n = normals[i];
+                float a = Vector3.Dot(n, axisX);
+                float b = Vector3.Dot(n, axisY);
+                float amplitude = Mathf.Sqrt(a * a + b * b);
+                if (amplitude <= Epsilon)
+                    continue;
+                float gap = limits[i] - Vector3.Dot(n, center);
+                if (Mathf.Abs(gap) > amplitude + Epsilon)
+                    continue;
+                float phase = Mathf.Atan2(b, a);
+                float delta = Mathf.Acos(Mathf.Clamp(gap / amplitude, -1f, 1f));
+                for (int sign = -1; sign <= 1; sign += 2)
                 {
-                    best = score;
-                    bestFront = frontScore;
-                    nearest = point;
-                    distance = perimeter + t * length;
-                    found = true;
+                    float angle = phase + sign * delta;
+                    Vector3 candidate = center + axisX * Mathf.Cos(angle) + axisY * Mathf.Sin(angle);
+                    float score = candidate.sqrMagnitude;
+                    float frontScore = (candidate - localFront).sqrMagnitude;
+                    if ((score < bestScore - Epsilon * Epsilon ||
+                        (Mathf.Abs(score - bestScore) <= Epsilon * Epsilon && frontScore < bestFront)) &&
+                        ContainsPoint(candidate))
+                    {
+                        bestAngle = angle;
+                        bestScore = score;
+                        bestFront = frontScore;
+                    }
                 }
             }
-            perimeter += length;
-            start = end;
+            if (float.IsPositiveInfinity(bestScore))
+                return false;
         }
-        return found;
+        distance = Mathf.Repeat(bestAngle, 2f * Mathf.PI) * pathRadius;
+        nearest = path.GetPointAtDistance(distance);
+        return true;
     }
 
     private void OnDrawGizmosSelected()

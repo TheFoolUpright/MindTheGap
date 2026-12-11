@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 990017722131322015}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.134, y: 0.3, z: -0.139}
+  m_LocalPosition: {x: -0.113, y: 0.452, z: 0.088}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -216,7 +216,7 @@ Transform:
   m_GameObject: {fileID: 2932582275951164179}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.147, y: 0.495, z: 0.078}
+  m_LocalPosition: {x: -0.101, y: 0.239, z: -0.029}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -247,7 +247,7 @@ Transform:
   m_GameObject: {fileID: 3580660420122663941}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.126, y: 0.257, z: -0.145}
+  m_LocalPosition: {x: 0.065, y: 0.316, z: -0.093}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -278,7 +278,7 @@ Transform:
   m_GameObject: {fileID: 4365191533253784433}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.124, y: 0.185, z: 0.04}
+  m_LocalPosition: {x: 0.091, y: 0.171, z: 0.007}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -309,7 +309,7 @@ Transform:
   m_GameObject: {fileID: 6337844099625960405}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.122, y: 0.397, z: -0.132}
+  m_LocalPosition: {x: 0.098, y: 0.487, z: -0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -330,7 +330,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1196846063907479676
 Transform:
   m_ObjectHideFlags: 0
@@ -378,7 +378,7 @@ Transform:
   m_GameObject: {fileID: 6808425932831578259}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.723, z: 0}
+  m_LocalPosition: {x: 0, y: 0.682, z: -0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -396,8 +396,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec84739b1b442d04abe179f13a519464, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CutPath
-  width: 0.31
-  height: 0.3
+  diameter: 0.31
   edgeTolerance: 0.025
   depthTolerance: 0.03
   previewCutter: {fileID: 0}
@@ -447,27 +446,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuttingSeamUI
   front:
     canvas: {fileID: 5139189597802985010}
-    cutA: {fileID: 7700000000000000002}
-    cutB: {fileID: 7700000000000000006}
-    marker: {fileID: 7700000000000000010}
   right:
     canvas: {fileID: 7700000000000000015}
-    cutA: {fileID: 7700000000000000021}
-    cutB: {fileID: 7700000000000000025}
-    marker: {fileID: 7700000000000000029}
   back:
     canvas: {fileID: 7700000000000000034}
-    cutA: {fileID: 7700000000000000040}
-    cutB: {fileID: 7700000000000000044}
-    marker: {fileID: 7700000000000000048}
   left:
     canvas: {fileID: 7700000000000000053}
-    cutA: {fileID: 7700000000000000059}
-    cutB: {fileID: 7700000000000000063}
-    marker: {fileID: 7700000000000000067}
   cutter: {fileID: 0}
   visibleDistance: 2
   alwaysVisible: 0
+  lineWidth: 0.005
+  markerDiameter: 0.016
+  surfaceOffset: 0.002
 --- !u!1 &7700000000000000001
 GameObject:
   m_ObjectHideFlags: 0

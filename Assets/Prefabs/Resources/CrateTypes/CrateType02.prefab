@@ -376,7 +376,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1196846063907479676
 Transform:
   m_ObjectHideFlags: 0
@@ -442,8 +442,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec84739b1b442d04abe179f13a519464, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CutPath
-  width: 0.34
-  height: 0.34
+  diameter: 0.34
   edgeTolerance: 0.025
   depthTolerance: 0.03
   previewCutter: {fileID: 0}
@@ -493,27 +492,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuttingSeamUI
   front:
     canvas: {fileID: 5139189597802985010}
-    cutA: {fileID: 7700000000000000002}
-    cutB: {fileID: 7700000000000000006}
-    marker: {fileID: 7700000000000000010}
   right:
     canvas: {fileID: 7700000000000000015}
-    cutA: {fileID: 7700000000000000021}
-    cutB: {fileID: 7700000000000000025}
-    marker: {fileID: 7700000000000000029}
   back:
     canvas: {fileID: 7700000000000000034}
-    cutA: {fileID: 7700000000000000040}
-    cutB: {fileID: 7700000000000000044}
-    marker: {fileID: 7700000000000000048}
   left:
     canvas: {fileID: 7700000000000000053}
-    cutA: {fileID: 7700000000000000059}
-    cutB: {fileID: 7700000000000000063}
-    marker: {fileID: 7700000000000000067}
   cutter: {fileID: 0}
   visibleDistance: 2
   alwaysVisible: 0
+  lineWidth: 0.005
+  markerDiameter: 0.016
+  surfaceOffset: 0.002
 --- !u!1 &7355534845772501122
 GameObject:
   m_ObjectHideFlags: 0

@@ -2644,7 +2644,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MazeRefresh
   library: {fileID: 11400000, guid: c16d3671fce75094080adac63f54b907, type: 2}
-  refreshInterval: 60
+  refreshInterval: 180
   secondsRemaining: 0
   timerPaused: 0
   entranceAnchor: {fileID: 1848947641}
@@ -8372,15 +8372,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5875236172584209850, guid: ff19a16f8db2a444e96e4149c98f6802, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -38.718
       objectReference: {fileID: 0}
     - target: {fileID: 5875236172584209850, guid: ff19a16f8db2a444e96e4149c98f6802, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 4.486
       objectReference: {fileID: 0}
     - target: {fileID: 5875236172584209850, guid: ff19a16f8db2a444e96e4149c98f6802, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 129.305
       objectReference: {fileID: 0}
     - target: {fileID: 5875236172584209850, guid: ff19a16f8db2a444e96e4149c98f6802, type: 3}
       propertyPath: m_LocalRotation.w
@@ -14063,15 +14063,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2933577733417624058, guid: a86658fd625dc574ca4830f3132dfbb3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -38.34
       objectReference: {fileID: 0}
     - target: {fileID: 2933577733417624058, guid: a86658fd625dc574ca4830f3132dfbb3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 4.219
       objectReference: {fileID: 0}
     - target: {fileID: 2933577733417624058, guid: a86658fd625dc574ca4830f3132dfbb3, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 129.46
       objectReference: {fileID: 0}
     - target: {fileID: 2933577733417624058, guid: a86658fd625dc574ca4830f3132dfbb3, type: 3}
       propertyPath: m_LocalRotation.w
@@ -14104,6 +14104,10 @@ PrefabInstance:
     - target: {fileID: 5613584008921840466, guid: a86658fd625dc574ca4830f3132dfbb3, type: 3}
       propertyPath: m_Name
       value: Bag
+      objectReference: {fileID: 0}
+    - target: {fileID: 5613584008921840466, guid: a86658fd625dc574ca4830f3132dfbb3, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -28342,17 +28346,21 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExplorerReceiver
       objectReference: {fileID: 0}
+    - target: {fileID: 1002267348580961787, guid: 28ac9a656f8dab548a06022f2726a5cc, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2610333049491325526, guid: 28ac9a656f8dab548a06022f2726a5cc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -37.924
       objectReference: {fileID: 0}
     - target: {fileID: 2610333049491325526, guid: 28ac9a656f8dab548a06022f2726a5cc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 4.454
       objectReference: {fileID: 0}
     - target: {fileID: 2610333049491325526, guid: 28ac9a656f8dab548a06022f2726a5cc, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 129.364
       objectReference: {fileID: 0}
     - target: {fileID: 2610333049491325526, guid: 28ac9a656f8dab548a06022f2726a5cc, type: 3}
       propertyPath: m_LocalRotation.w
