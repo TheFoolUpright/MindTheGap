@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using System.Collections.Generic;
 
@@ -12,6 +14,10 @@ public class ResourceContainer : MonoBehaviour
     [Header("Opening Settings")]
     [SerializeField] private float lidSizeMultiplier = 1.03125f;
     [SerializeField] private float lidLift = 0.003f;
+
+    [SerializeField] private bool waitForLidPickup;
+    [SerializeField, Min(0f)] private float liftDuration = 0.2f;
+    [SerializeField] private float liftAngle = 8f;
 
     [Header("Contents")]
     [SerializeField] private XRGrabInteractable[] resources;
@@ -29,7 +35,7 @@ public class ResourceContainer : MonoBehaviour
 
     private readonly List<XRGrabInteractable> spawnedResources = new List<XRGrabInteractable>();
     private bool opened;
-    private float deleteTime;
+    private float deleteTime = float.PositiveInfinity;
     private float releaseDeleteTime = -1f;
     private MazeNetworkState barrelMarkerState;
     private int barrelMarkerGeneration;
@@ -100,18 +106,27 @@ public class ResourceContainer : MonoBehaviour
 
         opened = true;
 
-        // Resize only the horizontal dimensions.
-        Vector3 visualScale = lidVisual.localScale;
-        visualScale.x *= lidSizeMultiplier;
-        visualScale.z *= lidSizeMultiplier;
-        lidVisual.localScale = visualScale;
+        if (waitForLidPickup)
+        {
+            lid.selectExited.AddListener(OnLidReleased);
+            StartCoroutine(RaiseLid(lidBody));
+        }
+        else
+        {
+            // Resize only the horizontal dimensions.
+            Vector3 visualScale = lidVisual.localScale;
+            visualScale.x *= lidSizeMultiplier;
+            visualScale.z *= lidSizeMultiplier;
+            lidVisual.localScale = visualScale;
 
-        // Add a small clearance before enabling physics.
-        lidBody.position += transform.up * lidLift;
+            // Add a small clearance before enabling physics.
+            lidBody.position += transform.up * lidLift;
 
-        lidBody.useGravity = true;
-        lidBody.isKinematic = false;
-        lid.enabled = true;
+            lidBody.useGravity = true;
+            lidBody.isKinematic = false;
+            lid.enabled = true;
+            deleteTime = Time.time + lidLifetime;
+        }
 
         // Stop the UI script before hiding its canvases.
         if (seamUI != null)
@@ -137,9 +152,40 @@ public class ResourceContainer : MonoBehaviour
 
         spawnedResources.Clear();
 
-        deleteTime = Time.time + lidLifetime;
-        deleteTime = Time.time + lidLifetime;
         RemoveBarrelMarker();
+    }
+
+    private IEnumerator RaiseLid(Rigidbody body)
+    {
+        body.isKinematic = true;
+        Vector3 start = body.position;
+        Vector3 end = start + transform.up * lidLift;
+        Quaternion startRotation = body.rotation;
+        Quaternion endRotation = Quaternion.AngleAxis(liftAngle, transform.right) * startRotation;
+        float elapsed = 0f;
+        while (elapsed < liftDuration)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / liftDuration);
+            body.position = Vector3.Lerp(start, end, t);
+            body.rotation = Quaternion.Slerp(startRotation, endRotation, t);
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+        body.position = end;
+        body.rotation = endRotation;
+        lid.enabled = true;
+    }
+
+    private void OnLidReleased(SelectExitEventArgs args)
+    {
+        if (lid == null || lid.isSelected)
+            return;
+
+        Rigidbody body = lid.GetComponent<Rigidbody>();
+        body.isKinematic = false;
+        body.useGravity = true;
+        deleteTime = Time.time + lidLifetime;
+        releaseDeleteTime = -1f;
     }
 
     private static void ReleaseResource(XRGrabInteractable resource)
@@ -180,6 +226,9 @@ public class ResourceContainer : MonoBehaviour
     private void OnDestroy()
     {
         RemoveBarrelMarker();
+
+        if (lid != null && waitForLidPickup)
+            lid.selectExited.RemoveListener(OnLidReleased);
 
         // Also remove a detached or held lid when its crate is destroyed.
         if (opened && lid != null)

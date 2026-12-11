@@ -145,8 +145,11 @@ MonoBehaviour:
   lid: {fileID: 9195447742132159475}
   lidVisual: {fileID: 5737644023798478642}
   lidCollider: {fileID: 5543954504986001030}
-  lidSizeMultiplier: 1.03125
-  lidLift: 0.003
+  lidSizeMultiplier: 1
+  lidLift: 0.04
+  waitForLidPickup: 1
+  liftDuration: 0.2
+  liftAngle: 8
   resources:
   - {fileID: 0}
   - {fileID: 0}
@@ -358,9 +361,9 @@ MeshCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 5
-  m_Convex: 0
+  m_Convex: 1
   m_CookingOptions: 30
-  m_Mesh: {fileID: 0}
+  m_Mesh: {fileID: 3218432173035946013, guid: bc9218a71a85f6043a8998dc228c741e, type: 3}
 --- !u!1 &6529493488275026525
 GameObject:
   m_ObjectHideFlags: 0
@@ -1049,7 +1052,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
   m_InteractionManager: {fileID: 0}
   m_Colliders:
-  - {fileID: 0}
+  - {fileID: 5543954504986001030}
   m_InteractionLayers:
     m_Bits: 1
   m_DistanceCalculationMode: 1
