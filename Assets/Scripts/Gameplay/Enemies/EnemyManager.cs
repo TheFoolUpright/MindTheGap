@@ -27,6 +27,13 @@ public class EnemyManager : MonoBehaviour
     [SerializeField, Min(0f)] private float lureWaitSeconds = 5f;
     [SerializeField, Min(0f)] private float chasePauseSeconds = 2f;
 
+    [Header("Movement Audio")]
+    [SerializeField] private AudioSource movementAudio;
+
+    private const float AudibleMovementSpeed = 0.1f;
+    private const float MovementAudioFadeSeconds = 0.15f;
+    private float movementVolume;
+
     private readonly LuredState lured = new LuredState();
     private readonly ChasePauseState chasePause = new ChasePauseState();
     private readonly SearchLastSeenState searching = new SearchLastSeenState();
@@ -54,6 +61,8 @@ public class EnemyManager : MonoBehaviour
         patrol = GetComponent<EnemyPatrol>();
         patrolSpeed = agent.speed;
         chasePath = new NavMeshPath();
+        if (movementAudio != null)
+            movementVolume = movementAudio.volume;
     }
 
     public void Initialize(MazeLayoutData layout, Transform layoutRoot)
@@ -73,6 +82,36 @@ public class EnemyManager : MonoBehaviour
     {
         if (active != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
             active.Tick(this);
+    }
+
+    private void LateUpdate()
+    {
+        if (movementAudio == null || !movementAudio.isActiveAndEnabled || movementAudio.clip == null)
+            return;
+
+        bool moving = active != null && agent.isActiveAndEnabled && agent.isOnNavMesh &&
+            !agent.isStopped && agent.velocity.sqrMagnitude > AudibleMovementSpeed * AudibleMovementSpeed;
+
+        if (moving && !movementAudio.isPlaying)
+        {
+            movementAudio.volume = 0f;
+            movementAudio.Play();
+        }
+
+        movementAudio.volume = Mathf.MoveTowards(
+            movementAudio.volume, moving ? movementVolume : 0f,
+            movementVolume * Time.deltaTime / MovementAudioFadeSeconds);
+        if (!moving && movementAudio.isPlaying && movementAudio.volume <= 0f)
+            movementAudio.Stop();
+    }
+
+    private void OnDisable()
+    {
+        if (movementAudio != null)
+        {
+            movementAudio.Stop();
+            movementAudio.volume = 0f;
+        }
     }
 
     private void Enter(BehaviourState next)

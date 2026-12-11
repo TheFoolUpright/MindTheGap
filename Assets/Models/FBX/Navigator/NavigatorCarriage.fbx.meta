@@ -19,6 +19,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: receiver_colormap.png
     second: {fileID: 2100000, guid: 047362b752cd452131657c06d79ed72c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: glass.png
+    second: {fileID: 2100000, guid: 3986a0d4dd3640219817a018b74df864, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -19,6 +19,8 @@ public sealed class MetroTunnelFog : MonoBehaviour
     [Header("Cabin Fog")]
     [SerializeField] private BoxCollider cabinExclusion;
     [SerializeField] private CarriageDoorController cabinPower;
+    [Tooltip("Use synchronized furnace progress for the Navigator cabin.")]
+    [SerializeField] private bool useNetworkCabinPower;
     [SerializeField] private Color cabinFogColor = new(0.082f, 0.098f, 0.12f);
     [SerializeField, Min(0f)] private float cabinDensity = 0.32f;
     [Tooltip("Cabin fog density after the first furnace burn, before the train is fully charged.")]
@@ -49,11 +51,7 @@ public sealed class MetroTunnelFog : MonoBehaviour
         bool excludeCabin = cabinExclusion != null && cabinExclusion.enabled &&
             cabinExclusion.gameObject.activeInHierarchy;
         Bounds cabin = excludeCabin ? cabinExclusion.bounds : default;
-        float activeCabinDensity = 0f;
-        if (excludeCabin && cabinPower != null && !cabinPower.IsCabinFullyCharged)
-            activeCabinDensity = cabinPower.IsCabinPowered
-                ? Mathf.Min(poweredCabinDensity, cabinDensity)
-                : cabinDensity;
+        float activeCabinDensity = excludeCabin ? GetCabinDensity() : 0f;
 
         Vector3 viewer = camera.transform.position;
         // Keep the passage between the fog regions in view from either side.
@@ -79,4 +77,20 @@ public sealed class MetroTunnelFog : MonoBehaviour
             cabinClearDistance, 0f, 0f));
         return true;
     }
+
+    private float GetCabinDensity()
+    {
+        if (cabinPower != null)
+            return cabinPower.IsCabinFullyCharged ? 0f : DensityForPower(cabinPower.IsCabinPowered);
+
+        if (!useNetworkCabinPower)
+            return 0f;
+
+        FurnaceNetworkState network = FurnaceNetworkState.Instance;
+        FurnaceState state = network != null && network.IsSpawned ? network.CurrentState : default;
+        return state.GoalsMet ? 0f : DensityForPower(state.totalCubes + state.totalPyramids >= 1);
+    }
+
+    private float DensityForPower(bool powered) =>
+        powered ? Mathf.Min(poweredCabinDensity, cabinDensity) : cabinDensity;
 }
