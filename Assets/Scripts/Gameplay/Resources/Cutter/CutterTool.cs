@@ -108,7 +108,7 @@ public class CutterTool : MonoBehaviour
 
         cutSparks.transform.SetPositionAndRotation(
             contactPoint, Quaternion.FromToRotation(Vector3.forward, outward));
-        cutSparks.Emit(3);
+        cutSparks.Emit(15);
     }
 
     private void OnDisable()

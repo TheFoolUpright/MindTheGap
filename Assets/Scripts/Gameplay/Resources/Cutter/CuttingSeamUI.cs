@@ -1,52 +1,33 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(CutPath), typeof(CuttingProgress))]
 public class CuttingSeamUI : MonoBehaviour
 {
-    // Keep the existing prefab references so the old rectangular canvases stay hidden.
-    [System.Serializable]
-    private class SideUI { public Canvas canvas; }
-    [SerializeField, HideInInspector] private SideUI front, right, back, left;
+    [SerializeField] private Canvas seamCanvas;
+    [SerializeField] private Image cutArc;
+    [SerializeField] private Image marker;
+    [SerializeField] private Color readyColor = Color.cyan;
     [SerializeField] private CutterTool cutter;
     [SerializeField] private float visibleDistance = 2f;
     [SerializeField] private bool alwaysVisible;
-    [SerializeField, Min(0.001f)] private float lineWidth = 0.005f;
-    [SerializeField, Min(0.001f)] private float markerDiameter = 0.016f;
-    [SerializeField, Min(0f)] private float surfaceOffset = 0.002f;
 
     private CutPath path;
     private CuttingProgress progress;
-    private Canvas ringCanvas;
-    private RectTransform canvasRect;
-    private CircularCutGraphic ring;
+    private Color idleColor;
 
     private void Awake()
     {
         path = GetComponent<CutPath>();
         progress = GetComponent<CuttingProgress>();
-        foreach (SideUI side in new[] { front, right, back, left })
+        if (seamCanvas == null || marker == null || cutArc == null)
         {
-            if (side != null && side.canvas != null)
-                side.canvas.gameObject.SetActive(false);
+            Debug.LogWarning("Assign the cutting canvas, arc and marker on this crate.", this);
+            enabled = false;
+            return;
         }
-
-        GameObject surface = new GameObject("Circular Seam Canvas", typeof(RectTransform), typeof(Canvas));
-        surface.layer = gameObject.layer;
-        canvasRect = (RectTransform)surface.transform;
-        canvasRect.SetParent(transform, false);
-        ringCanvas = surface.GetComponent<Canvas>();
-        ringCanvas.renderMode = RenderMode.WorldSpace;
-        ringCanvas.enabled = false;
-
-        GameObject drawing = new GameObject("Circular Seam", typeof(RectTransform),
-            typeof(CanvasRenderer), typeof(CircularCutGraphic));
-        drawing.layer = gameObject.layer;
-        ring = drawing.GetComponent<CircularCutGraphic>();
-        ring.rectTransform.SetParent(canvasRect, false);
-        ring.rectTransform.anchorMin = Vector2.zero;
-        ring.rectTransform.anchorMax = Vector2.one;
-        ring.rectTransform.sizeDelta = Vector2.zero;
-        ring.raycastTarget = false;
+        idleColor = marker.color;
+        seamCanvas.enabled = false;
     }
 
     private void LateUpdate()
@@ -54,30 +35,33 @@ public class CuttingSeamUI : MonoBehaviour
         CutterTool active = cutter;
         if (active == null)
             active = progress.Cutter;
-        bool show = !progress.IsCompleted && (alwaysVisible || (active != null && active.IsHeldByHand &&
-            (active.transform.position - transform.position).sqrMagnitude <= visibleDistance * visibleDistance));
-        ringCanvas.enabled = show;
-        if (!show)
+
+        bool nearby = active != null && active.IsHeldByHand &&
+            (active.transform.position - transform.position).sqrMagnitude <= visibleDistance * visibleDistance;
+        seamCanvas.enabled = !progress.IsCompleted && (alwaysVisible || nearby);
+        if (!seamCanvas.enabled || path.Radius <= 0f)
             return;
 
-        float radius = path.Radius;
-        if (radius <= 0f)
+        float start = progress.StartDistance / path.Radius;
+        cutArc.rectTransform.localRotation = Quaternion.Euler(0f, 0f, start * Mathf.Rad2Deg);
+        cutArc.fillClockwise = progress.Direction < 0;
+        cutArc.fillAmount = progress.Progress;
+
+        marker.enabled = progress.HasStarted;
+        if (!marker.enabled)
             return;
-        // Render vertex coordinates in metres, including on scaled crate instances.
-        Vector3 scale = transform.lossyScale;
-        canvasRect.localScale = new Vector3(1f / Mathf.Max(Mathf.Abs(scale.x), 0.00001f),
-            1f / Mathf.Max(Mathf.Abs(scale.y), 0.00001f), 1f);
-        canvasRect.position = transform.position - surfaceOffset * transform.forward;
-        float extent = 2f * radius + Mathf.Max(markerDiameter, lineWidth);
-        canvasRect.sizeDelta = new Vector2(extent, extent);
-        ring.SetStroke(radius, lineWidth, markerDiameter, progress.StartDistance / radius,
-            progress.Direction * progress.Progress * 2f * Mathf.PI,
-            progress.HasStarted, progress.CanHighlightMarker());
+
+        float endDistance = progress.StartDistance + progress.Direction * progress.Progress * path.GetLength();
+        Vector3 offset = path.GetPointAtDistance(endDistance) - path.transform.position;
+        marker.rectTransform.position = seamCanvas.transform.position + offset;
+        marker.color = idleColor;
+        if (progress.CanHighlightMarker())
+            marker.color = readyColor;
     }
 
     private void OnDisable()
     {
-        if (ringCanvas != null)
-            ringCanvas.enabled = false;
+        if (seamCanvas != null)
+            seamCanvas.enabled = false;
     }
 }
