@@ -29,6 +29,10 @@ public class CuttingProgress : MonoBehaviour
     private bool started;
     private bool tracking;
 
+    // Spacing in metres along the accepted cut, including swept samples.
+    private const float SparkSpacing = 0.015f;
+    private float nextSparkLength;
+
     private float startDistance;
     private Pose previousPose;
     private uint previousActivation;
@@ -143,7 +147,7 @@ public class CuttingProgress : MonoBehaviour
 
     private void ProcessPose(Pose pose)
     {
-        if (!path.TryGetToolContact(cutter, pose, out _, out float distance))
+        if (!path.TryGetToolContact(cutter, pose, out Vector3 contactPoint, out float distance))
         {
             tracking = false;
             return;
@@ -199,6 +203,11 @@ public class CuttingProgress : MonoBehaviour
         }
 
         cutLength = Mathf.Min(cutLength + advance, length);
+        if (cutLength >= nextSparkLength)
+        {
+            cutter.EmitCutSparks(contactPoint, -path.transform.forward);
+            nextSparkLength = cutLength + SparkSpacing;
+        }
 
         if (length - cutLength <= 0.00001f)
         {
