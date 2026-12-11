@@ -26,6 +26,7 @@ Shader "MindTheGap/Navigator Map Glitch"
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
+            #include "Include/NavigatorCRTOptics.cginc"
 
             struct Attributes
             {
@@ -63,28 +64,62 @@ Shader "MindTheGap/Navigator Map Glitch"
                 return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
             }
 
+            float RowNoise(float row, float tick)
+            {
+                float first = floor(row);
+                float blend = smoothstep(0.0, 1.0, frac(row));
+                return lerp(Hash(float2(first, tick)), Hash(float2(first + 1.0, tick)), blend);
+            }
+
+            half3 SignalPattern(float2 uv, float tick)
+            {
+                float row = floor(uv.y * 29.0);
+                float rowNoise = Hash(float2(row, tick));
+                float start = Hash(float2(row + 11.0, tick + 5.0)) * 0.64;
+                float end = min(1.0, start + 0.19 + rowNoise * 0.70);
+                float bar = step(0.55, rowNoise) * step(start, uv.x) * step(uv.x, end);
+                half3 bandColor = lerp(_Cyan.rgb, _Magenta.rgb, step(0.73, rowNoise));
+                return _Purple.rgb * (0.10 + rowNoise * 0.12) + bandColor * bar * 0.67;
+            }
+
             fixed4 Frag(Varyings input) : SV_Target
             {
-                float2 uv = input.uv;
-                float tick = floor(_Signal.x * 17.0);
-                float row = floor(uv.y * 34.0);
-                float rowNoise = Hash(float2(row, tick));
-                float bandStart = Hash(float2(row + 11.0, tick + 5.0)) * 0.72;
-                float bandEnd = bandStart + 0.18 + rowNoise * 0.72;
-                float distortedX = frac(uv.x + (rowNoise - 0.5) * 0.37 * _Signal.y);
-                float bar = step(0.79 - _Signal.y * 0.32, rowNoise)
-                    * step(bandStart, distortedX) * step(distortedX, bandEnd);
-                float scan = 1.0 - smoothstep(0.005, 0.13, abs(uv.y - frac(_Signal.x * 1.8)));
-                float grain = Hash(floor(uv * float2(320.0, 180.0)) + tick);
-                float stripe = 1.0 - step(0.35, frac(uv.y * 158.0));
-                float block = Hash(float2(floor(distortedX * 25.0), floor(uv.y * 46.0)) + tick);
-                float edge = smoothstep(0.68, 0.98, frac(uv.y * 34.0 + distortedX * 0.06));
-                float3 split = lerp(_Cyan.rgb, _Magenta.rgb, edge);
-                float3 color = lerp(_Purple.rgb * 0.13, _Magenta.rgb * 0.23, rowNoise);
-                color += split * bar * (0.32 + stripe * 0.24 + edge * 0.28) * _Signal.y;
-                color += _Cyan.rgb * scan * (0.13 + stripe * 0.15);
-                color += _Purple.rgb * (step(0.88, block) * 0.13 + grain * 0.09);
-                color *= 0.80 + 0.20 * stripe;
+                float time = _Signal.x;
+                float strength = _Signal.y;
+                float2 uv = NavigatorCRTDeflect(input.uv, 0.045 + 0.035 * strength);
+                float tube = NavigatorCRTGlassMask(uv);
+
+                // Analog tearing combines a rolling wave with irregular horizontal displacement.
+                float analogTick = floor(time * 21.0);
+                float tear = (RowNoise(uv.y * 18.0, analogTick) - 0.5) * 0.30;
+                float rollDistance = abs(frac(uv.y - time * 1.45 + 0.5) - 0.5);
+                float roll = 1.0 - smoothstep(0.006, 0.064, rollDistance);
+                tear += roll * 0.14;
+
+                // Digital corruption alternates between wide dropped blocks and short displaced strips.
+                float digitalTick = floor(time * 27.0);
+                float2 block = floor(uv * float2(12.0, 21.0));
+                float blockNoise = Hash(block + float2(digitalTick * 3.0, digitalTick));
+                float corrupt = step(0.88 - strength * 0.18, blockNoise);
+                float shift = (Hash(block + digitalTick + 27.0) - 0.5) * corrupt * 0.48;
+                float2 signalUV = float2(frac(uv.x + (tear + shift) * strength), uv.y);
+
+                // Sample the interference at separate offsets for each colour channel.
+                float split = strength * (0.012 + abs(tear) * 0.16 + corrupt * 0.025);
+                half3 red = SignalPattern(float2(frac(signalUV.x + split), signalUV.y), analogTick);
+                half3 centre = SignalPattern(signalUV, analogTick);
+                half3 blue = SignalPattern(float2(frac(signalUV.x - split), signalUV.y), analogTick);
+                half3 color = half3(red.r, centre.g, blue.b);
+                color *= lerp(1.0, lerp(0.22, 1.4, step(0.81, blockNoise)), corrupt * strength);
+
+                float grain = Hash(floor(uv * float2(320.0, 200.0)) + digitalTick);
+                float row = uv.y * 146.0 - time * 1.7;
+                float scan = (0.5 + 0.5 * cos(row * 6.2831853)) * (1.0 - smoothstep(0.25, 0.6, fwidth(row)));
+                color += (grain - 0.42) * (0.07 + 0.13 * strength);
+                color += (_Cyan.rgb * 0.12 + _Purple.rgb * 0.06) * roll * strength;
+                color *= 1.0 - scan * 0.28;
+                float2 centred = input.uv * 2.0 - 1.0;
+                color *= (1.0 - 0.34 * smoothstep(0.39, 1.56, dot(centred, centred))) * tube;
                 float opacity = _Signal.z;
 
                 #ifdef UNITY_UI_CLIP_RECT

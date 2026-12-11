@@ -61,8 +61,9 @@ public class NavigatorMazeController : MonoBehaviour
 
     private void OnEnable()
     {
-        // Covers the placeholder map until the host's layout arrives.
-        ShowOverlay();
+        // Keep map interactions locked while the first layout is loading.
+        IsRefreshing = true;
+        HideOverlay();
         connectRoutine = StartCoroutine(ConnectWhenReady());
     }
 
@@ -205,18 +206,20 @@ public class NavigatorMazeController : MonoBehaviour
             this
         );
 
-        // Keep the overlay readable, including the reveal when the new map is ready.
-        float revealSeconds = glitch != null && glitch.IsRunning ? NavigatorMapGlitch.RevealSeconds : 0f;
-        float remaining =
-            minimumOverlaySeconds - (Time.unscaledTime - overlayShownAt) - revealSeconds;
-
-        if (remaining > 0f)
-            yield return new WaitForSecondsRealtime(remaining);
-
-        if (IsReadyToReveal(snapshot.Generation) && revealSeconds > 0f)
+        if (overlayGeneration == snapshot.Generation)
         {
-            glitch.Reveal();
-            yield return new WaitForSecondsRealtime(revealSeconds);
+            // Only a shift of an existing map has an overlay to hold and reveal.
+            float revealSeconds = glitch != null && glitch.IsRunning ? NavigatorMapGlitch.RevealSeconds : 0f;
+            float remaining = minimumOverlaySeconds - (Time.unscaledTime - overlayShownAt) - revealSeconds;
+
+            if (remaining > 0f)
+                yield return new WaitForSecondsRealtime(remaining);
+
+            if (IsReadyToReveal(snapshot.Generation) && revealSeconds > 0f)
+            {
+                glitch.Reveal();
+                yield return new WaitForSecondsRealtime(revealSeconds);
+            }
         }
 
         if (IsReadyToReveal(snapshot.Generation))
@@ -235,17 +238,20 @@ public class NavigatorMazeController : MonoBehaviour
     private void BeginShift(int generation)
     {
         IsRefreshing = true;
-        ShowOverlay();
         if (overlayGeneration == generation)
             return;
 
         #if UNITY_EDITOR
         CancelPreview();
         #endif
+
+        if (AppliedGeneration == 0)
+            return;
+
+        ShowOverlay();
         overlayGeneration = generation;
         overlayShownAt = Time.unscaledTime;
-        if (AppliedGeneration > 0 && glitch != null)
-            glitch.Begin(mapContent.Find(MapInstanceName) as RectTransform);
+        glitch?.Begin(mapContent.Find(MapInstanceName) as RectTransform);
     }
 
     private void SwapMap(MazePrefabEntry entry)
@@ -357,9 +363,6 @@ public class NavigatorMazeController : MonoBehaviour
         if (shiftingLabel != null)
             shiftingLabel.enabled = showShiftingLabel;
 
-        if (!shiftingOverlay.activeSelf)
-            overlayShownAt = Time.unscaledTime;
-
         shiftingOverlay.transform.SetAsLastSibling();
         shiftingOverlay.SetActive(true);
     }
@@ -426,15 +429,12 @@ public class NavigatorMazeController : MonoBehaviour
 
     private IEnumerator PlayGlitchPreview()
     {
-        bool wasVisible = shiftingOverlay != null && shiftingOverlay.activeSelf;
         ShowOverlay();
         glitch?.Begin(mapContent != null ? mapContent.Find(MapInstanceName) as RectTransform : null);
         yield return new WaitForSecondsRealtime(Mathf.Max(0.35f, minimumOverlaySeconds - NavigatorMapGlitch.RevealSeconds));
         glitch?.Reveal();
         yield return new WaitForSecondsRealtime(NavigatorMapGlitch.RevealSeconds);
-        glitch?.Stop();
-        if (!wasVisible)
-            HideOverlay();
+        HideOverlay();
         previewRoutine = null;
     }
 
@@ -445,7 +445,7 @@ public class NavigatorMazeController : MonoBehaviour
 
         StopCoroutine(previewRoutine);
         previewRoutine = null;
-        glitch?.Stop();
+        HideOverlay();
     }
     #endif
 

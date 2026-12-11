@@ -111,7 +111,7 @@ public sealed class ExplorerCaptureTarget : MonoBehaviour
             float progress = Mathf.Clamp01(
                 (Time.unscaledTime - startedAt) / ExplorerTransitionPresentation.TransitionSeconds);
             presentation.SetCaptureProgress(progress);
-            // Present the fully white frame before moving the rig.
+            // Present the fully covered frame before moving the rig.
             yield return null;
             if (progress >= 1f)
                 break;

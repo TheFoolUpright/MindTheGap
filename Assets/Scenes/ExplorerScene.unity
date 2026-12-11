@@ -2773,8 +2773,11 @@ MonoBehaviour:
   tintIntensity: 0.75
   tintInnerRadius: 0.2
   tintOuterRadius: 0.9
-  fisheyeIntensity: 0.4
-  fisheyeRadius: 0.95
+  wispIntensity: 0.52
+  wispStartSpeed: 0.2
+  wispEndSpeed: 1.15
+  curlStrength: 0.085
+  captureFadeColor: {r: 0.6156863, g: 0.1372549, b: 0.2509804, a: 1}
   scrubPreview: 0
   previewProgress: 0
 --- !u!114 &121743385
