@@ -498,7 +498,7 @@ MonoBehaviour:
   seamCanvas: {fileID: 5139189597802985010}
   cutArc: {fileID: 7700000000000000004}
   marker: {fileID: 7700000000000000012}
-  readyColor: {r: 0, g: 1, b: 1, a: 1}
+  readyColor: {r: 1, g: 0.5882353, b: 0.21960786, a: 1}
   cutter: {fileID: 0}
   visibleDistance: 2
   alwaysVisible: 0
@@ -650,7 +650,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 1, b: 0, a: 1}
+  m_Color: {r: 0.94117653, g: 0.3803922, b: 0.08627451, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -800,7 +800,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Color: {r: 0.6156863, g: 0.13725491, b: 0.2509804, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
