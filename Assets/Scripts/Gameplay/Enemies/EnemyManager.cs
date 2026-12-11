@@ -29,10 +29,11 @@ public class EnemyManager : MonoBehaviour
 
     [Header("Movement Audio")]
     [SerializeField] private AudioSource movementAudio;
+    [SerializeField] private AudioClip staticFill;
+    [SerializeField, Range(0f, 1f)] private float staticFillChance = 0.6f;
 
-    private const float AudibleMovementSpeed = 0.1f;
-    private const float MovementAudioFadeSeconds = 0.15f;
-    private float movementVolume;
+    private AudioClip regularStatic;
+    private float normalStaticPitch;
 
     private readonly LuredState lured = new LuredState();
     private readonly ChasePauseState chasePause = new ChasePauseState();
@@ -62,7 +63,11 @@ public class EnemyManager : MonoBehaviour
         patrolSpeed = agent.speed;
         chasePath = new NavMeshPath();
         if (movementAudio != null)
-            movementVolume = movementAudio.volume;
+        {
+            regularStatic = movementAudio.clip;
+            normalStaticPitch = movementAudio.pitch;
+            movementAudio.loop = false;
+        }
     }
 
     public void Initialize(MazeLayoutData layout, Transform layoutRoot)
@@ -86,32 +91,34 @@ public class EnemyManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (movementAudio == null || !movementAudio.isActiveAndEnabled || movementAudio.clip == null)
+        if (movementAudio == null || !movementAudio.isActiveAndEnabled)
             return;
 
-        bool moving = active != null && agent.isActiveAndEnabled && agent.isOnNavMesh &&
-            !agent.isStopped && agent.velocity.sqrMagnitude > AudibleMovementSpeed * AudibleMovementSpeed;
-
-        if (moving && !movementAudio.isPlaying)
+        if (active == null || currentState == State.SpawnHold || currentState == State.Detection)
         {
-            movementAudio.volume = 0f;
-            movementAudio.Play();
+            if (movementAudio.isPlaying)
+                movementAudio.Stop();
+            return;
         }
 
-        movementAudio.volume = Mathf.MoveTowards(
-            movementAudio.volume, moving ? movementVolume : 0f,
-            movementVolume * Time.deltaTime / MovementAudioFadeSeconds);
-        if (!moving && movementAudio.isPlaying && movementAudio.volume <= 0f)
-            movementAudio.Stop();
+        movementAudio.pitch = currentState == State.Chase ? 2f * normalStaticPitch : normalStaticPitch;
+        if (movementAudio.isPlaying)
+            return;
+
+        AudioClip nextClip = staticFill != null && (regularStatic == null || Random.value < staticFillChance)
+            ? staticFill
+            : regularStatic;
+        if (nextClip != null)
+        {
+            movementAudio.clip = nextClip;
+            movementAudio.Play();
+        }
     }
 
     private void OnDisable()
     {
         if (movementAudio != null)
-        {
             movementAudio.Stop();
-            movementAudio.volume = 0f;
-        }
     }
 
     private void Enter(BehaviourState next)

@@ -197,6 +197,8 @@ MonoBehaviour:
   lureWaitSeconds: 5
   chasePauseSeconds: 2
   movementAudio: {fileID: 7681702202049883565}
+  staticFill: {fileID: 8300000, guid: b278fbb8570c1b641b1dbf3ade968810, type: 3}
+  staticFillChance: 0.6
 --- !u!114 &3816520004495288499
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -224,7 +226,7 @@ AudioSource:
   m_PlayOnAwake: 0
   m_Volume: 0.6
   m_Pitch: 1
-  Loop: 1
+  Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
