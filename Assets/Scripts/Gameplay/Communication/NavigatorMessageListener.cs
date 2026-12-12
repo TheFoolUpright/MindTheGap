@@ -66,6 +66,9 @@ public class NavigatorMessageListener : MonoBehaviour
     // Called by Ardity for each newline-terminated Arduino message.
     private void OnMessageArrived(string message)
     {
+        if (InGamePauseMenu.IsOpen)
+            return;
+
         string[] fields = message.Trim().Split('|');
         if ((fields.Length == 3 || fields.Length == 4) && fields[0] == "STATE" &&
             int.TryParse(fields[1], out int switchMask) && switchMask >= 0 && switchMask < (1 << SwitchCount) &&

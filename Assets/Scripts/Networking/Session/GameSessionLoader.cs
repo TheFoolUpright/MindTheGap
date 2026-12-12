@@ -17,6 +17,24 @@ public class GameSessionLoader : MonoBehaviour
     [SerializeField] private bool showDebugUI = false;
 #endif
 
+    private GameSessionConnection sessionConnection;
+
+    private void Awake()
+    {
+        NetworkManager net = NetworkManager.Singleton;
+        if (net == null)
+            return;
+
+        if (net.TryGetComponent(out sessionConnection))
+            sessionConnection.BeginGame();
+
+        // A rejoining Navigator syncs GameSession, then loads its own role scene locally.
+        // Keep the Explorer's additively loaded scene out of that synchronization.
+        if (net.IsHost)
+            net.SceneManager.VerifySceneBeforeLoading = (_, sceneName, _) =>
+                sceneName != explorerScene && sceneName != navigatorScene;
+    }
+
     private IEnumerator Start()
     {
         NetworkManager net = NetworkManager.Singleton;
@@ -31,12 +49,12 @@ public class GameSessionLoader : MonoBehaviour
 
         // Wait until Netcode considers this instance
         // connected before deciding which scene to load.
-        while (!net.IsConnectedClient)
+        while (net != null && !net.IsConnectedClient)
         {
             yield return null;
         }
 
-        if (sceneLoadingStarted)
+        if (net == null || sceneLoadingStarted || (sessionConnection != null && sessionConnection.IsLeaving))
             yield break;
 
         sceneLoadingStarted = true;
@@ -68,6 +86,9 @@ public class GameSessionLoader : MonoBehaviour
 
         yield return operation;
 
+        if (net == null || !net.IsConnectedClient || (sessionConnection != null && sessionConnection.IsLeaving))
+            yield break;
+
         loadedRoleScene = targetScene;
 
         Debug.Log(
@@ -75,14 +96,15 @@ public class GameSessionLoader : MonoBehaviour
         );
 
         // Wait for the shared GameSessionState to be available.
-        while (GameSessionState.Instance == null ||
-               !GameSessionState.Instance.IsSpawned)
+        while (net != null && net.IsConnectedClient &&
+               (GameSessionState.Instance == null || !GameSessionState.Instance.IsSpawned))
         {
             yield return null;
         }
 
         // Tell the host our role scene has finished loading.
-        GameSessionState.Instance.ReportLocalRoleSceneLoaded();
+        if (net != null && net.IsConnectedClient)
+            GameSessionState.Instance.ReportLocalRoleSceneLoaded();
 
     }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

@@ -79,15 +79,15 @@ public class ExplorerLight : MazeLight
         {
             PlayStartup();
         }
-
-        if (disco != null && disco.isActiveAndEnabled)
-            disco.HandleLightStateChanged(current);
         else if (previous == MazeLightState.On)
         {
             StopPresentation();
             if (current == MazeLightState.Off && switchAudio != null && switchOffClip != null)
                 switchAudio.PlayOneShot(switchOffClip);
         }
+
+        if (disco != null && disco.isActiveAndEnabled)
+            disco.HandleLightStateChanged(current);
     }
 
     private void PlayStartup()

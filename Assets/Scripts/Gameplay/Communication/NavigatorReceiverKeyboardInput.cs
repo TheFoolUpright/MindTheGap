@@ -24,6 +24,9 @@ public class NavigatorReceiverKeyboardInput : MonoBehaviour
 
     private void Update()
     {
+        if (InGamePauseMenu.IsOpen)
+            return;
+
         ReceiverNetworkState receiverNetwork = ReceiverNetworkState.Instance;
 
         // Same rule as the old buttons: Navigator client only.

@@ -49,7 +49,7 @@ public class ReceiverQuestionButton : MonoBehaviour
 
     private void OnActivated(ActivateEventArgs args)
     {
-        if (Time.time < nextAllowedTime)
+        if (InGamePauseMenu.IsOpen || Time.time < nextAllowedTime)
             return;
 
         nextAllowedTime = Time.time + cooldown;

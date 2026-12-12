@@ -69,6 +69,7 @@ public class GameSessionState : NetworkBehaviour
 
         // Listen for future updates.
         snapshot.OnValueChanged += HandlePhaseChanged;
+        RememberFinishedSession(Phase);
 
         Debug.Log(
             $"GameSessionState spawned. " +
@@ -100,11 +101,18 @@ public class GameSessionState : NetworkBehaviour
         GameSessionSnapshot previous,
         GameSessionSnapshot current)
     {
+        RememberFinishedSession(current.Phase);
         Debug.Log(
             $"Game phase changed: {previous.Phase} -> {current.Phase}"
         );
 
         OnPhaseChanged?.Invoke(current.Phase);
+    }
+
+    private void RememberFinishedSession(GamePhase phase)
+    {
+        if (phase == GamePhase.Finished && NetworkManager.TryGetComponent(out GameSessionConnection connection))
+            connection.MarkFinished();
     }
 
     // Only the Explorer host can change this state.

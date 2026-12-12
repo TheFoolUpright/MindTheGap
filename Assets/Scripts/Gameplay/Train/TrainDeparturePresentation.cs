@@ -46,6 +46,7 @@ public sealed class TrainDeparturePresentation : MonoBehaviour
         }
 
         GameSessionState session = GameSessionState.Instance;
+        InGamePauseMenu.CloseForCredits();
         Camera camera = Camera.main;
         while (camera == null)
         {
@@ -105,6 +106,12 @@ public sealed class TrainDeparturePresentation : MonoBehaviour
             yield return null;
 
         NetworkManager network = NetworkManager.Singleton;
+        if (network != null && network.TryGetComponent(out GameSessionConnection connection))
+        {
+            connection.ExitToMainMenu();
+            yield break;
+        }
+
         if (network != null && network.IsListening && !network.ShutdownInProgress)
             network.Shutdown();
         while (network != null && (network.IsListening || network.ShutdownInProgress))

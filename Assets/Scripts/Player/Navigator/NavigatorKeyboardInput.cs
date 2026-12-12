@@ -9,6 +9,9 @@ public class NavigatorKeyboardInput : MonoBehaviour
 
     private void Update()
     {
+        if (InGamePauseMenu.IsOpen)
+            return;
+
         Keyboard keyboard = Keyboard.current;
 
         if (keyboard == null)

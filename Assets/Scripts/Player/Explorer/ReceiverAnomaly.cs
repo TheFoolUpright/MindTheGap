@@ -54,13 +54,13 @@ public sealed class ReceiverAnomaly : MonoBehaviour
     [SerializeField, Min(0f)] private float readingDwell = 0.2f;
 
     [Header("Intensity")]
-    [SerializeField] private Intensity low = new(0.4f, 1, 2, 3f, 24f, 0.06f, 0.004f);
-    [SerializeField] private Intensity medium = new(0.6f, 3, 4, 4f, 33f, 0.13f, 0.009f);
-    [SerializeField] private Intensity high = new(0.9f, 5, 7, 5f, 42f, 0.2f, 0.017f);
+    [SerializeField] private Intensity low = new(0.4f, 2, 3, 6f, 48f, 0.10f, 0.013f);
+    [SerializeField] private Intensity medium = new(0.6f, 4, 6, 8f, 66f, 0.18f, 0.023f);
+    [SerializeField] private Intensity high = new(0.9f, 7, 10, 10f, 84f, 0.27f, 0.034f);
 
     [Header("Orbit")]
     [SerializeField, Min(0.4f)] private float radius = 0.85f;
-    [SerializeField, Min(0.05f)] private float symbolSize = 0.19f;
+    [SerializeField, Min(0.05f)] private float symbolSize = 0.27f;
     [SerializeField, Min(0f)] private float waveCyclesPerSecond = 0.62f;
     [SerializeField] private Color outlineColor = new Color32(255, 243, 214, 255);
     [SerializeField] private Color[] fringePalette =
@@ -290,10 +290,11 @@ public sealed class ReceiverAnomaly : MonoBehaviour
             alpha *= 1f - Mathf.SmoothStep(0f, 1f, (Time.unscaledTime - releasedAt) / ReleaseFadeSeconds);
 
         Vector3 head = viewCamera.transform.position;
+        float angularSpacing = Mathf.Min(70f, 360f / orbitingSymbols.Count);
         for (int i = 0; i < orbitingSymbols.Count; i++)
         {
             OrbitingSymbol symbol = orbitingSymbols[i];
-            float startingAngle = (i % 2 == 0 ? -1f : 1f) * (37f + (i / 2) * 47f);
+            float startingAngle = (i % 2 == 0 ? -1f : 1f) * (i / 2 + 0.5f) * angularSpacing;
             float angle = (startingAngle + age * intensity.orbitDegreesPerSecond) * Mathf.Deg2Rad;
             float wave = Mathf.Sin(FullTurn * (age * waveCyclesPerSecond + i * 0.29f));
             float height = orbitHeightOffset + 0.06f + (wave + (i % 3 - 1) * 0.42f) * intensity.waveHeight;
@@ -304,9 +305,9 @@ public sealed class ReceiverAnomaly : MonoBehaviour
             symbol.LeftFringe.transform.localPosition = new Vector3(-separation, separation * 0.4f, 0f);
             symbol.RightFringe.transform.localPosition = new Vector3(separation, -separation * 0.4f, 0f);
             float palettePhase = age * 0.7f + i * 1.4f;
-            symbol.LeftFringe.color = WithOpacity(FringeColor(palettePhase), alpha * 0.65f);
-            symbol.RightFringe.color = WithOpacity(FringeColor(palettePhase + 2.5f), alpha * 0.65f);
-            symbol.Outline.color = WithOpacity(outlineColor, alpha * 0.9f);
+            symbol.LeftFringe.color = WithOpacity(FringeColor(palettePhase), alpha * 0.82f);
+            symbol.RightFringe.color = WithOpacity(FringeColor(palettePhase + 2.5f), alpha * 0.82f);
+            symbol.Outline.color = WithOpacity(outlineColor, alpha);
         }
     }
 

@@ -43,7 +43,7 @@ public class CutterTool : MonoBehaviour
         // "get" lets other scripts read this value as a property.
         get
         {
-            return IsHeldByHand && cuttingTip != null && useRequested;
+            return IsHeldByHand && cuttingTip != null && useRequested && !InGamePauseMenu.IsOpen;
         }
     }
     // End of the public properties.
@@ -145,7 +145,7 @@ public class CutterTool : MonoBehaviour
     private void OnActivated(ActivateEventArgs args)
     {
         // Only the hand currently holding the tool may activate it.
-        if (holdingHand != null &&
+        if (!InGamePauseMenu.IsOpen && holdingHand != null &&
             ReferenceEquals(holdingHand, args.interactorObject))
         {
             ActivationSequence++;

@@ -21,6 +21,7 @@ public class LobbyManager : MonoBehaviour
     [SerializeField] private NetworkManager networkManager;
 
     private UnityTransport transport;
+    private GameSessionConnection sessionConnection;
 
     // One Explorer host + one Navigator client.
     private const int MaxRelayClients = 1;
@@ -75,6 +76,8 @@ public class LobbyManager : MonoBehaviour
 
         transport =
             networkManager.GetComponent<UnityTransport>();
+        if (!networkManager.TryGetComponent(out sessionConnection))
+            sessionConnection = networkManager.gameObject.AddComponent<GameSessionConnection>();
 
         if (transport == null)
         {
@@ -109,6 +112,7 @@ public class LobbyManager : MonoBehaviour
 
         if (networkManager.StartHost())
         {
+            sessionConnection.SetConnection(true, false, "");
             StatusMessage = "LAN host started.";
             Debug.Log(StatusMessage);
         }
@@ -137,6 +141,7 @@ public class LobbyManager : MonoBehaviour
 
         if (networkManager.StartClient())
         {
+            sessionConnection.SetConnection(false, false, serverAddress);
             StatusMessage =
                 $"Connecting to {serverAddress}:{port}...";
             Debug.Log(StatusMessage);
@@ -206,6 +211,7 @@ public class LobbyManager : MonoBehaviour
             if (networkManager.StartHost())
             {
                 RelayJoinCode = joinCode;
+                sessionConnection.SetConnection(true, true, joinCode);
                 StatusMessage = "Relay host started.";
 
                 Debug.Log(
@@ -287,6 +293,7 @@ public class LobbyManager : MonoBehaviour
 
             if (networkManager.StartClient())
             {
+                sessionConnection.SetConnection(false, true, joinCode);
                 StatusMessage = "Connecting through Relay...";
                 Debug.Log(StatusMessage);
             }
@@ -376,6 +383,8 @@ public class LobbyManager : MonoBehaviour
         RelayJoinCode = "";
         StatusMessage = "Disconnected.";
     }
+
+    public void ShowReturnStatus(string message) => SetErrorStatus(message);
 
     // ============================================
     // NETWORK CALLBACKS

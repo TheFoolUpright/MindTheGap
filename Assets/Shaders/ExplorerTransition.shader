@@ -121,15 +121,13 @@ Shader "MindTheGap/Explorer Transition"
                 float2 scale = _BlitScaleBias.xy;
                 float2 uv = (input.texcoord - _BlitScaleBias.zw) / scale;
                 float2 centered = uv * 2.0 - 1.0;
-                float radiusSquared = dot(centered, centered);
                 float morph = _Amounts.y;
-                float peripheral = smoothstep(0.14, 0.63, radiusSquared);
                 float2 nearestEdge = min(uv, 1.0 - uv);
-                float borderMask = smoothstep(0.0, 0.09, min(nearestEdge.x, nearestEdge.y));
+                float borderMask = smoothstep(0.0, 0.045, min(nearestEdge.x, nearestEdge.y));
                 float2 field = uv * 5.0 + float2(0.6, -0.46) * morph;
                 float2 curl = CurlNoise(field) + CurlNoise(field * 1.9 + float2(7.5, 2.0)) * 0.24;
                 curl /= max(1.0, length(curl));
-                float strength = _CurlStrength * smoothstep(0.0, 0.63, morph) * peripheral * borderMask;
+                float strength = _CurlStrength * smoothstep(0.0, 0.63, morph) * borderMask;
                 float2 warpedUV = saturate(uv + curl * strength) * scale + _BlitScaleBias.zw;
                 half3 warpedScene = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, warpedUV).rgb;
                 return CompositeWarning(centered, half4(warpedScene, 1), _Amounts.z);

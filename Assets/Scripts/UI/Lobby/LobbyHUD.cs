@@ -94,6 +94,11 @@ public class LobbyHUD : MonoBehaviour
         explorerButton.onClick.AddListener(OnHostClicked);
         navigatorButton.onClick.AddListener(() => SetNavigatorSelected(true));
         addressField.onValueChanged.AddListener(OnAddressChanged);
+        addressField.onSubmit.AddListener(_ =>
+        {
+            if (addressField.isFocused)
+                OnJoinClicked();
+        });
         joinButton.onClick.AddListener(OnJoinClicked);
         mainMenuButton.onClick.AddListener(OnMainMenuClicked);
         readyButton.onClick.AddListener(OnReadyClicked);
@@ -101,7 +106,21 @@ public class LobbyHUD : MonoBehaviour
         cancelButton.onClick.AddListener(() => lobbyManager.Disconnect());
         disconnectButton.onClick.AddListener(() => lobbyManager.Disconnect());
 
-        SetNavigatorSelected(false);
+        var lobbyReturn = GameSessionConnection.TakeLobbyReturn();
+        if (lobbyReturn.HasValue)
+        {
+            var details = lobbyReturn.Value;
+            connectionMode = details.UsesRelay ? 0 : 1;
+            if (details.SelectNavigator)
+            {
+                if (details.UsesRelay)
+                    relayJoinCode = details.Address;
+                else
+                    serverAddress = details.Address;
+            }
+            lobbyManager.ShowReturnStatus(details.Message);
+        }
+        SetNavigatorSelected(lobbyReturn.HasValue && lobbyReturn.Value.SelectNavigator);
         ApplyConnectionMode();
 
         bool isVR = viewMode == ViewMode.ForceVR || (viewMode == ViewMode.Auto && IsXRActive());
@@ -428,6 +447,9 @@ public class LobbyHUD : MonoBehaviour
 
     private void OnJoinClicked()
     {
+        if (!joinButton.isActiveAndEnabled || !joinButton.IsInteractable())
+            return;
+
         if (connectionMode == 0)
         {
             lobbyManager.JoinAsNavigatorRelay(relayJoinCode);

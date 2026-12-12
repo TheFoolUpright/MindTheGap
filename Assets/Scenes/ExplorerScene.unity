@@ -27441,7 +27441,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0.6, y: -0.686}
+  m_AnchoredPosition: {x: 0.6, y: -1.171}
   m_SizeDelta: {x: 700, y: 160}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &8301400009
@@ -29038,6 +29038,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightOverloadHandler
   generatedRoot: {fileID: 0}
+--- !u!1001 &925000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+--- !u!224 &925000002 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+  m_PrefabInstance: {fileID: 925000001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -29050,3 +29068,4 @@ SceneRoots:
   - {fileID: 1060031150}
   - {fileID: 470459707}
   - {fileID: 1066097096}
+  - {fileID: 925000002}

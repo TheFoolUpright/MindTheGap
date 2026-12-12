@@ -28,6 +28,7 @@ public class NavigatorMapCursorPan : MonoBehaviour
     private Vector2 cursorPosition;
     private Vector2 controllerDirection;
     private bool cursorCaptured;
+    private bool restoreCaptureAfterMenu;
 
 
     private IEnumerator Start()
@@ -61,6 +62,9 @@ public class NavigatorMapCursorPan : MonoBehaviour
 
     private void Update()
     {
+        if (InGamePauseMenu.IsOpen)
+            return;
+
         Mouse mouse = Mouse.current;
 
         // Click inside the Game view to capture mouse movement.
@@ -78,10 +82,7 @@ public class NavigatorMapCursorPan : MonoBehaviour
             return;
         }
 
-        // Escape releases the mouse so we can use the Unity Editor.
-        if ((Keyboard.current != null &&
-             Keyboard.current.escapeKey.wasPressedThisFrame) ||
-            Cursor.lockState != CursorLockMode.Locked)
+        if (Cursor.lockState != CursorLockMode.Locked)
         {
             ReleaseCursor();
             return;
@@ -189,10 +190,27 @@ public class NavigatorMapCursorPan : MonoBehaviour
         Cursor.visible = true;
     }
 
+    public void BeginPauseMenu()
+    {
+        restoreCaptureAfterMenu = cursorCaptured;
+        ReleaseCursor();
+    }
+
+    public void EndPauseMenu(bool restore)
+    {
+        if (restore && restoreCaptureAfterMenu && isActiveAndEnabled && Application.isFocused)
+            CaptureCursor();
+
+        restoreCaptureAfterMenu = false;
+    }
+
     private void OnApplicationFocus(bool hasFocus)
     {
         if (!hasFocus)
+        {
+            restoreCaptureAfterMenu = false;
             ReleaseCursor();
+        }
     }
 
     private void OnDisable()

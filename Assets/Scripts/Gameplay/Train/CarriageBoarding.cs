@@ -47,7 +47,7 @@ public sealed class CarriageBoarding : MonoBehaviour
         away.y = 0f;
         prompt.rotation = Quaternion.LookRotation(away);
 
-        if (justPressed)
+        if (justPressed && !InGamePauseMenu.IsOpen)
         {
             teleporter.QueueTeleportRequest(new TeleportRequest
             {

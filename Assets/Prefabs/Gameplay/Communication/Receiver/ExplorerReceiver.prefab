@@ -1092,27 +1092,27 @@ MonoBehaviour:
   readingDwell: 0.2
   low:
     messageChance: 0.4
-    symbolCount: {x: 1, y: 2}
+    symbolCount: {x: 2, y: 3}
     duration: 6
     orbitDegreesPerSecond: 48
-    waveHeight: 0.06
-    colorSeparation: 0.004
+    waveHeight: 0.1
+    colorSeparation: 0.013
   medium:
     messageChance: 0.6
-    symbolCount: {x: 3, y: 5}
+    symbolCount: {x: 4, y: 6}
     duration: 8
     orbitDegreesPerSecond: 66
-    waveHeight: 0.13
-    colorSeparation: 0.009
+    waveHeight: 0.18
+    colorSeparation: 0.023
   high:
     messageChance: 0.9
-    symbolCount: {x: 6, y: 9}
+    symbolCount: {x: 7, y: 10}
     duration: 10
     orbitDegreesPerSecond: 84
-    waveHeight: 0.2
-    colorSeparation: 0.017
+    waveHeight: 0.27
+    colorSeparation: 0.034
   radius: 0.85
-  symbolSize: 0.19
+  symbolSize: 0.27
   waveCyclesPerSecond: 0.62
   outlineColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
   fringePalette:

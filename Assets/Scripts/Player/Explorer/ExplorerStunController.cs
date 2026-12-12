@@ -33,6 +33,7 @@ public sealed class ExplorerStunController : MonoBehaviour
         if (IsStunned || !isActiveAndEnabled || rig == null || !rig.isActiveAndEnabled)
             return false;
 
+        InGamePauseMenu.CloseForExplorerStun();
         IsStunned = true;
         elapsed = 0f;
         attemptedDistance = 0f;
