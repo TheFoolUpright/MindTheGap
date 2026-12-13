@@ -54,13 +54,13 @@ public class RandomAnomalyManager : MonoBehaviour
         if (!expedition.IsOnExpedition || player.IsCapturePending || maze.IsRefreshing ||
             root == null || layout == null || maze.SecondsRemaining <= 0)
         {
-            if (effects.Count > 0) Clear(null);
+            if (effects.Count > 0 || timer > 0) Clear(null);
             return;
         }
 
         if (maze.TimerPaused || player.ViewCamera == null) return;
         for (int i = effects.Count - 1; i >= 0; i--)
-            if (effects[i] == null || effects[i].Finished()) effects.RemoveAt(i);
+            if (effects[i] == null || effects[i].Advance()) effects.RemoveAt(i);
 
         float duration = maze.RefreshInterval;
         float ramp = Mathf.Max(0.1f, duration - Mathf.Min(finalSeconds, duration * 0.9f));
@@ -71,6 +71,25 @@ public class RandomAnomalyManager : MonoBehaviour
         timer = interval;
         if (!forceSuccess && Random.value * 100 >= chancePercent) return;
 
+        int count = Mathf.RoundToInt(Mathf.Lerp(1, maxBatch, progress * progress));
+        SpawnNearby(root, layout, count);
+    }
+
+#if UNITY_EDITOR
+    [UnityEditor.MenuItem("Tools/Mind The Gap/Preview Mosaic on Selected Wall")]
+    static void PreviewMosaic()
+    {
+        Transform wall = UnityEditor.Selection.activeTransform;
+        if (!Application.isPlaying || wall == null || !wall.name.StartsWith("Wall_")) return;
+        var manager = FindFirstObjectByType<RandomAnomalyManager>();
+        if (manager == null || manager.mosaic == null || manager.maze.CurrentRoot == null) return;
+        if (!wall.IsChildOf(manager.maze.CurrentRoot) || wall.GetComponentInChildren<WallAnomaly>() != null) return;
+        manager.effects.Add(Instantiate(manager.mosaic, wall, false));
+    }
+#endif
+
+    void SpawnNearby(Transform root, MazeLayoutData layout, int count)
+    {
         Vector3 position = root.InverseTransformPoint(player.ViewCamera.transform.position);
         int x = Mathf.FloorToInt(position.x / layout.CellSize);
         int y = Mathf.FloorToInt(position.z / layout.CellSize);
@@ -89,12 +108,11 @@ public class RandomAnomalyManager : MonoBehaviour
             if (wall.GetComponentInChildren<WallAnomaly>() == null) candidates.Add(wall);
         }
 
-        int count = Mathf.RoundToInt(Mathf.Lerp(1, maxBatch, progress * progress));
         for (int i = 0; i < count && candidates.Count > 0; i++)
         {
             int index = Random.Range(0, candidates.Count);
             WallAnomaly prefab = glitch;
-            if (Random.value < 0.5f) prefab = mosaic;
+            if (glitch == null || (mosaic != null && Random.value < 0.5f)) prefab = mosaic;
             if (prefab != null) effects.Add(Instantiate(prefab, candidates[index], false));
             candidates.RemoveAt(index);
         }

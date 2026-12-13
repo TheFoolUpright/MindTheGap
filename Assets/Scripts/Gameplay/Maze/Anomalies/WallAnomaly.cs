@@ -3,39 +3,28 @@ using UnityEngine.Rendering;
 
 public class WallAnomaly : MonoBehaviour
 {
-    // Keep the original prefab reference for duration and pattern selection.
-    public AnimationClip clip;
+    public Shader shader;
+    public bool isGlitch;
+    [Min(0.1f)] public float duration = 6f;
     [Range(0, 1)] public float strength = 0.55f;
     [Range(0.2f, 3f)] public float speed = 1.15f;
     [Range(4, 24)] public int columns = 10;
     [Range(6, 40)] public int rows = 20;
 
-    private bool preview;
+    readonly System.Collections.Generic.List<GameObject> layers = new();
     Material overlay;
     float elapsed;
 
     void Awake()
     {
-        Animator animator = GetComponent<Animator>();
-        if (animator != null) animator.enabled = false;
-        foreach (Transform child in transform)
-            child.gameObject.SetActive(false);
-
         Transform wall = transform.parent;
-        if (wall == null || clip == null) return;
-        Shader shader = Resources.Load<Shader>("MTGWallPulse");
-        if (shader == null || !shader.isSupported)
-        {
-            Debug.LogError("Check Resources/MTGWallPulse.shader", this);
-            return;
-        }
+        if (wall == null || shader == null || !shader.isSupported) return;
 
         overlay = new Material(shader);
         overlay.SetMatrix("_WallSpace", wall.worldToLocalMatrix);
         overlay.SetVector("_Grid", new Vector4(columns, rows, Random.value * 10f, speed));
-        if (clip.name.Contains("Glitch")) overlay.SetFloat("_Strips", 1f);
+        if (isGlitch) overlay.SetFloat("_Strips", 1f);
 
-        // Only copy the original wall surfaces, never the old animation blocks.
         foreach (MeshFilter source in wall.GetComponentsInChildren<MeshFilter>())
         {
             if (source.transform.IsChildOf(transform) || source.sharedMesh == null) continue;
@@ -56,46 +45,16 @@ public class WallAnomaly : MonoBehaviour
         }
     }
 
-    readonly System.Collections.Generic.List<GameObject> layers = new();
-
-#if UNITY_EDITOR
-    [UnityEditor.MenuItem("Tools/Mind The Gap/Preview Mosaic on Selected Wall")]
-    static void PreviewMosaic()
-    {
-        Transform wall = UnityEditor.Selection.activeTransform;
-        if (!Application.isPlaying || wall == null || !wall.gameObject.scene.IsValid() ||
-            !wall.name.StartsWith("Wall_") || wall.GetComponentInChildren<WallAnomaly>() != null)
-        {
-            Debug.LogWarning("In Play Mode select a free Wall_Vertical or Wall_Horizontal object.");
-            return;
-        }
-
-        var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/MTGWallEffects/WallMosaic.prefab");
-        if (prefab == null)
-        {
-            Debug.LogWarning("Expected Assets/MTGWallEffects/WallMosaic.prefab");
-            return;
-        }
-        var effect = Instantiate(prefab, wall, false).GetComponent<WallAnomaly>();
-        effect.preview = true;
-    }
-
-    void Update()
-    {
-        if (preview) Finished();
-    }
-#endif
-
-    public bool Finished()
+    public bool Advance()
     {
         elapsed += Time.deltaTime;
-        if (overlay == null || elapsed >= clip.length)
+        if (overlay == null || elapsed >= duration)
         {
             Destroy(gameObject);
             return true;
         }
 
-        float fade = Mathf.Clamp01(Mathf.Min(elapsed, clip.length - elapsed) / 0.55f);
+        float fade = Mathf.Clamp01(Mathf.Min(elapsed, duration - elapsed) / 0.55f);
         overlay.SetFloat("_Elapsed", elapsed);
         overlay.SetFloat("_Strength", strength * fade);
         return false;

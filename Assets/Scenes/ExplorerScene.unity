@@ -2805,15 +2805,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9c887fe0a97aba42a67ddbfae6db43c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RandomAnomalyManager
-  glitch: {fileID: 135274325221315520, guid: 829991024584ac84a9562bb763a3b1c7, type: 3}
-  mosaic: {fileID: 2817712859939293107, guid: 30bfd78511f71ab43b6011c2dc099fdd, type: 3}
+  glitch: {fileID: 135274325221315520, guid: 200f31456d6392e40bbb996cac228052, type: 3}
+  mosaic: {fileID: 2817712859939293107, guid: 7e9444c52f80d1348989ddf42f2bc368, type: 3}
   radius: 5
   interval: 1
   startChance: 35
   finalChance: 95
   finalSeconds: 8
   maxBatch: 20
-  forceSuccess: 1
+  forceSuccess: 0
   chancePercent: 0
 --- !u!1 &127450078
 GameObject:

@@ -65,28 +65,24 @@ Shader "MindTheGap/WallPulse"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 uv = i.local.xy + 0.5;
                 float2 grid = uv * _Grid.xy;
-                float wave = 0;
+                float time = _Elapsed * _Grid.w;
                 if (_Strips > 0.5)
                 {
                     grid.y *= 1.6;
                     grid.x = grid.x * 0.55 + frac(floor(grid.y) * 0.618);
-                    wave = uv.y * 3.0;
                 }
                 float2 cell = floor(grid);
                 float noise = frac(dot(cell, float2(0.38197,0.72361)) + _Grid.z);
-                float phase = _Elapsed * _Grid.w - wave * 0.47 + noise * 0.65 + _Grid.z;
-                float pulse = sin(frac(phase) * 3.141593);
                 float2 border = min(frac(grid), 1.0 - frac(grid));
                 float mask = smoothstep(0.01,0.075,min(border.x,border.y));
                 mask *= smoothstep(0.75,0.96,i.facing);
                 mask *= 1.0 - smoothstep(0.46,0.50,abs(i.local.x));
-                half3 tint = Palette(floor(noise * 5) + floor(phase));
+                half3 tint;
                 if (_Strips < 0.5)
                 {
                     // Tiles at the same distance light up together.
                     float2 center = (cell + 0.5) / _Grid.xy;
                     float radius = length((center - 0.5) * float2(2.0, 3.0));
-                    float time = _Elapsed * _Grid.w;
                     float front = time - radius * 1.15;
                     float ring = frac(front / 2.65);
                     float glow = 1.0 - smoothstep(0.06, 0.46, abs(ring * 2.65 - 0.46));
@@ -95,6 +91,9 @@ Shader "MindTheGap/WallPulse"
                     tint = lerp(Palette(floor(hue)), Palette(floor(hue) + 1), smoothstep(0, 1, frac(hue)));
                     return half4(tint, mask * glow * _Strength);
                 }
+                float phase = time - uv.y * 1.41 + noise * 0.65 + _Grid.z;
+                float pulse = sin(frac(phase) * 3.141593);
+                tint = Palette(floor(noise * 5) + floor(phase));
                 return half4(tint, mask * pulse * pulse * _Strength);
             }
             ENDHLSL
