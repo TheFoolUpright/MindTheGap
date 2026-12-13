@@ -26,6 +26,12 @@ public class CutterTool : MonoBehaviour
     [Header("Cutting Effects")]
     [SerializeField] private ParticleSystem cutSparks;
 
+    [Header("Cutting Audio")]
+    [SerializeField] private AudioSource cuttingAudioSource;
+
+    private int lastCutAdvanceFrame = -1;
+    private bool cuttingAudioPaused;
+
     // Public properties for other scripts to access the tool's state.
     public Transform CuttingTip
     {
@@ -101,6 +107,40 @@ public class CutterTool : MonoBehaviour
         );
     }
 
+    public void ReportCutAdvance()
+    {
+        lastCutAdvanceFrame = Time.frameCount;
+    }
+
+    private void LateUpdate()
+    {
+        if (cuttingAudioSource == null || !cuttingAudioSource.isActiveAndEnabled ||
+            cuttingAudioSource.clip == null)
+        {
+            return;
+        }
+
+        // All cutting paths report progress in Update before the audio is checked.
+        bool isCutting = IsUseRequested && lastCutAdvanceFrame == Time.frameCount;
+        if (isCutting)
+        {
+            if (cuttingAudioPaused)
+            {
+                cuttingAudioSource.UnPause();
+                cuttingAudioPaused = false;
+            }
+            else if (!cuttingAudioSource.isPlaying)
+            {
+                cuttingAudioSource.Play();
+            }
+        }
+        else if (cuttingAudioSource.isPlaying)
+        {
+            cuttingAudioSource.Pause();
+            cuttingAudioPaused = true;
+        }
+    }
+
     public void EmitCutSparks(Vector3 contactPoint, Vector3 outward)
     {
         if (cutSparks == null)
@@ -120,6 +160,11 @@ public class CutterTool : MonoBehaviour
 
         holdingHand = null;
         useRequested = false;
+        lastCutAdvanceFrame = -1;
+        cuttingAudioPaused = false;
+
+        if (cuttingAudioSource != null)
+            cuttingAudioSource.Stop();
     }
 
     private void OnSelectEntered(SelectEnterEventArgs args)

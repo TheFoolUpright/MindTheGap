@@ -106,6 +106,7 @@ public class CuttingProgress : MonoBehaviour
             return;
         }
 
+        float cutLengthBeforeUpdate = cutLength;
         Pose current = GetToolPose();
         if (previousCutter != cutter || previousActivation != cutter.ActivationSequence)
             tracking = false;
@@ -136,6 +137,9 @@ public class CuttingProgress : MonoBehaviour
         if (!completed)
             ProcessPose(current);
         previousPose = current;
+
+        if (tracking && cutLength > cutLengthBeforeUpdate)
+            cutter.ReportCutAdvance();
     }
 
     private Pose GetToolPose()
