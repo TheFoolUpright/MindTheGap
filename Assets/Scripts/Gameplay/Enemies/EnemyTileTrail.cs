@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(EnemySpawn))]
+[RequireComponent(typeof(EnemySpawn), typeof(MazeRefresh))]
 public sealed class EnemyTileTrail : MonoBehaviour
 {
     [SerializeField] Shader trailShader;

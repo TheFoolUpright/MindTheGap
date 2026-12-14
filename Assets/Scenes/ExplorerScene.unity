@@ -2612,6 +2612,7 @@ GameObject:
   - component: {fileID: 121743384}
   - component: {fileID: 121743385}
   - component: {fileID: 121743386}
+  - component: {fileID: 121743387}
   m_Layer: 0
   m_Name: GameMaze
   m_TagString: Untagged
@@ -2700,7 +2701,7 @@ MonoBehaviour:
   mazeRefresh: {fileID: 121743376}
   enemyPrefab: {fileID: 7988466343413025167, guid: 1fde75d5bd908664fb178ed165dde57e, type: 3}
   spawnPointPrefab: {fileID: 3174525807440125560, guid: 8a3a6899c9ef4c618c00d6bf7247fd01, type: 3}
-  player: {fileID: 0}
+  player: {fileID: 1060031150}
   minPlayerDistance: 4
 --- !u!114 &121743381
 MonoBehaviour:
@@ -2815,6 +2816,26 @@ MonoBehaviour:
   maxBatch: 20
   forceSuccess: 0
   chancePercent: 0
+--- !u!114 &121743387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121743374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6764b4d861f52c849bfc29a3d0c44161, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTileTrail
+  trailShader: {fileID: 4800000, guid: 7bf1c55d7764e794dbfa35b785f51900, type: 3}
+  fadeSeconds: 1
+  opacity: 0.62
+  speed: 0.65
+  scale: 1
+  iterations: 4
+  wallHeight: 3
+  previewTarget: {fileID: 0}
 --- !u!1 &127450078
 GameObject:
   m_ObjectHideFlags: 0
