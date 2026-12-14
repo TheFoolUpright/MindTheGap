@@ -261,8 +261,6 @@ public class NavigatorMazeController : MonoBehaviour
         // Remove the previous map. Detach first so the bindings
         // can't find its doors and lights before Destroy runs.
         Transform previous = mapContent.Find(MapInstanceName);
-        int siblingIndex = previous != null ? previous.GetSiblingIndex() : 0;
-
         if (previous != null)
         {
             glitch?.TrackMap(null);
@@ -273,7 +271,8 @@ public class NavigatorMazeController : MonoBehaviour
 
         GameObject map = Instantiate(entry.navigatorPrefab, mapContent, false);
         map.name = MapInstanceName;
-        map.transform.SetSiblingIndex(siblingIndex);
+        // Draw the map and its light nodes behind the position markers.
+        map.transform.SetAsFirstSibling();
         glitch?.TrackMap(map.transform as RectTransform);
 
         // Map size follows the layout, which also updates the pan limits.

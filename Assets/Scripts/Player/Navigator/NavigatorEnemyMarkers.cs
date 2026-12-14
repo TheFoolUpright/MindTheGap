@@ -23,6 +23,8 @@ public class NavigatorEnemyMarkers : MonoBehaviour
     {
         mapBuilder = GetComponent<NavigatorMapBuilder>();
         mazeController = GetComponent<NavigatorMazeController>();
+        if (markerTemplate != null)
+            markerTemplate.gameObject.SetActive(false);
     }
 
     private void LateUpdate()
@@ -73,8 +75,7 @@ public class NavigatorEnemyMarkers : MonoBehaviour
                 image.raycastTarget = false;
                 marker = image.rectTransform;
 
-                // The template is the Explorer marker. Insert just below it
-                // so enemies draw over the map but under the Explorer.
+                // The template sits between the map and the Explorer marker.
                 marker.SetSiblingIndex(markerTemplate.transform.GetSiblingIndex());
 
                 marker.anchoredPosition = target;

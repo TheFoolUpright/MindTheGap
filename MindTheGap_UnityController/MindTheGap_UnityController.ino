@@ -18,9 +18,12 @@ const byte dialSampleCount = 7;
 const unsigned long dialSampleIntervalMs = 3;
 const byte ledPin = 9;
 const byte motorPin = 3;
-const unsigned long enemyBuzzDurationMs = 2000;
-const unsigned long enemyBuzzIntervalMs = 250;
-const unsigned long messageBuzzDurationMs = 500;
+const byte enemyBuzzPulseCount = 3;
+const unsigned long enemyBuzzPulseMs = 75;
+const unsigned long enemyBuzzGapMs = 120;
+const unsigned long enemyBuzzCycleMs = enemyBuzzPulseMs + enemyBuzzGapMs;
+const unsigned long enemyBuzzDurationMs = enemyBuzzCycleMs * enemyBuzzPulseCount - enemyBuzzGapMs;
+const unsigned long messageBuzzDurationMs = 120;
 const unsigned long debounceMs = 30;
 const unsigned long stateIntervalMs = 250;
 
@@ -204,7 +207,7 @@ void updateMotor()
         return;
     }
 
-    bool on = !motorPulses || (elapsed / enemyBuzzIntervalMs) % 2 == 0;
+    bool on = !motorPulses || elapsed % enemyBuzzCycleMs < enemyBuzzPulseMs;
     digitalWrite(motorPin, on ? HIGH : LOW);
 }
 
