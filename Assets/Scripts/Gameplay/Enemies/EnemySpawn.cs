@@ -16,7 +16,7 @@ public class EnemySpawn : MonoBehaviour
     [SerializeField] private GameObject spawnPointPrefab;
 
     [SerializeField] private Transform player;
-    [SerializeField, Min(0f)] private float minPlayerDistance = 4f;
+    [SerializeField, Min(0f)] private float minPlayerDistance = 6f;
 
     private const int EnemyLimit = 4;
     private const float FirstSpawnIntervalFraction = 1f / 3f;
