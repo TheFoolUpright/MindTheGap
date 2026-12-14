@@ -1,7 +1,6 @@
 using System.Collections;
 
 using UnityEngine;
-using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 
 using UnityEngine.InputSystem;
@@ -27,23 +26,14 @@ public sealed class MainMenu : MonoBehaviour
     [SerializeField] private GameObject optionsPanel;
     [SerializeField] private Slider musicSlider;
     [SerializeField] private Slider sfxSlider;
-    [SerializeField] private AudioMixer audioMixer;
 
-    private const string MusicKey = "MindTheGap.MusicVolume";
-    private const string SfxKey = "MindTheGap.SfxVolume";
-
-    // Keep the mixer loaded while switching from the menu through the lobby to gameplay.
-    private static AudioMixer sessionMixer;
     private EventSystem menuEvents;
     private InputAction moveAction;
 
     private void Start()
     {
-        sessionMixer = audioMixer;
-        musicSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(MusicKey, 1f));
-        sfxSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(SfxKey, 1f));
-        ApplyMusicVolume(musicSlider.value);
-        ApplySfxVolume(sfxSlider.value);
+        musicSlider.SetValueWithoutNotify(GameAudioManager.SavedMusicVolume);
+        sfxSlider.SetValueWithoutNotify(GameAudioManager.SavedSfxVolume);
 
         var camera = GetComponent<Camera>();
         var root = (RectTransform)canvas.transform;
@@ -122,9 +112,7 @@ public sealed class MainMenu : MonoBehaviour
 
     public void CloseOptions()
     {
-        PlayerPrefs.SetFloat(MusicKey, musicSlider.value);
-        PlayerPrefs.SetFloat(SfxKey, sfxSlider.value);
-        PlayerPrefs.Save();
+        GameAudioManager.SaveVolumes(musicSlider.value, sfxSlider.value);
 
         optionsPanel.SetActive(false);
         buttonBlock.SetActive(true);
@@ -133,20 +121,12 @@ public sealed class MainMenu : MonoBehaviour
 
     public void ApplyMusicVolume(float value)
     {
-        sessionMixer.SetFloat("MusicVolume", ToDecibels(value));
+        GameAudioManager.SetMusicVolume(value);
     }
 
     public void ApplySfxVolume(float value)
     {
-        float decibels = ToDecibels(value);
-        sessionMixer.SetFloat("WorldSfxVolume", decibels);
-        sessionMixer.SetFloat("UIVolume", decibels);
-        sessionMixer.SetFloat("AmbienceVolume", decibels);
-    }
-
-    private static float ToDecibels(float value)
-    {
-        return 20f * Mathf.Log10(Mathf.Clamp(value, 0.0001f, 1f));
+        GameAudioManager.SetSfxVolume(value);
     }
 
     private void OnDestroy()

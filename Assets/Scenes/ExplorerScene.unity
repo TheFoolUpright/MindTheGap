@@ -2830,9 +2830,9 @@ MonoBehaviour:
   mosaic: {fileID: 2817712859939293107, guid: 7e9444c52f80d1348989ddf42f2bc368, type: 3}
   radius: 5
   interval: 1
-  startChance: 35
+  startChance: 5
   finalChance: 95
-  finalSeconds: 8
+  finalSeconds: 5
   maxBatch: 20
   forceSuccess: 0
   chancePercent: 0
@@ -12014,7 +12014,55 @@ PrefabInstance:
   m_Modification:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
-    m_Modifications: []
+    m_Modifications:
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1061, guid: 2a3d7dd6444b4f738d656faec016f776, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

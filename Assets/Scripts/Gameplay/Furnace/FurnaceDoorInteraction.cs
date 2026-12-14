@@ -59,6 +59,9 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
 
     protected override void Awake()
     {
+        if (latchAudio == null)
+            latchAudio = GetComponent<AudioSource>();
+
         // The imported model's Door groups the panel and the handle.
         var assembly = furnaceModel != null ? furnaceModel.Find("Furnace") : null;
         var door = assembly != null ? assembly.Find("Door") : null;
@@ -296,10 +299,7 @@ public class FurnaceDoorInteraction : XRSimpleInteractable
             if (!latchEngaged)
             {
                 latchEngaged = true;
-                if (latchAudio != null && latchClip != null)
-                    latchAudio.PlayOneShot(latchClip);
-                else if (latchClip != null)
-                    AudioSource.PlayClipAtPoint(latchClip, hinge.connectedAnchor);
+                GameAudioManager.PlaySfx("FurnaceLatch", latchAudio, latchClip);
 
                 if (lastHandHaptics != null)
                     lastHandHaptics.SendHapticImpulse(latchHapticAmplitude, 0.055f);

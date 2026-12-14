@@ -43,8 +43,11 @@ public class BagInventoryDisplay : MonoBehaviour
         if (inventory == null)
             return;
 
-        // Only change the active state when necessary.
-        if (inventory.activeSelf != visible)
-            inventory.SetActive(visible);
+        if (inventory.activeSelf == visible)
+            return;
+
+        inventory.SetActive(visible);
+        if (visible)
+            GameAudioManager.PlaySfx("Bag");
     }
 }

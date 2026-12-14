@@ -44,11 +44,38 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b7259c333a144326a6399b6c8d403788, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameAudioManager
   musicSource: {fileID: 5706198001100002002}
   sfxSource: {fileID: 5706198001100003002}
-  sfxList: []
+  sfxList:
+  - id: Bag
+    clip: {fileID: 8300000, guid: bb356fccf93ec6b4d82d8c483eef73c6, type: 3}
+    volume: 1
+  - id: PickUp
+    clip: {fileID: 8300000, guid: b5d78a66456cdf542bb958517666946e, type: 3}
+    volume: 1
+  - id: Drop
+    clip: {fileID: 8300000, guid: 8aa998a8eaac27645af9631d10c54819, type: 3}
+    volume: 1
+  - id: Cutter
+    clip: {fileID: 8300000, guid: e2bd6901deaa9244d899ac0627232a66, type: 3}
+    volume: 0.5
+  - id: EnemyStatic
+    clip: {fileID: 8300000, guid: 4cdb5bc6adc9f404e8c8aaa71642b64a, type: 3}
+    volume: 1
+  - id: EnemyStaticFill
+    clip: {fileID: 8300000, guid: b278fbb8570c1b641b1dbf3ade968810, type: 3}
+    volume: 1
+  - id: FurnaceProcess
+    clip: {fileID: 8300000, guid: 9cf29e20fea47fd4eb579cb45ab3c413, type: 3}
+    volume: 1
+  - id: FurnaceFailure
+    clip: {fileID: 8300000, guid: 7d51c195cbfddb241a3b7d48ea0187de, type: 3}
+    volume: 1
+  - id: FurnaceLatch
+    clip: {fileID: 0}
+    volume: 1
 --- !u!1 &5706198001100002000
 GameObject:
   m_ObjectHideFlags: 0

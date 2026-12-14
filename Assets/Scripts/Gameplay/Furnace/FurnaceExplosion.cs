@@ -29,13 +29,7 @@ public sealed class FurnaceExplosion : MonoBehaviour
                 : FurnaceBurstEffect.Build("Furnace Burst", transform, fallbackParticleMaterial);
         effect.Play(position, outward);
 
-        if (explosionClip != null)
-        {
-            if (audioSource != null)
-                audioSource.PlayOneShot(explosionClip);
-            else
-                AudioSource.PlayClipAtPoint(explosionClip, position);
-        }
+        GameAudioManager.PlaySfx("FurnaceFailure", audioSource, explosionClip);
 
         if (hapticAmplitude > 0f)
             HapticsUtility.SendHapticImpulse(hapticAmplitude, 0.17f, HapticsUtility.Controller.Both);

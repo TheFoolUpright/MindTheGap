@@ -1,8 +1,9 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
-
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 [RequireComponent(typeof(Resource))]
 [RequireComponent(typeof(XRGrabInteractable))]
@@ -14,6 +15,7 @@ public class BagResource : MonoBehaviour
     private XRGrabInteractable grabInteractable;
     private Rigidbody body;
     private Vector3 storedWorldScale;
+    private Coroutine pendingDrop;
 
     public XRGrabInteractable GrabInteractable => grabInteractable;
     public bool IsHeld => grabInteractable.isSelected;
@@ -30,12 +32,22 @@ public class BagResource : MonoBehaviour
 
     private void OnEnable()
     {
+        grabInteractable.selectEntered.AddListener(OnSelectEntered);
         grabInteractable.selectExited.AddListener(OnSelectExited);
     }
 
     private void OnDisable()
     {
+        CancelPendingDrop();
+        grabInteractable.selectEntered.RemoveListener(OnSelectEntered);
         grabInteractable.selectExited.RemoveListener(OnSelectExited);
+    }
+
+    private void OnSelectEntered(SelectEnterEventArgs args)
+    {
+        CancelPendingDrop();
+        if (args.interactorObject is not XRSocketInteractor && !IsStored)
+            GameAudioManager.PlaySfx("PickUp");
     }
 
     private void OnSelectExited(SelectExitEventArgs args)
@@ -45,6 +57,30 @@ public class BagResource : MonoBehaviour
             return;
 
         Released?.Invoke(this);
+
+        if (args.interactorObject is XRSocketInteractor || !isActiveAndEnabled || IsStored)
+            return;
+
+        CancelPendingDrop();
+        pendingDrop = StartCoroutine(PlayDropAfterSlotCheck());
+    }
+
+    private IEnumerator PlayDropAfterSlotCheck()
+    {
+        // BagInventorySlot stores accepted resources in LateUpdate, disabling this object.
+        yield return new WaitForEndOfFrame();
+        pendingDrop = null;
+        if (!IsHeld && !IsStored)
+            GameAudioManager.PlaySfx("Drop");
+    }
+
+    private void CancelPendingDrop()
+    {
+        if (pendingDrop == null)
+            return;
+
+        StopCoroutine(pendingDrop);
+        pendingDrop = null;
     }
 
     public void Store(Transform storageParent)

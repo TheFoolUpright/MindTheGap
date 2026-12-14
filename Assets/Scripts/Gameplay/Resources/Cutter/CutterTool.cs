@@ -31,6 +31,8 @@ public class CutterTool : MonoBehaviour
 
     private int lastCutAdvanceFrame = -1;
     private bool cuttingAudioPaused;
+    private AudioClip originalCuttingClip;
+    private float originalCuttingVolume;
 
     // Public properties for other scripts to access the tool's state.
     public Transform CuttingTip
@@ -57,6 +59,11 @@ public class CutterTool : MonoBehaviour
     private void Awake()
     {
         grabInteractable = GetComponent<XRGrabInteractable>();
+        if (cuttingAudioSource != null)
+        {
+            originalCuttingClip = cuttingAudioSource.clip;
+            originalCuttingVolume = cuttingAudioSource.volume;
+        }
 
         if (cuttingTip == null)
         {
@@ -114,8 +121,7 @@ public class CutterTool : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (cuttingAudioSource == null || !cuttingAudioSource.isActiveAndEnabled ||
-            cuttingAudioSource.clip == null)
+        if (cuttingAudioSource == null || !cuttingAudioSource.isActiveAndEnabled)
         {
             return;
         }
@@ -124,15 +130,24 @@ public class CutterTool : MonoBehaviour
         bool isCutting = IsUseRequested && lastCutAdvanceFrame == Time.frameCount;
         if (isCutting)
         {
-            if (cuttingAudioPaused)
+            if (cuttingAudioSource.isPlaying)
+                return;
+
+            AudioClip clip = GameAudioManager.ResolveSfx("Cutter", originalCuttingClip, out float gain);
+            if (clip == null)
+                return;
+
+            cuttingAudioSource.volume = originalCuttingVolume * gain;
+            if (cuttingAudioPaused && cuttingAudioSource.clip == clip)
             {
                 cuttingAudioSource.UnPause();
-                cuttingAudioPaused = false;
             }
-            else if (!cuttingAudioSource.isPlaying)
+            else
             {
+                cuttingAudioSource.clip = clip;
                 cuttingAudioSource.Play();
             }
+            cuttingAudioPaused = false;
         }
         else if (cuttingAudioSource.isPlaying)
         {

@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 1005}
   - component: {fileID: 1095}
   m_Layer: 5
-  m_Name: Pause Menu
+  m_Name: PauseMenu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50,7 +50,7 @@ Canvas:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 3
   m_RenderMode: 0
   m_Camera: {fileID: 0}
@@ -76,7 +76,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
@@ -99,7 +99,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
   m_IgnoreReversedGraphics: 1
   m_BlockingObjects: 0
@@ -116,8 +116,15 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
 --- !u!114 &1095
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -128,7 +135,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b94777a6b2184ac8aaee8bbe896d0f1e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGamePauseMenu
   canvas: {fileID: 1002}
   desktopRaycaster: {fileID: 1004}
@@ -202,7 +209,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.07843137, g: 0.04705882, b: 0.12156863, a: 0.7372549}
@@ -281,10 +288,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+  m_Color: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -357,10 +364,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.98823529, g: 0.83137255, b: 0.34901961, a: 1}
+  m_Color: {r: 0.9882353, g: 0.83137256, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -432,7 +439,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -442,7 +449,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Paused"
+  m_text: Paused
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -452,7 +459,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280948772
-  m_fontColor: {r: 0.14117647, g: 0.09411765, b: 0.16470588, a: 1}
+  m_fontColor: {r: 0.14117648, g: 0.09411765, b: 0.16470589, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -572,10 +579,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.29411765, g: 0.16862745, b: 0.43137255, a: 1}
+  m_Color: {r: 0.29411766, g: 0.16862746, b: 0.43137255, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -647,7 +654,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -657,7 +664,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "RELAY JOIN CODE"
+  m_text: RELAY JOIN CODE
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -667,7 +674,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292277247
-  m_fontColor: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+  m_fontColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -784,7 +791,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -794,7 +801,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "ABC123"
+  m_text: ABC123
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -804,7 +811,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292277247
-  m_fontColor: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+  m_fontColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -821,7 +828,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 76
+  m_fontSize: 72.15
   m_fontSizeBase: 76
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -923,7 +930,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -953,7 +960,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -964,11 +971,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
-    m_HighlightedColor: {r: 1, g: 0.96847059, b: 0.89227451, a: 1}
-    m_PressedColor: {r: 0.82823529, g: 0.78117647, b: 0.70431373, a: 1}
-    m_SelectedColor: {r: 1, g: 0.96847059, b: 0.89227451, a: 1}
-    m_DisabledColor: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+    m_NormalColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
+    m_HighlightedColor: {r: 1, g: 0.9684706, b: 0.8922745, a: 1}
+    m_PressedColor: {r: 0.82823527, g: 0.78117645, b: 0.70431376, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9684706, b: 0.8922745, a: 1}
+    m_DisabledColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
   m_SpriteState:
@@ -1042,7 +1049,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1052,7 +1059,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Copy Code"
+  m_text: Copy Code
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -1062,7 +1069,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280948772
-  m_fontColor: {r: 0.14117647, g: 0.09411765, b: 0.16470588, a: 1}
+  m_fontColor: {r: 0.14117648, g: 0.09411765, b: 0.16470589, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1181,7 +1188,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1211,7 +1218,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -1222,11 +1229,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.98823529, g: 0.83137255, b: 0.34901961, a: 1}
-    m_HighlightedColor: {r: 0.99211765, g: 0.88701961, b: 0.56384314, a: 1}
-    m_PressedColor: {r: 0.81882353, g: 0.68392157, b: 0.31215686, a: 1}
-    m_SelectedColor: {r: 0.99211765, g: 0.88701961, b: 0.56384314, a: 1}
-    m_DisabledColor: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+    m_NormalColor: {r: 0.9882353, g: 0.83137256, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.99211764, g: 0.88701963, b: 0.56384313, a: 1}
+    m_PressedColor: {r: 0.8188235, g: 0.6839216, b: 0.31215686, a: 1}
+    m_SelectedColor: {r: 0.99211764, g: 0.88701963, b: 0.56384313, a: 1}
+    m_DisabledColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
   m_SpriteState:
@@ -1300,7 +1307,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1310,7 +1317,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Resume"
+  m_text: Resume
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -1320,7 +1327,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280948772
-  m_fontColor: {r: 0.14117647, g: 0.09411765, b: 0.16470588, a: 1}
+  m_fontColor: {r: 0.14117648, g: 0.09411765, b: 0.16470589, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1439,7 +1446,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1469,7 +1476,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -1480,11 +1487,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.96078431, g: 0.61176471, b: 0.08627451, a: 1}
-    m_HighlightedColor: {r: 0.97372549, g: 0.73988235, b: 0.38780392, a: 1}
-    m_PressedColor: {r: 0.79686275, g: 0.50823529, b: 0.10196078, a: 1}
-    m_SelectedColor: {r: 0.97372549, g: 0.73988235, b: 0.38780392, a: 1}
-    m_DisabledColor: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+    m_NormalColor: {r: 0.9607843, g: 0.6117647, b: 0.08627451, a: 1}
+    m_HighlightedColor: {r: 0.9737255, g: 0.73988235, b: 0.3878039, a: 1}
+    m_PressedColor: {r: 0.7968627, g: 0.5082353, b: 0.10196078, a: 1}
+    m_SelectedColor: {r: 0.9737255, g: 0.73988235, b: 0.3878039, a: 1}
+    m_DisabledColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
   m_SpriteState:
@@ -1558,7 +1565,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1568,7 +1575,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Exit to Main Menu"
+  m_text: Exit to Main Menu
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -1578,7 +1585,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280948772
-  m_fontColor: {r: 0.14117647, g: 0.09411765, b: 0.16470588, a: 1}
+  m_fontColor: {r: 0.14117648, g: 0.09411765, b: 0.16470589, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1699,10 +1706,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+  m_Color: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1775,10 +1782,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.98823529, g: 0.83137255, b: 0.34901961, a: 1}
+  m_Color: {r: 0.9882353, g: 0.83137256, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1850,7 +1857,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1860,7 +1867,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Exit to Main Menu?"
+  m_text: Exit to Main Menu?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -1870,7 +1877,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280948772
-  m_fontColor: {r: 0.14117647, g: 0.09411765, b: 0.16470588, a: 1}
+  m_fontColor: {r: 0.14117648, g: 0.09411765, b: 0.16470589, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1987,7 +1994,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1997,7 +2004,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "This ends the session.\nThe Navigator will return to the lobby."
+  m_text: 'This ends the session.
+
+    The Navigator will return to the lobby.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -2007,7 +2016,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280948772
-  m_fontColor: {r: 0.14117647, g: 0.09411765, b: 0.16470588, a: 1}
+  m_fontColor: {r: 0.14117648, g: 0.09411765, b: 0.16470589, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2126,7 +2135,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2156,7 +2165,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -2167,11 +2176,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.98823529, g: 0.83137255, b: 0.34901961, a: 1}
-    m_HighlightedColor: {r: 0.99211765, g: 0.88701961, b: 0.56384314, a: 1}
-    m_PressedColor: {r: 0.81882353, g: 0.68392157, b: 0.31215686, a: 1}
-    m_SelectedColor: {r: 0.99211765, g: 0.88701961, b: 0.56384314, a: 1}
-    m_DisabledColor: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+    m_NormalColor: {r: 0.9882353, g: 0.83137256, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.99211764, g: 0.88701963, b: 0.56384313, a: 1}
+    m_PressedColor: {r: 0.8188235, g: 0.6839216, b: 0.31215686, a: 1}
+    m_SelectedColor: {r: 0.99211764, g: 0.88701963, b: 0.56384313, a: 1}
+    m_DisabledColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
   m_SpriteState:
@@ -2245,7 +2254,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2255,7 +2264,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Back"
+  m_text: Back
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -2265,7 +2274,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280948772
-  m_fontColor: {r: 0.14117647, g: 0.09411765, b: 0.16470588, a: 1}
+  m_fontColor: {r: 0.14117648, g: 0.09411765, b: 0.16470589, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2384,7 +2393,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2414,7 +2423,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -2425,11 +2434,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.96078431, g: 0.61176471, b: 0.08627451, a: 1}
-    m_HighlightedColor: {r: 0.97372549, g: 0.73988235, b: 0.38780392, a: 1}
-    m_PressedColor: {r: 0.79686275, g: 0.50823529, b: 0.10196078, a: 1}
-    m_SelectedColor: {r: 0.97372549, g: 0.73988235, b: 0.38780392, a: 1}
-    m_DisabledColor: {r: 1, g: 0.95294118, b: 0.83921569, a: 1}
+    m_NormalColor: {r: 0.9607843, g: 0.6117647, b: 0.08627451, a: 1}
+    m_HighlightedColor: {r: 0.9737255, g: 0.73988235, b: 0.3878039, a: 1}
+    m_PressedColor: {r: 0.7968627, g: 0.5082353, b: 0.10196078, a: 1}
+    m_SelectedColor: {r: 0.9737255, g: 0.73988235, b: 0.3878039, a: 1}
+    m_DisabledColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
   m_SpriteState:
@@ -2503,7 +2512,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2513,7 +2522,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Exit to Main Menu"
+  m_text: Exit to Main Menu
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
   m_sharedMaterial: {fileID: 2394548660106640901, guid: bc8efc686dad3cc4d99a852a9a862ccb, type: 2}
@@ -2523,7 +2532,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280948772
-  m_fontColor: {r: 0.14117647, g: 0.09411765, b: 0.16470588, a: 1}
+  m_fontColor: {r: 0.14117648, g: 0.09411765, b: 0.16470589, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

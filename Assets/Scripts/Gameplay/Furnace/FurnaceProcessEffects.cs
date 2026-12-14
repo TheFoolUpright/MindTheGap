@@ -21,8 +21,7 @@ public sealed class FurnaceProcessEffects : MonoBehaviour
 
     private void OnContentsProcessed(int cubes, int pyramids)
     {
-        if (audioSource != null && processClip != null)
-            audioSource.PlayOneShot(processClip);
+        GameAudioManager.PlaySfx("FurnaceProcess", audioSource, processClip);
 
         if (insidePrefab == null || depositZone == null)
             return;

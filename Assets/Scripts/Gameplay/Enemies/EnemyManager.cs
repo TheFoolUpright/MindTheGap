@@ -34,6 +34,7 @@ public class EnemyManager : MonoBehaviour
 
     private AudioClip regularStatic;
     private float normalStaticPitch;
+    private float normalStaticVolume;
 
     private readonly LuredState lured = new LuredState();
     private readonly ChasePauseState chasePause = new ChasePauseState();
@@ -68,6 +69,7 @@ public class EnemyManager : MonoBehaviour
         {
             regularStatic = movementAudio.clip;
             normalStaticPitch = movementAudio.pitch;
+            normalStaticVolume = movementAudio.volume;
             movementAudio.loop = false;
         }
     }
@@ -107,11 +109,17 @@ public class EnemyManager : MonoBehaviour
         if (movementAudio.isPlaying)
             return;
 
-        AudioClip nextClip = staticFill != null && (regularStatic == null || Random.value < staticFillChance)
-            ? staticFill
-            : regularStatic;
+        AudioClip nextClip = GameAudioManager.ResolveSfx("EnemyStatic", regularStatic, out float gain);
+        AudioClip fill = GameAudioManager.ResolveSfx("EnemyStaticFill", staticFill, out float fillGain);
+        if (fill != null && (nextClip == null || Random.value < staticFillChance))
+        {
+            nextClip = fill;
+            gain = fillGain;
+        }
+
         if (nextClip != null)
         {
+            movementAudio.volume = normalStaticVolume * gain;
             movementAudio.clip = nextClip;
             movementAudio.Play();
         }
