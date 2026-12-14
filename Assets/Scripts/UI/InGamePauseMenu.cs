@@ -21,6 +21,7 @@ public sealed class InGamePauseMenu : MonoBehaviour
     [SerializeField] private GameObject backdrop;
     [SerializeField] private GameObject menuPage;
     [SerializeField] private GameObject confirmPage;
+    [SerializeField] private GameObject optionsPage;
     [SerializeField] private TMP_Text joinHeading;
     [SerializeField] private TMP_Text joinAddress;
     [SerializeField] private TMP_Text copyLabel;
@@ -30,6 +31,10 @@ public sealed class InGamePauseMenu : MonoBehaviour
     [SerializeField] private Button exitButton;
     [SerializeField] private Button backButton;
     [SerializeField] private Button confirmExitButton;
+    [SerializeField] private Button optionsButton;
+    [SerializeField] private Button optionsBackButton;
+    [SerializeField] private Slider musicSlider;
+    [SerializeField] private Slider sfxSlider;
 
     [Header("VR Placement")]
     [SerializeField, Min(0.1f)] private float vrDistance = 0.85f;
@@ -79,10 +84,14 @@ public sealed class InGamePauseMenu : MonoBehaviour
         }
 
         resumeButton.onClick.AddListener(() => Close());
-        exitButton.onClick.AddListener(() => ShowConfirmation(true));
-        backButton.onClick.AddListener(() => ShowConfirmation(false));
+        exitButton.onClick.AddListener(ShowConfirmation);
+        backButton.onClick.AddListener(() => ShowMenu(resumeButton));
         confirmExitButton.onClick.AddListener(ExitToMainMenu);
         copyButton.onClick.AddListener(CopyAddress);
+        optionsButton.onClick.AddListener(ShowOptions);
+        optionsBackButton.onClick.AddListener(() => ShowMenu(optionsButton));
+        musicSlider.onValueChanged.AddListener(GameAudioManager.SetMusicVolume);
+        sfxSlider.onValueChanged.AddListener(GameAudioManager.SetSfxVolume);
         SetJoinDetails();
     }
 
@@ -96,8 +105,10 @@ public sealed class InGamePauseMenu : MonoBehaviour
         {
             if (openMenu == this)
             {
-                if (confirmPage.activeSelf)
-                    ShowConfirmation(false);
+                if (optionsPage.activeSelf)
+                    ShowMenu(optionsButton);
+                else if (confirmPage.activeSelf)
+                    ShowMenu(resumeButton);
                 else
                     Close();
             }
@@ -113,7 +124,7 @@ public sealed class InGamePauseMenu : MonoBehaviour
         ConfigureCanvas();
         openMenu = this;
         SetVisible(true);
-        ShowConfirmation(false);
+        ShowMenu(resumeButton);
         copyLabel.text = connection.UsesRelay ? "Copy Code" : "Copy Address";
 
         if (mapCursor != null)
@@ -170,6 +181,7 @@ public sealed class InGamePauseMenu : MonoBehaviour
             return;
 
         openMenu = null;
+        SaveAndHideOptions();
         SetVisible(false);
         if (mapCursor != null)
             mapCursor.EndPauseMenu(restoreCursor);
@@ -266,12 +278,43 @@ public sealed class InGamePauseMenu : MonoBehaviour
         connection.ExitToMainMenu();
     }
 
-    private void ShowConfirmation(bool show)
+    private void ShowMenu(Button selectedButton)
     {
-        menuPage.SetActive(!show);
-        confirmPage.SetActive(show);
+        SaveAndHideOptions();
+        confirmPage.SetActive(false);
+        menuPage.SetActive(true);
+        SelectForDesktop(selectedButton);
+    }
+
+    private void ShowConfirmation()
+    {
+        menuPage.SetActive(false);
+        confirmPage.SetActive(true);
+        SelectForDesktop(backButton);
+    }
+
+    private void ShowOptions()
+    {
+        musicSlider.SetValueWithoutNotify(GameAudioManager.SavedMusicVolume);
+        sfxSlider.SetValueWithoutNotify(GameAudioManager.SavedSfxVolume);
+        menuPage.SetActive(false);
+        optionsPage.SetActive(true);
+        SelectForDesktop(musicSlider);
+    }
+
+    private void SaveAndHideOptions()
+    {
+        if (!optionsPage.activeSelf)
+            return;
+
+        GameAudioManager.SaveVolumes(musicSlider.value, sfxSlider.value);
+        optionsPage.SetActive(false);
+    }
+
+    private void SelectForDesktop(Selectable selectable)
+    {
         if (!vr && EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject((show ? backButton : resumeButton).gameObject);
+            EventSystem.current.SetSelectedGameObject(selectable.gameObject);
     }
 
     private void OnDestroy()
