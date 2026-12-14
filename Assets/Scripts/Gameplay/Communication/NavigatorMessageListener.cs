@@ -26,8 +26,8 @@ public class NavigatorMessageListener : MonoBehaviour
         ReceiverSymbols.Resource,
         ReceiverSymbols.Approve,
         // R2
-        ReceiverSymbols.Left,
         ReceiverSymbols.Right,
+        ReceiverSymbols.Left,
         ReceiverSymbols.Enemy,
         ReceiverSymbols.Cancel,
         ReceiverSymbols.Disapprove
@@ -67,7 +67,10 @@ public class NavigatorMessageListener : MonoBehaviour
             receiver.OnSymbolReceived -= OnSymbolReceived;
 
         if (CanSetWarningLed)
+        {
             SetWarningLed(false);
+            serial.SendSerialMessage("BUZZ|0");
+        }
         ClearAlerts();
     }
 
@@ -132,6 +135,7 @@ public class NavigatorMessageListener : MonoBehaviour
         if (success)
         {
             serial.SendSerialMessage("ALERT|0");
+            serial.SendSerialMessage("BUZZ|0");
             Debug.Log($"Navigator controller connected on {serial.portName}.", this);
         }
     }
@@ -139,8 +143,12 @@ public class NavigatorMessageListener : MonoBehaviour
     private void StopController()
     {
         // Ardity drains outgoing messages before it closes the port.
-        if (connected && warningLed)
-            serial.SendSerialMessage("ALERT|0");
+        if (connected)
+        {
+            if (warningLed)
+                serial.SendSerialMessage("ALERT|0");
+            serial.SendSerialMessage("BUZZ|0");
+        }
         OnConnectionEvent(false);
     }
 
@@ -150,7 +158,10 @@ public class NavigatorMessageListener : MonoBehaviour
             return;
 
         if (enemyFlashUntil > 0f)
+        {
             enemyFlashUntil = Time.unscaledTime + EnemyFlashDuration;
+            serial.SendSerialMessage("BUZZ|E");
+        }
         else
             enemyFlashPending = true;
 
@@ -177,6 +188,7 @@ public class NavigatorMessageListener : MonoBehaviour
             {
                 enemyFlashPending = false;
                 enemyFlashUntil = Time.unscaledTime + EnemyFlashDuration;
+                serial.SendSerialMessage("BUZZ|E");
                 while (Time.unscaledTime < enemyFlashUntil)
                 {
                     SetWarningLed(true);
@@ -189,6 +201,7 @@ public class NavigatorMessageListener : MonoBehaviour
             else
             {
                 pendingMessagePulses--;
+                serial.SendSerialMessage("BUZZ|M");
                 SetWarningLed(true);
                 yield return messageWait;
                 SetWarningLed(false);
