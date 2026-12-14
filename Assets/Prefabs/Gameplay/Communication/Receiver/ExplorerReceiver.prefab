@@ -1070,9 +1070,9 @@ MonoBehaviour:
   - screenSymbol: {fileID: 2912147235762990277, guid: e77fa4d093aaff044a75e6ea37f96411, type: 3}
     outline: {fileID: 2912147235762990277, guid: e47b0a5b76905c04bb44903aca0eab83, type: 3}
   - screenSymbol: {fileID: 4699842155992170130, guid: 015e86295df1eab4b8423e6a37ed39c7, type: 3}
-    outline: {fileID: 4699842155992170130, guid: 35c4598dad965b64cbf73948aaed95a3, type: 3}
-  - screenSymbol: {fileID: 5895540913150188443, guid: 2f32f4e5ac5fc6046a21dde730259926, type: 3}
     outline: {fileID: 5895540913150188443, guid: 16a7a49965e5c0c4995aee3c3bd5ccfa, type: 3}
+  - screenSymbol: {fileID: 5895540913150188443, guid: 2f32f4e5ac5fc6046a21dde730259926, type: 3}
+    outline: {fileID: 4699842155992170130, guid: 35c4598dad965b64cbf73948aaed95a3, type: 3}
   - screenSymbol: {fileID: 8596640243658272642, guid: f5480ded3138e8d49baffff3ceaa589c, type: 3}
     outline: {fileID: 8596640243658272642, guid: 6abd1b4604c53c448834051b09c3b20c, type: 3}
   - screenSymbol: {fileID: -6307406724769728823, guid: d4702fd583f3c3c49b08f70b1f5c6937, type: 3}
@@ -1789,9 +1789,9 @@ MonoBehaviour:
   - symbolId: DOWN
     sprite: {fileID: 2912147235762990277, guid: e77fa4d093aaff044a75e6ea37f96411, type: 3}
   - symbolId: LEFT
-    sprite: {fileID: 4699842155992170130, guid: 015e86295df1eab4b8423e6a37ed39c7, type: 3}
-  - symbolId: RIGHT
     sprite: {fileID: 5895540913150188443, guid: 2f32f4e5ac5fc6046a21dde730259926, type: 3}
+  - symbolId: RIGHT
+    sprite: {fileID: 4699842155992170130, guid: 015e86295df1eab4b8423e6a37ed39c7, type: 3}
   - symbolId: ENEMY
     sprite: {fileID: 8596640243658272642, guid: f5480ded3138e8d49baffff3ceaa589c, type: 3}
   - symbolId: RESOURCE

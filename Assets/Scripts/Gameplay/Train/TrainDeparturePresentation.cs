@@ -66,7 +66,7 @@ public sealed class TrainDeparturePresentation : MonoBehaviour
 
         if (departureAudio != null && startBeep != null)
         {
-            departureAudio.PlayOneShot(startBeep);
+            departureAudio.PlayOneShot(startBeep, 0.3f);
             yield return new WaitForSecondsRealtime(startBeep.length);
         }
         if (departureAudio != null && departureSound != null)
@@ -80,6 +80,9 @@ public sealed class TrainDeparturePresentation : MonoBehaviour
             yield return null;
         }
         black.color = Color.black;
+
+        if (session.IsHost && MetroTunnelFog.Active is MetroTunnelFog fog)
+            fog.enabled = false;
 
         if (vr)
         {
