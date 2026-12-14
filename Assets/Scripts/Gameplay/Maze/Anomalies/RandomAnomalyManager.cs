@@ -75,19 +75,6 @@ public class RandomAnomalyManager : MonoBehaviour
         SpawnNearby(root, layout, count);
     }
 
-#if UNITY_EDITOR
-    [UnityEditor.MenuItem("Tools/Mind The Gap/Preview Mosaic on Selected Wall")]
-    static void PreviewMosaic()
-    {
-        Transform wall = UnityEditor.Selection.activeTransform;
-        if (!Application.isPlaying || wall == null || !wall.name.StartsWith("Wall_")) return;
-        var manager = FindFirstObjectByType<RandomAnomalyManager>();
-        if (manager == null || manager.mosaic == null || manager.maze.CurrentRoot == null) return;
-        if (!wall.IsChildOf(manager.maze.CurrentRoot) || wall.GetComponentInChildren<WallAnomaly>() != null) return;
-        manager.effects.Add(Instantiate(manager.mosaic, wall, false));
-    }
-#endif
-
     void SpawnNearby(Transform root, MazeLayoutData layout, int count)
     {
         Vector3 position = root.InverseTransformPoint(player.ViewCamera.transform.position);

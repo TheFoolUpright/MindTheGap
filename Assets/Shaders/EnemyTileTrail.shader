@@ -51,9 +51,26 @@ Shader "MindTheGap/EnemyTileTrail"
                 return o;
             }
 
+            // Flat sRGB swatches from MTG_atlas.png, also used by MTGWallPulse.
+            float3 MTGPalette(float phase)
+            {
+                const float3 yellow = float3(252, 212, 89) / 255.0;
+                const float3 orange = float3(245, 156, 22) / 255.0;
+                const float3 pink   = float3(243, 24, 126) / 255.0;
+                const float3 violet = float3(157, 130, 247) / 255.0;
+                const float3 cyan   = float3(3, 193, 254) / 255.0;
+
+                float band = frac(phase) * 5.0;
+                float blend = smoothstep(0.0, 1.0, frac(band));
+                if (band < 1.0) return lerp(yellow, orange, blend);
+                if (band < 2.0) return lerp(orange, pink, blend);
+                if (band < 3.0) return lerp(pink, violet, blend);
+                if (band < 4.0) return lerp(violet, cyan, blend);
+                return lerp(cyan, yellow, blend);
+            }
+
             // Adapted from kishimisu, "An introduction to Shader Art Coding"
             // https://www.shadertoy.com/view/mtyGWy
-            // Cosine palette by Inigo Quilez: https://iquilezles.org/articles/palettes/
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -71,18 +88,21 @@ Shader "MindTheGap/EnemyTileTrail"
                 float radius = length(uv);
                 float falloff = exp(-radius);
                 float3 color = 0;
+                float totalWeight = 0;
                 [unroll]
                 for (int i = 0; i < 4; ++i)
                 {
                     if (i >= _Iterations) break;
                     uv = frac(uv * 1.5) - 0.5;
                     float d = length(uv) * falloff;
-                    float3 col = 0.5 + 0.5 * cos(6.28318 *
-                        (radius + i * 0.4 + t * 0.4 + float3(0.263, 0.416, 0.557)));
+                    float3 col = MTGPalette(radius + i * 0.4 + t * 0.4);
                     d = abs(sin(d * 8.0 + t) / 8.0);
-                    color += col * pow(0.01 / max(d, 0.0001), 1.2);
+                    float weight = pow(0.01 / max(d, 0.0001), 1.2);
+                    color += col * weight;
+                    totalWeight += weight;
                 }
-                color = saturate(color);
+                // Preserve dim areas and prevent bright overlaps from clipping to white.
+                color /= max(1.0, totalWeight);
                 #ifndef UNITY_COLORSPACE_GAMMA
                     color = SRGBToLinear(color);
                 #endif
