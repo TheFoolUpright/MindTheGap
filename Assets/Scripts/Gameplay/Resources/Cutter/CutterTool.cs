@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
@@ -25,6 +26,15 @@ public class CutterTool : MonoBehaviour
 
     [Header("Cutting Effects")]
     [SerializeField] private ParticleSystem cutSparks;
+
+    [Header("Cutting Haptics")]
+    [Tooltip("Strength of the vibration while the cut advances. Set to zero to disable it.")]
+    [SerializeField, Range(0f, 1f)] private float cutHapticAmplitude = 0.18f;
+
+    // Refresh the motor before the previous short pulse expires.
+    private const float CutPulseDuration = 0.06f;
+    private const float CutPulseInterval = 0.04f;
+    private float nextCutPulseTime;
 
     [Header("Cutting Audio")]
     [SerializeField] private AudioSource cuttingAudioSource;
@@ -76,6 +86,7 @@ public class CutterTool : MonoBehaviour
 
     private void OnEnable()
     {
+        nextCutPulseTime = 0f;
         grabInteractable.selectEntered.AddListener(OnSelectEntered);
         grabInteractable.selectExited.AddListener(OnSelectExited);
         grabInteractable.activated.AddListener(OnActivated);
@@ -117,6 +128,33 @@ public class CutterTool : MonoBehaviour
     public void ReportCutAdvance()
     {
         lastCutAdvanceFrame = Time.frameCount;
+        TrySendCutPulse();
+    }
+
+    private void TrySendCutPulse()
+    {
+        if (!IsUseRequested || cutHapticAmplitude <= 0f || Time.unscaledTime < nextCutPulseTime)
+            return;
+
+        HapticsUtility.Controller controller;
+        switch (holdingHand.handedness)
+        {
+            case InteractorHandedness.Left:
+                // Preserve both notification pulses and the silence between them.
+                if (ReceiverHaptics.IsNotifying)
+                    return;
+
+                controller = HapticsUtility.Controller.Left;
+                break;
+            case InteractorHandedness.Right:
+                controller = HapticsUtility.Controller.Right;
+                break;
+            default:
+                return;
+        }
+
+        HapticsUtility.SendHapticImpulse(cutHapticAmplitude, CutPulseDuration, controller);
+        nextCutPulseTime = Time.unscaledTime + CutPulseInterval;
     }
 
     private void LateUpdate()
@@ -189,6 +227,7 @@ public class CutterTool : MonoBehaviour
             return;
 
         holdingHand = args.interactorObject;
+        nextCutPulseTime = 0f;
         useRequested = false;
     }
 
