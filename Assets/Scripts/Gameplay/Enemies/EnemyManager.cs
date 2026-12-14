@@ -49,6 +49,7 @@ public class EnemyManager : MonoBehaviour
     private readonly DetectionState detecting = new DetectionState();
     private readonly ChaseState chasing = new ChaseState();
     private BehaviourState active;
+    private Animator enemyAnimator;
     private NavMeshAgent agent;
     private EnemyPatrol patrol;
     private ExplorerCaptureTarget explorer;
@@ -58,6 +59,7 @@ public class EnemyManager : MonoBehaviour
 
     private void Awake()
     {
+        enemyAnimator = GetComponentInChildren<Animator>(true);
         agent = GetComponent<NavMeshAgent>();
         patrol = GetComponent<EnemyPatrol>();
         patrolSpeed = agent.speed;
@@ -125,6 +127,9 @@ public class EnemyManager : MonoBehaviour
     {
         active = next;
         currentState = next.Id;
+        if (enemyAnimator != null)
+            enemyAnimator.SetBool("IsChasing", currentState == State.Chase);
+
         next.Enter(this);
     }
 
