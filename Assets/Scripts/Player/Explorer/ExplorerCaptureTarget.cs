@@ -2,7 +2,7 @@ using System.Collections;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 
-// Put this beside EnemySpawn on GameMaze. The Explorer host owns this rig and bag.
+// The Explorer host owns this rig and bag.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ExpeditionController))]
 public sealed class ExplorerCaptureTarget : MonoBehaviour
