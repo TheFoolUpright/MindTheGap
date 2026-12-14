@@ -1,6 +1,7 @@
 using System.Collections;
 
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 
 using UnityEngine.InputSystem;
@@ -19,11 +20,31 @@ public sealed class MainMenu : MonoBehaviour
     [SerializeField] private Canvas canvas;
     [SerializeField] private GameObject startButton;
     [SerializeField] private GameObject xrRigPrefab;
+
+    [Header("Options")]
+    [SerializeField] private GameObject buttonBlock;
+    [SerializeField] private GameObject optionsButton;
+    [SerializeField] private GameObject optionsPanel;
+    [SerializeField] private Slider musicSlider;
+    [SerializeField] private Slider sfxSlider;
+    [SerializeField] private AudioMixer audioMixer;
+
+    private const string MusicKey = "MindTheGap.MusicVolume";
+    private const string SfxKey = "MindTheGap.SfxVolume";
+
+    // Keep the mixer loaded while switching from the menu through the lobby to gameplay.
+    private static AudioMixer sessionMixer;
     private EventSystem menuEvents;
     private InputAction moveAction;
 
     private void Start()
     {
+        sessionMixer = audioMixer;
+        musicSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(MusicKey, 1f));
+        sfxSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(SfxKey, 1f));
+        ApplyMusicVolume(musicSlider.value);
+        ApplySfxVolume(sfxSlider.value);
+
         var camera = GetComponent<Camera>();
         var root = (RectTransform)canvas.transform;
         if (xrRigPrefab != null && XRGeneralSettings.Instance?.Manager?.activeLoader != null)
@@ -84,7 +105,48 @@ public sealed class MainMenu : MonoBehaviour
     private void FocusFirstButton(InputAction.CallbackContext context)
     {
         if (menuEvents.currentSelectedGameObject == null && context.ReadValue<Vector2>() != Vector2.zero)
-            menuEvents.SetSelectedGameObject(startButton);
+        {
+            if (optionsPanel.activeSelf)
+                menuEvents.SetSelectedGameObject(musicSlider.gameObject);
+            else
+                menuEvents.SetSelectedGameObject(startButton);
+        }
+    }
+
+    public void OpenOptions()
+    {
+        buttonBlock.SetActive(false);
+        optionsPanel.SetActive(true);
+        menuEvents?.SetSelectedGameObject(musicSlider.gameObject);
+    }
+
+    public void CloseOptions()
+    {
+        PlayerPrefs.SetFloat(MusicKey, musicSlider.value);
+        PlayerPrefs.SetFloat(SfxKey, sfxSlider.value);
+        PlayerPrefs.Save();
+
+        optionsPanel.SetActive(false);
+        buttonBlock.SetActive(true);
+        menuEvents?.SetSelectedGameObject(optionsButton);
+    }
+
+    public void ApplyMusicVolume(float value)
+    {
+        sessionMixer.SetFloat("MusicVolume", ToDecibels(value));
+    }
+
+    public void ApplySfxVolume(float value)
+    {
+        float decibels = ToDecibels(value);
+        sessionMixer.SetFloat("WorldSfxVolume", decibels);
+        sessionMixer.SetFloat("UIVolume", decibels);
+        sessionMixer.SetFloat("AmbienceVolume", decibels);
+    }
+
+    private static float ToDecibels(float value)
+    {
+        return 20f * Mathf.Log10(Mathf.Clamp(value, 0.0001f, 1f));
     }
 
     private void OnDestroy()
