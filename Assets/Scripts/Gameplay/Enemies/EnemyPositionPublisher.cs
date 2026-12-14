@@ -29,10 +29,7 @@ public class EnemyPositionPublisher : MonoBehaviour
             return;
 
         nextPublishTime = Time.unscaledTime + publishInterval;
-        if (mazeState == null || !mazeState.IsSpawned)
-            mazeState = FindAnyObjectByType<MazeNetworkState>();
-
-        if (mazeState == null || !mazeState.IsSpawned || !mazeState.IsServer)
+        if (!TryGetMazeState())
             return;
 
         enemySpawn.CollectActiveEnemies(activeEnemies);
@@ -54,20 +51,37 @@ public class EnemyPositionPublisher : MonoBehaviour
             });
         }
 
-        mazeState.PublishEnemyPoses(mazeRefresh.CurrentGeneration, poses, 
-            minimumMovement / layout.CellSize, minimumTurnDegrees);}
+        mazeState.PublishEnemyPoses(mazeRefresh.CurrentGeneration, poses,
+            minimumMovement / layout.CellSize, minimumTurnDegrees);
+    }
 
     private void OnEnable()
     {
         nextPublishTime = 0f;
+        enemySpawn.EnemySpawned += PublishEnemySpawn;
     }
 
     private void OnDisable()
     {
+        enemySpawn.EnemySpawned -= PublishEnemySpawn;
         if (mazeState == null || mazeRefresh == null)
             return;
 
         poses.Clear();
         mazeState.PublishEnemyPoses(mazeRefresh.CurrentGeneration, poses, 0f, 0f);
+    }
+
+    private bool TryGetMazeState()
+    {
+        if (mazeState == null || !mazeState.IsSpawned)
+            mazeState = FindAnyObjectByType<MazeNetworkState>();
+
+        return mazeState != null && mazeState.IsSpawned && mazeState.IsServer;
+    }
+
+    private void PublishEnemySpawn()
+    {
+        if (TryGetMazeState())
+            mazeState.NotifyEnemySpawned();
     }
 }

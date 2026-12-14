@@ -1,4 +1,3 @@
-using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -54,7 +53,7 @@ public sealed class GameSessionConnection : MonoBehaviour
 
     public void MarkFinished() => finished = true;
 
-    public void ExitToMainMenu()
+    public async void ExitToMainMenu()
     {
         if (leaving)
             return;
@@ -70,10 +69,10 @@ public sealed class GameSessionConnection : MonoBehaviour
             }
         }
 
-        StartCoroutine(Leave("MainMenuScene"));
+        await CloseAndLoadScene(network, "MainMenuScene");
     }
 
-    private void OnLocalConnectionStopped(bool wasHost)
+    private async void OnLocalConnectionStopped(bool wasHost)
     {
         // A remote Navigator disconnect does not stop the host's local connection.
         if (!inGame || leaving || finished)
@@ -88,22 +87,29 @@ public sealed class GameSessionConnection : MonoBehaviour
                 : "Connection lost. Rejoin if the Explorer is still hosting.";
         string address = hostEnded && UsesRelay ? "" : Address;
         pendingLobbyReturn = (!wasHost, UsesRelay, address, message);
-        StartCoroutine(Leave("LobbyScene"));
+        await CloseAndLoadScene(network, "LobbyScene");
     }
 
-    private IEnumerator Leave(string sceneName)
+    internal static async Awaitable CloseAndLoadScene(NetworkManager manager, string sceneName)
     {
-        // Leave the stop callback before destroying the NetworkManager or loading a scene.
-        yield return null;
-        if (network.IsListening && !network.ShutdownInProgress)
-            network.Shutdown();
+        // Let any Netcode stop callback finish before starting a scene transition.
+        await Awaitable.NextFrameAsync();
+        if (manager != null && manager.IsListening && !manager.ShutdownInProgress)
+            manager.Shutdown();
 
-        while (network.IsListening || network.ShutdownInProgress)
-            yield return null;
+        while (manager != null && (manager.IsListening || manager.ShutdownInProgress))
+            await Awaitable.NextFrameAsync();
+
+        if (manager != null)
+            Destroy(manager.gameObject);
+
+        // Destroy is deferred. Wait for the transport and singleton to be destroyed
+        // before any new lobby gets a chance to initialize.
+        while (manager != null)
+            await Awaitable.NextFrameAsync();
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        Destroy(gameObject);
         SceneManager.LoadScene(sceneName);
     }
 }

@@ -34,6 +34,8 @@ public class EnemySpawn : MonoBehaviour
     private int unlockedEnemyCount;
     private int lastEnemyId;
 
+    public event System.Action EnemySpawned;
+
     private void Awake()
     {
         explorer = GetComponent<ExplorerCaptureTarget>();
@@ -132,6 +134,7 @@ public class EnemySpawn : MonoBehaviour
         unlockedEnemyCount++;
         spawnDelay *= SpawnDelayMultiplier;
         nextSpawnTime = Time.time + spawnDelay;
+        EnemySpawned?.Invoke();
     }
 
     // SetLayout is called when the maze layout changes, and it updates the spawn points accordingly.

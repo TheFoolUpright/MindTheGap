@@ -25,6 +25,7 @@ public class LobbyManager : MonoBehaviour
 
     // One Explorer host + one Navigator client.
     private const int MaxRelayClients = 1;
+    private const int RelayAllocationConflictRetries = 5;
 
     [Header("Relay")]
     [Tooltip("dtls = encrypted UDP (recommended for desktop/VR). " +
@@ -98,7 +99,6 @@ public class LobbyManager : MonoBehaviour
     public void StartExplorerHost()
     {
         if (!CanStartConnection()) return;
-        if (!CanUseLAN()) return;
 
         RelayJoinCode = "";
 
@@ -126,7 +126,6 @@ public class LobbyManager : MonoBehaviour
     public void JoinAsNavigator()
     {
         if (!CanStartConnection()) return;
-        if (!CanUseLAN()) return;
 
         if (string.IsNullOrWhiteSpace(serverAddress))
         {
@@ -186,9 +185,7 @@ public class LobbyManager : MonoBehaviour
             StatusMessage = "Creating Relay allocation...";
 
             // Reserve one remote player connection.
-            var allocation =
-                await RelayService.Instance
-                    .CreateAllocationAsync(MaxRelayClients);
+            var allocation = await CreateRelayAllocation();
 
             // Generate the code for the Navigator.
             string joinCode =
@@ -223,6 +220,10 @@ public class LobbyManager : MonoBehaviour
                 Debug.LogError(StatusMessage);
             }
         }
+        catch (OperationCanceledException) when (this == null)
+        {
+            // The lobby was unloaded while waiting to retry the allocation.
+        }
         catch (Exception ex)
         {
             SetErrorStatus($"Relay host error: {ex.Message}");
@@ -232,6 +233,23 @@ public class LobbyManager : MonoBehaviour
         finally
         {
             IsConnecting = false;
+        }
+    }
+
+    private async Task<Allocation> CreateRelayAllocation()
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return await RelayService.Instance.CreateAllocationAsync(MaxRelayClients);
+            }
+            catch (RelayServiceException ex) when (ex.Reason == RelayExceptionReason.Conflict &&
+                                                    attempt < RelayAllocationConflictRetries)
+            {
+                StatusMessage = "Waiting for Relay to release the previous session...";
+                await Task.Delay(TimeSpan.FromSeconds(2), destroyCancellationToken);
+            }
         }
     }
 
@@ -323,25 +341,10 @@ public class LobbyManager : MonoBehaviour
     {
         if (!ValidateNetworkSetup()) return false;
 
-        if (IsConnecting || networkManager.IsListening)
+        if (IsConnecting || networkManager.IsListening || networkManager.ShutdownInProgress)
         {
             StatusMessage =
                 "A connection is already in progress.";
-            return false;
-        }
-
-        return true;
-    }
-
-    private bool CanUseLAN()
-    {
-        // A transport already switched to Relay cannot
-        // simply use SetConnectionData to switch back.
-        if (transport.Protocol ==
-            UnityTransport.ProtocolType.RelayUnityTransport)
-        {
-            SetErrorStatus("Restart Play Mode to switch from Relay to LAN.");
-            Debug.LogWarning(StatusMessage);
             return false;
         }
 

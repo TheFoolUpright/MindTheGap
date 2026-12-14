@@ -233,6 +233,16 @@ public class MazeNetworkState : NetworkBehaviour
     }
 
     public int EnemyPoseCount => enemyPoses.Count;
+    public static event Action EnemySpawned;
+
+    public void NotifyEnemySpawned()
+    {
+        if (IsSpawned && IsServer)
+            NotifyEnemySpawnedRpc();
+    }
+
+    [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+    private void NotifyEnemySpawnedRpc() => EnemySpawned?.Invoke();
 
     public NetworkEnemyPose GetEnemyPose(int index)
     {

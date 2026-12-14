@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.IO.Ports;
 using UnityEngine;
 
@@ -11,6 +12,9 @@ public class NavigatorMessageListener : MonoBehaviour
     private const int MaximumDialPosition = 9;
     private const float PortCheckInterval = 1f;
     private const float StateTimeout = 1f;
+    private const float EnemyFlashDuration = 5f;
+    private const float FlashInterval = 0.25f;
+    private const float MessagePulseDuration = 1f;
 
     // Physical signal buttons, left to right (C5 through C1) in each row.
     private static readonly string[] SignalButtonSymbols =
@@ -32,6 +36,7 @@ public class NavigatorMessageListener : MonoBehaviour
     [SerializeField] private SerialController serial;
     [SerializeField] private NavigatorCodeEntry codeEntry;
     [SerializeField] private NavigatorMapCursorPan mapCursor;
+    [SerializeField] private ReceiverController receiver;
 
     private int lastSwitchMask = -1;
     private int? lastDialPosition;
@@ -39,6 +44,32 @@ public class NavigatorMessageListener : MonoBehaviour
     private float nextPortCheck;
     private bool connected;
     private bool warningLed;
+    private Coroutine ledAlerts;
+    private bool enemyFlashPending;
+    private float enemyFlashUntil;
+    private int pendingMessagePulses;
+
+    private bool CanSetWarningLed => connected && serial != null && serial.isActiveAndEnabled;
+
+    private void OnEnable()
+    {
+        MazeNetworkState.EnemySpawned += OnEnemySpawned;
+        if (receiver != null)
+            receiver.OnSymbolReceived += OnSymbolReceived;
+        if (serial != null)
+            serial.SetTearDownFunction(StopController);
+    }
+
+    private void OnDisable()
+    {
+        MazeNetworkState.EnemySpawned -= OnEnemySpawned;
+        if (receiver != null)
+            receiver.OnSymbolReceived -= OnSymbolReceived;
+
+        if (CanSetWarningLed)
+            SetWarningLed(false);
+        ClearAlerts();
+    }
 
     private void Update()
     {
@@ -52,9 +83,9 @@ public class NavigatorMessageListener : MonoBehaviour
                     string.Equals(port, serial.portName, StringComparison.OrdinalIgnoreCase));
                 if (serial.enabled != available)
                 {
-                    serial.enabled = available;
                     if (!available)
                         OnConnectionEvent(false);
+                    serial.enabled = available;
                 }
             }
         }
@@ -96,10 +127,95 @@ public class NavigatorMessageListener : MonoBehaviour
     private void OnConnectionEvent(bool success)
     {
         connected = success;
-        warningLed = false;
+        ClearAlerts();
         ResetInputState();
         if (success)
+        {
+            serial.SendSerialMessage("ALERT|0");
             Debug.Log($"Navigator controller connected on {serial.portName}.", this);
+        }
+    }
+
+    private void StopController()
+    {
+        // Ardity drains outgoing messages before it closes the port.
+        if (connected && warningLed)
+            serial.SendSerialMessage("ALERT|0");
+        OnConnectionEvent(false);
+    }
+
+    private void OnEnemySpawned()
+    {
+        if (!CanSetWarningLed)
+            return;
+
+        if (enemyFlashUntil > 0f)
+            enemyFlashUntil = Time.unscaledTime + EnemyFlashDuration;
+        else
+            enemyFlashPending = true;
+
+        ledAlerts ??= StartCoroutine(PlayLedAlerts());
+    }
+
+    private void OnSymbolReceived(string _)
+    {
+        if (!CanSetWarningLed)
+            return;
+
+        pendingMessagePulses++;
+        ledAlerts ??= StartCoroutine(PlayLedAlerts());
+    }
+
+    private IEnumerator PlayLedAlerts()
+    {
+        var blinkWait = new WaitForSecondsRealtime(FlashInterval);
+        var messageWait = new WaitForSecondsRealtime(MessagePulseDuration);
+
+        while (enemyFlashPending || pendingMessagePulses > 0)
+        {
+            if (enemyFlashPending)
+            {
+                enemyFlashPending = false;
+                enemyFlashUntil = Time.unscaledTime + EnemyFlashDuration;
+                while (Time.unscaledTime < enemyFlashUntil)
+                {
+                    SetWarningLed(true);
+                    yield return blinkWait;
+                    SetWarningLed(false);
+                    yield return blinkWait;
+                }
+                enemyFlashUntil = 0f;
+            }
+            else
+            {
+                pendingMessagePulses--;
+                SetWarningLed(true);
+                yield return messageWait;
+                SetWarningLed(false);
+                yield return blinkWait;
+            }
+        }
+        ledAlerts = null;
+    }
+
+    private void SetWarningLed(bool on)
+    {
+        if (!CanSetWarningLed || warningLed == on)
+            return;
+
+        warningLed = on;
+        serial.SendSerialMessage(on ? "ALERT|1" : "ALERT|0");
+    }
+
+    private void ClearAlerts()
+    {
+        if (ledAlerts != null)
+            StopCoroutine(ledAlerts);
+        ledAlerts = null;
+        enemyFlashPending = false;
+        enemyFlashUntil = 0f;
+        pendingMessagePulses = 0;
+        warningLed = false;
     }
 
     private void ResetInputState()
@@ -184,10 +300,7 @@ public class NavigatorMessageListener : MonoBehaviour
     [ContextMenu("Toggle Controller Warning LED (Play Mode)")]
     private void ToggleWarningLed()
     {
-        if (!Application.isPlaying || !connected || serial == null || !serial.isActiveAndEnabled)
-            return;
-
-        warningLed = !warningLed;
-        serial.SendSerialMessage(warningLed ? "ALERT|1" : "ALERT|0");
+        if (Application.isPlaying && ledAlerts == null)
+            SetWarningLed(!warningLed);
     }
 }

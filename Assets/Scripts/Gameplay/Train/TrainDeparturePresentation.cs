@@ -4,7 +4,6 @@ using Unity.Netcode;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
@@ -105,19 +104,19 @@ public sealed class TrainDeparturePresentation : MonoBehaviour
         while (!MenuInputHeld(vr))
             yield return null;
 
+        ExitToMainMenu();
+    }
+
+    private static async void ExitToMainMenu()
+    {
         NetworkManager network = NetworkManager.Singleton;
         if (network != null && network.TryGetComponent(out GameSessionConnection connection))
         {
             connection.ExitToMainMenu();
-            yield break;
+            return;
         }
 
-        if (network != null && network.IsListening && !network.ShutdownInProgress)
-            network.Shutdown();
-        while (network != null && (network.IsListening || network.ShutdownInProgress))
-            yield return null;
-
-        SceneManager.LoadScene("MainMenuScene");
+        await GameSessionConnection.CloseAndLoadScene(network, "MainMenuScene");
     }
 
     private void BuildVictory(RectTransform page)
