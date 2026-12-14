@@ -309,15 +309,34 @@ public class EnemyManager : MonoBehaviour
         public override void Enter(EnemyManager enemy)
         {
             enemy.StopMoving();
+            enemy.lastSeenPosition = enemy.explorer.FootPosition;
             readyAt = Time.time + enemy.reactionTime;
         }
 
         public override void Tick(EnemyManager enemy)
         {
-            if (!enemy.SeesExplorer())
-                enemy.Enter(enemy.patrolling);
-            else if (Time.time >= readyAt)
+            bool visible = enemy.SeesExplorer();
+            if (visible)
+                enemy.lastSeenPosition = enemy.explorer.FootPosition;
+
+            if (Time.time < readyAt)
+                return;
+
+            if (visible)
+            {
                 enemy.Enter(enemy.chasing);
+                return;
+            }
+
+            // Prefer the last visible cell, then try the actual sighting position.
+            Vector3 lastSeen = enemy.lastSeenPosition;
+            bool hasRoute = enemy.patrol.TryGetCellCenter(lastSeen, out Vector3 center) &&
+                            enemy.TryStartTravel(center);
+
+            if (hasRoute || enemy.TryStartTravel(lastSeen))
+                enemy.Enter(enemy.searching);
+            else
+                enemy.Enter(enemy.patrolling);
         }
     }
 

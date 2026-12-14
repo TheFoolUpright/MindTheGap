@@ -160,17 +160,33 @@ public class EnemyPatrol : MonoBehaviour
         return true;
     }
 
-    private bool StartWaypoint()
+    public bool TryGetCellCenter(Vector3 worldPosition, out Vector3 center)
     {
-        Vector2Int cell = route[waypointIndex];
-        Vector3 center = layoutRoot.TransformPoint(layout.GetCellCenterLocal(cell.x, cell.y));
-        if (!NavMesh.SamplePosition(center, out NavMeshHit hit, SampleRadius, filter) ||
+        return TrySampleCellCenter(WorldToCell(worldPosition), out center);
+    }
+
+    private bool TrySampleCellCenter(Vector2Int cell, out Vector3 center)
+    {
+        center = default;
+        if (!ContainsCell(cell))
+            return false;
+
+        Vector3 point = layoutRoot.TransformPoint(layout.GetCellCenterLocal(cell.x, cell.y));
+        if (!NavMesh.SamplePosition(point, out NavMeshHit hit, SampleRadius, filter) ||
             WorldToCell(hit.position) != cell)
         {
             return false;
         }
 
-        waypoint = hit.position;
+        center = hit.position;
+        return true;
+    }
+
+    private bool StartWaypoint()
+    {
+        if (!TrySampleCellCenter(route[waypointIndex], out waypoint))
+            return false;
+
         if (!IsAtWaypoint())
         {
             // Adjacent cell centers must have a direct connection on the baked surface.
