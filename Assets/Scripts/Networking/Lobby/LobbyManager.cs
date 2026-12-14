@@ -27,15 +27,11 @@ public class LobbyManager : MonoBehaviour
     private const int MaxRelayClients = 1;
     private const int RelayAllocationConflictRetries = 5;
 
-    [Header("Relay")]
-    [Tooltip("dtls = encrypted UDP (recommended for desktop/VR). " +
-             "wss = secure WebSockets over TCP 443 (only needed for WebGL " +
-             "or networks that block UDP). Host and client should match.")]
-    [SerializeField] private string relayConnectionType = "dtls";
-
-    private string RelayConnectionType => relayConnectionType;
-    private bool RelayUsesWebSockets =>
-        relayConnectionType == "wss" || relayConnectionType == "ws";
+    // Use encrypted WebSockets for Relay on both host and client.
+    // LAN continues to use UDP. Keep this in code so scene overrides cannot
+    // accidentally select a different Relay protocol.
+    private const string RelayConnectionType = "wss";
+    private const bool RelayUsesWebSockets = true;
 
     // Read by LobbyHUD.
     public string RelayJoinCode { get; private set; } = "";
@@ -449,8 +445,8 @@ public class LobbyManager : MonoBehaviour
                 UnityTransport.ProtocolType.RelayUnityTransport;
 
         SetErrorStatus(usingRelay
-            ? $"Could not reach the Relay server ({relayConnectionType}). " +
-              "Check your firewall/network or try the other Relay protocol."
+            ? $"Could not reach the Relay server ({RelayConnectionType}). " +
+              "Check your firewall/network or try LAN or another network."
             : "Network transport failed.");
 
         Debug.LogWarning(StatusMessage);
