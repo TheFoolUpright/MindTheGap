@@ -11,8 +11,8 @@ public class FurnacePushButton : MonoBehaviour
     [SerializeField, Min(0.001f)] private float travel = 0.016f;
 
     private readonly List<IXRInteractor> interactors = new();
-    private HashSet<IXRInteractor> approaching = new();
-    private HashSet<IXRInteractor> previousApproach = new();
+    private Dictionary<IXRInteractor, (Vector3 Point, bool InContact)> currentTips = new();
+    private Dictionary<IXRInteractor, (Vector3 Point, bool InContact)> previousTips = new();
     private XRInteractionManager interactionManager;
     private FurnaceController furnace;
     private Transform buttonCap;
@@ -48,7 +48,7 @@ public class FurnacePushButton : MonoBehaviour
             return;
 
         interactionManager.GetRegisteredInteractors(interactors);
-        approaching.Clear();
+        currentTips.Clear();
 
         // Measure against the cap's resting face even while the visible cap moves.
         Vector3 capDisplacement = buttonCap.parent.TransformVector(buttonCap.localPosition - releasedPosition);
@@ -77,20 +77,16 @@ public class FurnacePushButton : MonoBehaviour
 
             Vector3 point = buttonSurface.InverseTransformPoint(tip + capDisplacement);
             float penetration = (surfaceBounds.max.y - point.y) * surfaceScale;
-            if (point.x < surfaceBounds.min.x || point.x > surfaceBounds.max.x ||
-                point.z < surfaceBounds.min.z || point.z > surfaceBounds.max.z ||
-                penetration < -0.05f || penetration > travel + 0.04f)
-                continue;
+            bool inContact = penetration > 0f && penetration <= travel + 0.04f &&
+                IsOverCap(point) && previousTips.TryGetValue(interactor, out var previous) &&
+                (previous.InContact || CrossedCapFace(previous.Point, point));
 
-            // Arm on the front of the cap so passing behind or alongside it cannot press it.
-            if (penetration > 0f && !previousApproach.Contains(interactor))
-                continue;
-
-            approaching.Add(interactor);
-            depth = Mathf.Max(depth, penetration);
+            currentTips[interactor] = (point, inContact);
+            if (inContact)
+                depth = Mathf.Max(depth, penetration);
         }
 
-        (previousApproach, approaching) = (approaching, previousApproach);
+        (previousTips, currentTips) = (currentTips, previousTips);
         Vector3 pressDirection = buttonSurface.TransformDirection(Vector3.down);
         buttonCap.localPosition = releasedPosition +
             buttonCap.parent.InverseTransformVector(pressDirection * Mathf.Min(depth, travel));
@@ -107,12 +103,29 @@ public class FurnacePushButton : MonoBehaviour
         }
     }
 
+    private bool CrossedCapFace(Vector3 previous, Vector3 current)
+    {
+        float face = surfaceBounds.max.y;
+        if (previous.y < face)
+            return false;
+
+        // Check the crossing between frames so a fast poke can still press the cap.
+        float crossing = (previous.y - face) / (previous.y - current.y);
+        return IsOverCap(Vector3.Lerp(previous, current, crossing));
+    }
+
+    private bool IsOverCap(Vector3 point)
+    {
+        return point.x >= surfaceBounds.min.x && point.x <= surfaceBounds.max.x &&
+            point.z >= surfaceBounds.min.z && point.z <= surfaceBounds.max.z;
+    }
+
     private void OnDisable()
     {
         if (buttonCap != null)
             buttonCap.localPosition = releasedPosition;
-        previousApproach.Clear();
-        approaching.Clear();
+        previousTips.Clear();
+        currentTips.Clear();
         pressed = false;
     }
 }
